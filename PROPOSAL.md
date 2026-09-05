@@ -145,6 +145,16 @@ Anamnesis must state and prove the support treatment needed by its own
 contract. Density of faithful states alone does not settle a theorem whose
 inverse or logarithm becomes singular at the boundary.
 
+For the entropy bridge, Hayden–Jozsa–Petz–Winter's Theorem 3 and Section V,
+equations (10)–(11), identify the specific Petz channel as a recovery map.
+The source-to-obligation map must cover this canonical recovery law as well
+as existence of an unspecified channel: uniqueness and the displayed inverse
+need recovery by the channel constructed from the marginals. If the proof
+uses relative entropy, either restrict its finite-valued definition to pairs
+with the required support inclusion, or represent the infinite value
+explicitly. Prove finiteness for the pairs used in the equality theorem;
+an equality of two infinite values cannot certify recovery.
+
 A source map in the project should identify which results are already in
 mathlib, which are imported from another formal library, and which must be
 proved locally. Preserve attribution in the corresponding modules.
@@ -161,12 +171,17 @@ density operators, pure states, and rank-deficient marginals are included.
 State equality means equality of density operators in the fixed spaces.
 No quotient by spectra, eigenvalue lists, or unitary orbits is the target.
 
+Use the ordinary, unnormalized matrix trace throughout, so `Tr(I_H) = dim H`.
+Partial traces use this convention and preserve total trace. All channel
+maps are complex-linear on the full operator algebras; complete positivity
+means positivity after tensoring with the identity on every finite ancilla.
+
 Let
 
-\[
-P = {(\\sigma\_{AB},\\tau\_{BC}) :
-\\operatorname{Tr}_A\\sigma_{AB}=\\operatorname{Tr}_C\\tau_{BC}}.
-\]
+```math
+P = \{(\sigma_{AB},\tau_{BC})\in D(H_A\otimes H_B)\times D(H_B\otimes H_C)
+\mid \operatorname{Tr}_A\sigma_{AB}=\operatorname{Tr}_C\tau_{BC}\}.
+```
 
 This is the pullback of the two maps into `D(H_B)`. Call membership
 **overlap agreement**. Avoid using one word, such as "compatible", for both
@@ -174,17 +189,17 @@ this equation and the existence of a joint state.
 
 The comparison is
 
-\[
-\\Phi : D(H_A\\otimes H_B\\otimes H_C)\\longrightarrow P,
-\\qquad
-\\Phi(\\rho)=(\\operatorname{Tr}\_C\\rho,\\operatorname{Tr}\_A\\rho).
-\]
+```math
+\Phi : D(H_A\otimes H_B\otimes H_C)\longrightarrow P,
+\qquad
+\Phi(\rho)=(\operatorname{Tr}_C\rho,\operatorname{Tr}_A\rho).
+```
 
 For `d : P`, the ordinary completion fiber is
 
-\[
-\\operatorname{Completion}(d)={\\rho:\\Phi(\\rho)=d}.
-\]
+```math
+\operatorname{Completion}(d)=\{\rho\in D(H_A\otimes H_B\otimes H_C)\mid\Phi(\rho)=d\}.
+```
 
 Define this through the actual partial traces and identify it with the
 generic comparison fiber. In particular, the two marginal equations must
@@ -200,24 +215,26 @@ they are not products of matrices of incompatible sizes.
 Define `Markov rho` operationally: there exists a completely positive,
 trace-preserving linear map `R : B(H_B) → B(H_B ⊗ H_C)` such that
 
-\[
-\\rho=(\\mathrm{id}_A\\otimes R)(\\rho_{AB}).
-\]
+```math
+\rho=(\mathrm{id}_A\otimes R)(\rho_{AB}).
+```
 
 Here `rho_AB` is the actual marginal of `rho`. Prove the resulting
 `R(rho_B) = rho_BC` law. The requirement is exact recovery on this state;
 it is not an assertion that tracing out `C` after `R` is the identity on
 every possible input on `B`.
 
-Define entropy with the convention `0 log 0 = 0`, using natural logarithms.
-The required entropic bridge is
+Define von Neumann entropy spectrally as `S(rho) = -∑ i, λ_i log λ_i`,
+counting eigenvalues with multiplicity and using `0 log 0 = 0` and natural
+logarithms. Define conditional mutual information by
 
-\[
-\\operatorname{Markov}(\\rho)
-\\quad\\Longleftrightarrow\\quad
-I\_\\rho(A:C\\mid B)
-=S(\\rho\_{AB})+S(\\rho\_{BC})-S(\\rho_B)-S(\\rho)=0.
-\]
+```math
+I_\rho(A:C\mid B)
+:=S(\rho_{AB})+S(\rho_{BC})-S(\rho_B)-S(\rho).
+```
+
+Prove `0 ≤ I_rho(A:C | B)` for every joint state and the entropic bridge
+`Markov rho ↔ I_rho(A:C | B) = 0`.
 
 This is the finite-dimensional recovery/equality result of
 [Hayden–Jozsa–Petz–Winter](https://arxiv.org/abs/quant-ph/0304007).
@@ -226,22 +243,24 @@ proved results or established. Defining `Markov` by the desired normality
 test and then calling the test a recovery theorem would not meet this contract.
 
 For `d = (sigma_AB, tau_BC) : P`, set `gamma_B` to the common marginal.
-Use the inverse square root on its support, zero on its kernel. With tensor
-identities suppressed, define
+Every square root is the unique positive semidefinite square root. Define
+`gamma_B^(-1/2)` spectrally by `λ ↦ 1/sqrt(λ)` for `λ > 0`, and zero on
+the kernel; the ordinary inverse of a singular matrix is not this operation.
+With tensor identities suppressed, define
 
-\[
-\\Theta_d=\\tau\_{BC}^{1/2}\\gamma_B^{-1/2}\\sigma\_{AB}^{1/2},
-\\qquad r_d=\\Theta_d\\Theta_d^\*.
-\]
+```math
+\Theta_d=\tau_{BC}^{1/2}\gamma_B^{-1/2}\sigma_{AB}^{1/2},
+\qquad r_d=\Theta_d\Theta_d^*.
+```
 
 The prescribed algebraic test is normality,
 `Theta_d * Theta_d† = Theta_d† * Theta_d`. The central completion statement is
 
-\[
-\\bigl(\\exists\\rho,\\ \\Phi(\\rho)=d\\ \\land\\ \\operatorname{Markov}(\\rho)\\bigr)
-\\quad\\Longleftrightarrow\\quad
-\\Theta_d\\Theta_d^*=\\Theta_d^*\\Theta_d.
-\]
+```math
+\bigl(\exists\rho,\ \Phi(\rho)=d\ \land\ \operatorname{Markov}(\rho)\bigr)
+\quad\Longleftrightarrow\quad
+\Theta_d\Theta_d^*=\Theta_d^*\Theta_d.
+```
 
 When the test holds, the completion is `r_d` and is unique among Markov
 completions. This is the marginal criterion of
@@ -264,14 +283,17 @@ completion fiber is empty.
 
 For a datum admitting recovery, the entropy bridge yields the exact law
 
-\[
-S(r_d)-S(\\rho)=I\_\\rho(A:C\\mid B)
-\\quad\\text{for every }\\rho\\in\\operatorname{Completion}(d).
-\]
+```math
+S(r_d)-S(\rho)=I_\rho(A:C\mid B)
+\quad\text{for every }\rho\in\operatorname{Completion}(d).
+```
 
 Prove this consequence and the resulting unique maximum-entropy property
-within that fiber. No general algorithm for maximizing entropy over arbitrary
-quantum marginal constraints is required. This interpretation of the
+within that fiber: `S(rho) ≤ S(r_d)`, with equality exactly when `rho = r_d`.
+Use strong subadditivity, the entropy bridge, and Markov-fiber uniqueness
+to discharge the inequality and its equality case. No general algorithm for
+maximizing entropy over arbitrary quantum marginal constraints is required.
+This interpretation of the
 completion is also discussed in
 [Di Giorgio–Mateus, Section 4](https://arxiv.org/html/2005.13371v1).
 
@@ -280,33 +302,44 @@ completion is also discussed in
 The proof must construct a channel as well as a density operator. For the
 datum above, the support-defined Petz expression is
 
-\[
-R_d^0(X)=\\tau\_{BC}^{1/2}
-\\bigl((\\gamma_B^{-1/2}X\\gamma_B^{-1/2})\\otimes I_C\\bigr)
-\\tau\_{BC}^{1/2}.
-\]
+```math
+R_d^0(X)=\tau_{BC}^{1/2}
+\bigl((\gamma_B^{-1/2}X\gamma_B^{-1/2})\otimes I_C\bigr)
+\tau_{BC}^{1/2}.
+```
 
 Let `P_B` be the support projection of `gamma_B`. Prove the support
-containments supplied by the two marginal equations. Prove complete
-positivity and the trace identity for `R_d^0`; on the full input algebra its
-trace is `Tr(P_B X)`, so it cannot simply be declared trace-preserving there.
+containments supplied by the two marginal equations, in particular
+`sigma_AB = (I_A ⊗ P_B) sigma_AB (I_A ⊗ P_B)` and
+`tau_BC = (P_B ⊗ I_C) tau_BC (P_B ⊗ I_C)`, together with the corresponding
+square-root identities and `gamma_B^(-1/2) gamma_B gamma_B^(-1/2) = P_B`.
+Prove complete positivity and the trace identity for `R_d^0`; on the full
+input algebra its trace is `Tr(P_B X)`, so it cannot simply be declared
+trace-preserving there.
 
 Use a stated full-channel extension, for example
 
-\[
-R_d(X)=R_d^0(X)+\\operatorname{Tr}((I_B-P_B)X),\\tau\_{BC}.
-\]
+```math
+R_d(X)=R_d^0(X)+\operatorname{Tr}((I_B-P_B)X)\,\tau_{BC}.
+```
 
 Prove it is CPTP and agrees with the support formula on the relevant inputs.
+In particular, prove `R_d(X) = R_d^0(X)` whenever `X = P_B X P_B`,
+`R_d(gamma_B) = tau_BC`, and
+`(id_A ⊗ R_d)(sigma_AB) = (id_A ⊗ R_d^0)(sigma_AB) = r_d`.
 The supplement is fixed from the supplied datum. Its behavior outside the
 support does not change the recovered joint state; do not claim uniqueness
 of the entire channel from uniqueness of the completion.
 
 Separate unconditional laws from conditional ones. For every overlap-agreeing
 datum, establish positivity, normalization, and the `BC` marginal of the
-candidate output. Preservation of the supplied `AB` marginal is a further
-condition, to be related exactly to the main criterion. Giving a formula a
-return type that already contains both marginal equations is not a proof.
+candidate output. Prove the precise conditional law
+`Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d`.
+When it holds, the channel identity above witnesses operational Markovness
+because the input is now the actual `AB` marginal of `r_d`. Before it holds,
+being a channel output from `sigma_AB` alone does not establish Markovness.
+Giving a formula a return type that already contains both marginal equations
+is not a proof.
 
 The map is calibrated from `tau_BC` and `gamma_B`. Every explanation of
 "recovery from AB" must keep this supplied information visible. Recovery
@@ -319,18 +352,22 @@ conventions implement the support-qualified Petz formula in
 For finite nonempty sample spaces and probability distributions `p_AB`,
 `p_BC` with common `p_B`, construct
 
-\[
-p\_\*(a,b,c)=
-\\begin{cases}
-p\_{AB}(a,b)p\_{BC}(b,c)/p_B(b),&p_B(b)>0,\\
+```math
+p_*(a,b,c)=
+\begin{cases}
+p_{AB}(a,b)p_{BC}(b,c)/p_B(b),&p_B(b)>0,\\
 0,&p_B(b)=0.
-\\end{cases}
-\]
+\end{cases}
+```
 
 Prove normalization, both marginal equations, conditional independence,
 and uniqueness among conditionally independent completions, including the
 zero-mass case. Embed distributions as diagonal density operators and prove
-that the quantum construction specializes to this classical formula. The
+that the quantum construction specializes to this classical formula. Define
+conditional independence for a joint distribution `p` by
+`p(a,b,c) p_B(b) = p_AB(a,b) p_BC(b,c)` for every `a,b,c`, using its actual
+marginals, and prove equivalence with operational Markovness of its diagonal
+embedding. Use one fixed product basis for all diagonal embeddings. The
 classical comparison is surjective; injectivity is a separate question.
 
 Maintain four controls through the production comparison and recovery API:
@@ -346,13 +383,38 @@ For the first control, establish the pure-marginal extension lemma: any
 extension of a pure `AB` state factors as that state tensored with a state
 on `C`. Apply it to Bell pairs rather than invoke a slogan about monogamy.
 
-For the second, investigate the three-qubit W state
-`(|001> + |010> + |100>)/sqrt(3)` and its `AB`, `BC` marginals first. It
-supplies an immediate candidate joint state; nonexistence of a Markov
-completion must still receive an exact certificate through the criterion or
-proved structural theory. Positive conditional mutual information of the W
-state alone would not exclude a different Markov completion with its marginals.
-Settle this control during reconnaissance and commit the verified witness.
+For the second, use the three-qubit state `rho_W = |W><W|`, where
+`|W> = (|001> + |010> + |100>)/sqrt(3)`. Both two-qubit marginals, in the
+ordered basis `00,01,10,11`, have the matrix
+
+```math
+\sigma_{AB}=\tau_{BC}=\frac13
+\begin{pmatrix}
+1&0&0&0\\
+0&1&1&0\\
+0&1&1&0\\
+0&0&0&0
+\end{pmatrix},
+\qquad \gamma_B=\operatorname{diag}(2/3,1/3).
+```
+
+The two displayed matrices act on different subsystem pairs. Their positive
+square roots have `1/sqrt(3)` in the `00` entry and `1/sqrt(6)` in each
+entry of the `01,10` block. With the prescribed tensor order and definition
+of `Theta`, the diagonal entries at `|001>` give the exact certificate
+
+```math
+\langle001|\Theta\Theta^*|001\rangle=\frac14,
+\qquad
+\langle001|\Theta^*\Theta|001\rangle=\frac16.
+```
+
+Thus their difference is `1/12`, so normality fails while `rho_W` exhibits
+an ordinary completion. These calculations specify the witness to formalize;
+they do not claim a completed Lean proof. N0 checks the exact arithmetic;
+N3 proves the marginal laws and this certificate through the production API
+and applies the criterion. Positive conditional mutual information of
+`rho_W` alone would not exclude another Markov completion of its marginals.
 
 For the fourth, use a constant `B` and two fair bits `A,C`: the independent
 distribution and the distribution with `A=C` have equal supplied marginals.
@@ -420,8 +482,11 @@ field or silently reducing the scope to a syntactic Petz fixed-point test.
 
 Matrix coordinates are a representation choice. Include the transport laws
 needed to show that local unitary changes of basis preserve the comparison,
-the criterion, and reconstruction. No classification up to arbitrary changes
-of subsystem decomposition is requested.
+the criterion, and reconstruction. If the implementation uses finite index
+types, explain how orthonormal coordinates cover the stated Hilbert-space
+generality and prove invariance under the choice of those coordinates.
+No classification up to arbitrary changes of subsystem decomposition is
+requested.
 
 ## 9. Milestones
 
@@ -433,10 +498,14 @@ they do not replace it. The stages below serve the one reconstruction target.
 
 Produce a source-to-obligation map, a mathlib/Amalgam API inventory, the chosen
 state/channel/support conventions, and the theorem signatures for the final
-equivalence. Settle the candidate for the second strict control and test
-singular examples. Identify the actual dependency chain for the entropy
-equality theorem. Set up a reproducible Lake package and the single review
-artifact. An API inventory is an outcome of this stage, not final completion.
+equivalence. Check the exact W-state certificate and singular examples.
+Identify the actual dependency chain for strong subadditivity and canonical
+Petz recovery, marking each lemma as available or requiring a local proof.
+Unproved planned signatures belong in documentation, not Lean axioms or
+placeholder proofs. Set up a reproducible Lake package and the single review
+artifact. N0 closes when this concrete proof plan and the exact witness
+calculations are recorded and the initial package builds; it does not claim
+the later quantum theorems or their Lean witness certificates.
 
 ### N1 — The comparison and classical reconstruction
 
@@ -475,10 +544,10 @@ explicitly in review, not hidden by weakening the definitions.
 
 ## 10. Verification and review discipline
 
-The new repository has exactly one active coordination artifact, root
-`REVIEW.md`. This proposal owns the enduring contract; README describes what
-is built; `Anamnesis/Status.lean` mirrors every load-bearing factual README
-claim as a typed example at the advertised generality.
+During implementation, the repository has exactly one active coordination
+artifact, root `REVIEW.md`. This proposal owns the enduring contract; README
+describes what is built; `Anamnesis/Status.lean` mirrors every load-bearing
+factual README claim as a typed example at the advertised generality.
 
 The review artifact starts with:
 
@@ -496,9 +565,14 @@ status and opens only the next necessary objective, or records completion.
 
 Required checks are the root Lean build, the project's format and flake
 checks, source searches for unfinished proofs and new axioms, and an axiom
-audit with its selection stated exactly. Standard Lean axioms such as
-`propext`, `Quot.sound`, and `Classical.choice` are permitted and must be
-reported accurately; neither `sorry` nor new project axioms close a milestone.
+audit of the closing equivalence, canonical recovery laws, entropy bridge,
+maximum-entropy theorem, and strict-control certificates as they become
+available, including their transitive dependencies. Record the exact audited
+declarations; source searches alone cannot exclude axioms in dependencies.
+Standard Lean axioms such as `propext`, `Quot.sound`, and `Classical.choice`
+are permitted and must be reported accurately. Reject `sorryAx` and unproved
+mathematical assumptions, including those introduced by dependencies;
+neither `sorry` nor new project axioms close a milestone.
 Mathematical constructions may be noncomputable without being unproved.
 
 Audit direct project imports against actual use, including new modules.
