@@ -32,8 +32,8 @@ here was read from that checkout or confirmed by `#check`/`#print` against it.
   directly.
 - **LOCAL** — routine, absent from every dependency, so Anamnesis states and
   proves it.
-- **LOCAL-HEAVY** — substantive theorem work with no formal source in any
-  library.
+- **LOCAL-HEAVY** — substantive theorem work with no formal source identified
+  in the pinned dependencies.
 
 ## Sources and notation
 
@@ -700,7 +700,7 @@ Section numbers in the first column are PROPOSAL sections.
 | `Markov rho` defined operationally by an existential CPTP `R : B(H_B) → B(H_BC)` with `rho = (id_A ⊗ R)(rho_AB)` (5) | HJPW eq (11); DGMM Definition 2; DGM Definition 4.1. All three use the same operational definition with no hypotheses | LOCAL (definition) | N3 |
 | The `R(rho_B) = rho_BC` law (5) | DGM section 4, the sentence after Definition 4.1, stated without proof | LOCAL | N3 |
 | von Neumann entropy `S(rho) = -∑ λ_i log λ_i`, natural logs, `0 log 0 = 0` (5) | HJPW section I. mathlib has no von Neumann entropy; ingredients are `Matrix.IsHermitian.eigenvalues`, `Real.negMulLog`, `trace_eq_sum_eigenvalues` | LOCAL | N3 |
-| Umegaki relative entropy on pairs with support inclusion, `+∞` otherwise (3, 5) | HJPW section III; DGM Definition B.1, identical. mathlib has only the classical measure-theoretic `klDiv` | LOCAL | N3 |
+| Finite-valued Umegaki relative entropy on pairs with support inclusion (3, 5) | HJPW section III; DGM Definition B.1. Their general definitions use `+∞` outside this domain; the chosen local interface restricts to the finite domain. mathlib has only the classical measure-theoretic `klDiv` | LOCAL | N3 |
 | `0 ≤ cmi rho`, strong subadditivity (5) | Lieb–Ruskai 1973, HJPW eq (1); no formal source. Obtained here as the row below at `Phi = Tr_C`, `rho = rho_ABC`, `sigma = rho_A ⊗ rho_BC`, plus HJPW eqs (4), (5), (6). It is not a separate theorem and needs no separate infrastructure: no Lieb concavity, no parallel-sum concavity, no operator integral | LOCAL given the row below | N3 |
 | Monotonicity of relative entropy under a CPTP map (5, prerequisite) | HMPB Theorem 4.3 at `f(x) = x log x`, with the representing measure supplied by HMPB Example 8.3(i). Hypotheses: `Phi` trace preserving with `Phi^*` a Schwarz map, and `supp rho ⊆ supp sigma`; no invertibility. Its inputs are the scalar integral representation of `x log x`, the contraction `V` of HMPB eq (4.1), and operator convexity of `phi_t`. HJPW eq (7) and DGM Theorem B.1 state the same result without proof | LOCAL-HEAVY | N3 |
 | Entropy bridge forward, `Markov rho → cmi rho = 0` (5) | HJPW section V, eq (11) with eqs (4), (5), (6), (7); DGMM Proposition 2, citing HJPW; DGM Lemma 4.1 (1 ⇔ 2), which assumes `rho_ABC` invertible | LOCAL-HEAVY | N3 |
@@ -718,7 +718,7 @@ Section numbers in the first column are PROPOSAL sections.
 | `gamma_B^{-1/2} gamma_B gamma_B^{-1/2} = P_B` (6) | Contradicts DGMM eq (21), which uses `= I` | LOCAL | N2 |
 | Complete positivity of `R_d^0` (6) | DGMM section 3 cites Sutter; DGM's Lemma 4.1 proof says complete positivity "comes for free from the Hermitianicity" of the square roots, which is not a proof | LOCAL | N2 |
 | Trace identity `Tr(R_d^0 X) = Tr(P_B X)`, so `R_d^0` is not trace preserving on the full algebra (6) | Absent from every source; both papers assert CPTP outright | LOCAL | N2 |
-| Full extension `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is CPTP, agrees with `R_d^0` on `P_B X P_B`, `R_d(gamma_B) = tau_BC`, `(id_A ⊗ R_d)(sigma_AB) = r_d` (6) | Absent from every source | LOCAL | N2 |
+| Full extension `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is CPTP, agrees with `R_d^0` on `P_B X P_B`, `R_d(gamma_B) = tau_BC`, `(id_A ⊗ R_d)(sigma_AB) = r_d` (6) | HMPB Theorem 5.1, proof of (x)⟹(i), supplies the general trace supplement. Specialize its chosen output state to `tau_BC` and prove the displayed action laws | LOCAL | N2 |
 | Unconditional laws for `r_d`: positive semidefinite, `Tr r_d = 1`, `Tr_A r_d = tau_BC` (6) | DGMM Theorem 2 items (i), (ii), eq (21) | LOCAL | N2 |
 | Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`", the reverse direction here, which is algebraic. The forward direction `Tr_C r_d = sigma_AB → normal` is in no source. `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so its hypothesis yields `Tr_C(Theta Theta† - Theta† Theta) = 0`. For an arbitrary operator that partial-trace equation does not imply normality; the statement required here is not about arbitrary operators but about the constrained `Theta_d` of an overlap-agreeing datum, where the theorem asserts the two conditions are equivalent. The forward direction is obtained through route (c), canonical recovery in both tensor orders, so it is exactly as heavy as that route. Concretely: `Tr_C r_d = sigma_AB` together with the unconditional `Tr_A r_d = tau_BC` makes `r_d` a completion of `d`, and `r_d = (id_A ⊗ R_d)(Tr_C r_d)` with `R_d` CPTP makes it operationally Markov, so route (c) lemmas 21 and 22 apply to `rho := r_d` | LOCAL-HEAVY for the forward direction | N3 |
 | Classical gluing `p_*`, normalization, both marginals, conditional independence, uniqueness including zero mass (7) | HJPW Theorem 1 and eq (3), stated for `P_B(b) ≠ 0` and proved in three lines | LOCAL | N1 |
@@ -926,6 +926,14 @@ adjoint is its conjugate transpose. Under it,
 L_X = X ⊗ₖ 1,     R_Y = 1 ⊗ₖ Yᵀ,     L_X R_Y = X ⊗ₖ Yᵀ.
 ```
 
+Norms of vectors in the Hilbert–Schmidt space are Hilbert–Schmidt norms.
+Norms of operators, including `V` and the matrices in lemmas 5 and 10, are
+the induced Euclidean operator norms. In particular the identity
+`‖Z‖² = ‖Z Zᴴ‖` in lemma 10 is an operator-norm identity, not an identity for
+the Hilbert–Schmidt norm or Lean's default entrywise matrix norm. Make the
+operator representation or local norm scope explicit wherever those laws
+are used.
+
 So `Delta := L_rho R_sigma^{-1} = rho ⊗ₖ (sigma^{-1})ᵀ` is an ordinary matrix
 on `n × n`, positive semidefinite by `Matrix.posSemidef_transpose_iff` and
 `Matrix.PosSemidef.kronecker`, and all of C5's functional calculus applies to
@@ -1080,7 +1088,8 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
 
 05. **Support monotonicity.** `supp rho ⊆ supp sigma` implies
     `supp Phi(rho) ⊆ supp Phi(sigma)`, and `Tr Phi(rho) = Tr rho`. LOCAL, easy.
-    Proof: `rho ≤ c · sigma` for some `c > 0` because `rho ≤ ‖rho‖ rho^0 ≤ ‖rho‖ sigma^0 ≤ ‖rho‖ mu^{-1} sigma` with `mu` the least nonzero
+    The case `sigma = 0` has `rho = 0` and is immediate. Otherwise,
+    `rho ≤ c · sigma` for some `c > 0` because `rho ≤ ‖rho‖ rho^0 ≤ ‖rho‖ sigma^0 ≤ ‖rho‖ mu^{-1} sigma` with `mu` the least nonzero
     eigenvalue of `sigma`; positivity of `Phi` preserves that inequality. The
     domination argument is the one HMPB Lemma 3.1 runs, but that lemma states
     support *equality* transfer, `A^0 = B^0 → Phi(A)^0 = Phi(B)^0`, so the
@@ -2668,8 +2677,10 @@ open Matrix
 open scoped Kronecker MatrixOrder ComplexOrder
 ```
 
-`Matrix.Norms.L2Operator` is opened only inside `Channel/CStarBridge.lean`, so no
-global norm is fixed on `Matrix` elsewhere.
+Use `Matrix.Norms.L2Operator` locally where the C\*-algebra interface or an
+operator-norm statement needs it. The basic matrix CFC layer does not require
+that scope. The entropy route must distinguish its operator norms from its
+Hilbert–Schmidt vector norm, as specified under Representation.
 
 ### Obligation groups by milestone
 
