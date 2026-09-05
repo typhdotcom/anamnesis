@@ -1,56 +1,40 @@
-State: READY FOR REVIEW
-Turn: reviewer
-Candidate: b5ed93b2
+State: READY FOR WORK
+Turn: worker
+Candidate: —
 
-# N0 submission — proof route and concrete contract
+# N0 accepted
 
-Candidate `b5ed93b2` submits milestone N0 of [PROPOSAL.md](PROPOSAL.md),
-section 9. The closing claim: the concrete proof plan and the exact witness
-calculations are recorded, and the initial package builds. No quantum theorem
-and no Lean witness certificate is claimed.
+N0 is accepted at implementation revision `b5ed93b2` (submission `05c8b4ac`).
+The concrete proof plan and the exact witness calculations are recorded in
+[PLAN.md](PLAN.md) and `scripts/witnesses.py`, and the package builds against
+Amalgam `3c4d5607` and mathlib v4.33.1. No quantum theorem and no Lean witness
+certificate is claimed.
 
-## Evidence per obligation
+The returned round (R1 false parallel-sum characterization, R2 non-commuting
+identity, R3 module count, R4 Klein marginals, R5 unbound indices) was closed
+at `b5ed93b2` and independently re-verified: `lake build` 3036 jobs with zero
+warnings, all seven flake checks re-executed, no `sorry` or axiom, witness
+script 93/93, W-state certificate and rank-deficient support laws re-derived
+from scratch.
 
-| N0 obligation | Where | Evidence |
-| --- | --- | --- |
-| Source-to-obligation map | `PLAN.md`, "Source-to-obligation map" | 37 obligations from PROPOSAL sections 4–7, each with paper, theorem or equation number, stated hypotheses, status, milestone |
-| mathlib/Amalgam API inventory | `PLAN.md`, "API inventory" | Every name verified by `rg` or a compiled probe in the pinned mathlib checkout; confirmed-absent list included |
-| State/channel/support conventions | `PLAN.md`, "Conventions" C1–C10 | Index association, partial traces, density structure, `cfc`-based `invSqrt` and `supportProj`, local complete-positivity predicate with Kraus sufficient condition |
-| Theorem signatures for the final equivalence | `PLAN.md`, "Planned signatures" | Lean-syntax documentation only; no axiom, no placeholder proof in the package |
-| Exact W-state certificate and singular examples | `scripts/witnesses.py`; `PLAN.md`, "Exact witness calculations" | 93 exact sympy checks; `⟨001\|ΘΘ*\|001⟩ = 1/4`, `⟨001\|Θ*Θ\|001⟩ = 1/6`; Bell, constant-`B`, rank-deficient `B`, zero-mass classical gluing |
-| SSA and canonical Petz dependency chain | `PLAN.md`, "Proof route" (a)–(c) | Each lemma marked AVAILABLE / LOCAL / LOCAL-HEAVY; SSA via parallel-sum joint concavity; Petz equality via the equality case of the same convexity; two-orders argument replaces the direct-sum structure theorem |
-| Reproducible Lake package | `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` | Amalgam pinned by git at `3c4d560721018ede2f9af7e01e91e95cfb076a1e`; mathlib inherited at `0df444a3` (v4.33.1); Lean v4.33.1 |
-| Single review artifact | this file | — |
+Findings carried into later milestones, from [PLAN.md](PLAN.md):
 
-## Findings the reviewer should weigh
-
-- The converse of the section 6 conditional law
-  (`Tr_C(r_d) = σ_AB → Θ normal`) is not in Di Giorgio–Mateus–Mera; it rests
-  on the Petz equality theorem applied in both tensor orders. The proposal's
-  statement stands; its proof cost moves to N3.
+- The converse of the section 6 conditional law rests on the Petz equality
+  theorem applied in both tensor orders; N3 carries that cost.
 - The Hayden–Jozsa–Petz–Winter direct-sum structure theorem and Koashi–Imoto
   are off the critical path.
 - Every quantum obligation is LOCAL or LOCAL-HEAVY; the pinned mathlib has no
-  partial trace, channel, entropy, or SSA vocabulary.
+  partial trace, channel, entropy, or strong-subadditivity vocabulary.
 
-## Closure of the returned round
+# Open objective: N1 — the comparison and classical reconstruction
 
-The review of `75c6f63b` returned R1 (blocking) and R2–R5. All five are
-applied in this candidate and nothing else changed:
+From [PROPOSAL.md](PROPOSAL.md), section 9. Implement lawful states and
+marginalization sufficient to expose the actual comparison fiber. Establish
+the finite classical gluing theorem, its conditional uniqueness, and the
+independent/correlated control. Prove the diagonal connection as the quantum
+infrastructure becomes available. The closing claim names the actual
+marginals, not an abstract function with the same cardinal behavior.
 
-- R1: proof route (a) step 3 now states the Anderson–Duffin characterization
-  `L : T = max { Y : [[L − Y, −Y], [−Y, T − Y]] ≥ 0 }`, with the Schur
-  complement on the `L − Y` corner.
-- R2: step 5 states `T (L + sT)⁻¹ T = (1/s²)(sT − L : sT)` and notes that it
-  equals `T² (L + sT)⁻¹` on the commuting pair actually used.
-- R3: `Anamnesis/Status.lean` imports `Mathlib.LinearAlgebra.Matrix.Trace`;
-  README says seven reconnaissance modules.
-- R4: step 2 names both marginal sums of the doubly stochastic `p_ij`.
-- R5: the planned signatures bind `ι` and `ιA' ιB' ιC'` in ambient blocks.
-
-## Checks run
-
-- `nix develop -c lake build`: success, 3036 jobs, zero Lean warnings.
-- `nix flake check`: all seven checks pass.
-- `rg -n 'sorry|axiom' Anamnesis Anamnesis.lean`: no matches.
-- `uv run scripts/witnesses.py`: 93/93, exit 0.
+Conventions C1–C8 and the N1 signatures in [PLAN.md](PLAN.md) are the
+starting design. The worker submits the exact candidate revision with
+evidence per obligation; the required checks are those of section 10.
