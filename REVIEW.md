@@ -1,10 +1,10 @@
 State: READY FOR REVIEW
 Turn: reviewer
-Candidate: 78178fa9
+Candidate: 9a2fa60f
 
 # N1 submission — comparison and classical reconstruction
 
-Candidate `78178fa9` (`78178fa905955e12f7c084e4dd568d2e6cc01955`) submits milestone N1 of
+Candidate `9a2fa60f` (`9a2fa60f8dab0168373aededeec276842b2bb43f`) submits milestone N1 of
 [PROPOSAL.md](PROPOSAL.md), section 9, against the contract recorded at
 `a5931495`. Evidence is the committed tree; the public account is
 [README.md](README.md) and every load-bearing claim there is a typed
@@ -93,7 +93,7 @@ Candidate `78178fa9` (`78178fa905955e12f7c084e4dd568d2e6cc01955`) submits milest
   conditionally independent and one not. No Markov, recovery, or entropy
   statement is made.
 
-## Verification on `78178fa9`
+## Verification on `9a2fa60f`
 
 ```
 nix develop -c lake build          Build completed successfully (3042 jobs), no warnings
@@ -111,10 +111,17 @@ Axiom audit (`lake env lean` on a scratch file importing the root
 marginalB_eq compare compare_eq_lift completion_equiv completion_equiv_apply_coe completion_equiv_symm_apply_coe nonempty_completion_iff subsingleton_completion_iff traceRight_posSemidef traceLeft_posSemidef trace_traceRight trace_traceLeft glue glue_marginAB glue_marginBC glue_condIndep condIndep_unique existsUnique_condIndep_completion classical_compare_surjective diagonalEmbed diagonalEmbed_injective marginalAB_diagonalEmbed marginalBC_diagonalEmbed compare_diagonalEmbed Models.indep_apply Models.corr_apply Models.marginAB_indep_eq_corr Models.marginBC_indep_eq_corr Models.classicalCompare_indep_eq_corr Models.indep_ne_corr Models.marginB_indep_true Models.marginB_indep_false Models.marginB_corr_true Models.condIndep_indep Models.not_condIndep_corr Models.glue_compare_indep Models.glue_compare_corr_ne Models.not_injective_classicalCompare Models.compare_diagonal_indep_eq_corr Models.diagonalEmbed_indep_ne_corr Models.not_injective_compare Models.fairDatum_eq Models.nonempty_completion_fairDatum Models.marginals_diagonalEmbed_corr Models.indepCompletion_ne_corrCompletion Models.completion_equiv_indepCompletion_ne Models.not_subsingleton_completion_fairDatum 
 ```
 
-Direct imports: every project module imports only the modules it uses; one
-unused mathlib import was removed from `State.lean`. `Status.lean` imports
-the six project modules, two Amalgam modules, and the seven reconnaissance
-mathlib modules, and holds 91 typed examples under README's headings.
+Direct imports: every project module (`Anamnesis.*`, `Amalgam.*`) whose
+declarations a file names is imported directly, checked by a resolver that
+elaborates each file's identifiers against the built environment
+(`use_all.txt` in the session scratchpad reports `(none)` missing for all
+seven files; the one residual is the ambiguous token `Dist.ext`, which
+resolves to the project's `Anamnesis.Dist.ext`). Mathlib imports are the
+modules whose principal API each file uses; mathlib transitive dependencies
+are outside that claim, as in Amalgam's accepted audit. `Status.lean`
+imports the six project modules, two Amalgam modules, and the seven
+reconnaissance mathlib modules, and holds 102 typed examples under README's
+headings: every declaration README names has one.
 
 ## Limitations
 
@@ -124,5 +131,10 @@ mathlib modules, and holds 91 typed examples under README's headings.
 - The fair-bit control is stated on `Bool` indices; the one-dimensional-`B`
   variant was not added.
 - PLAN.md's N1 signature blocks were aligned to the implementation (marginal
-  orientation follows C3; `glue` takes the pullback datum; module table
-  updated). The proof route and source map are untouched.
+  orientation follows C3; `glue` takes the pullback datum; the module table
+  marks as N1 only what is built, with eigenvalue bounds at N3 and the
+  identity extensions at N2). The proof route and source map are untouched.
+- An independent review of `78178fa9` accepted and raised four documentation
+  items (example count, module-table milestones, direct imports of
+  `Diagonal.lean`, eight README-named declarations without a Status
+  example); all four are closed in this candidate.
