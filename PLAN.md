@@ -1,11 +1,11 @@
 # Anamnesis proof plan
 
-This is the N0 design record that [PROPOSAL.md](PROPOSAL.md) section 9 asks for:
-the source-to-obligation map, the mathlib/Amalgam API inventory, the chosen
-state/channel/support conventions, the planned theorem signatures for the final
-equivalence, the actual dependency chain for strong subadditivity and canonical
-Petz recovery, and the exact witness calculations. It is a working reference for
-N1 through N4 and is maintained as the plan changes.
+This is the proposed N0 design record for [PROPOSAL.md](PROPOSAL.md) section 9:
+the source-to-obligation map, mathlib/Amalgam API inventory, state/channel/support
+conventions, planned theorem signatures, candidate entropy proof routes, and
+witness calculations. The canonical recovery dependency chain is incomplete;
+`REVIEW.md` records the corrections required for N0 acceptance. This document
+is maintained as the plan changes.
 
 PROPOSAL.md owns the enduring contract, README.md describes what is built, and
 `REVIEW.md` carries the current coordination state. Nothing here is a claim that

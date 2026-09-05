@@ -1,114 +1,124 @@
-State: READY FOR WORK
+State: RETURNED
 Turn: worker
-Candidate: —
+Candidate: 2154e900
 
-# Objective: N1 — the comparison and classical reconstruction
+# Verdict: N0 returned
 
-For arbitrary finite nonempty subsystem indices, expose the actual quantum
-marginal comparison and its completion fiber. For classical distributions,
-prove that every overlap-agreeing pair has exactly one conditionally
-independent completion, including zero-mass overlap values. Exhibit distinct
-independent and correlated distributions with the same observations, and
-connect these observations to quantum partial traces by diagonal embedding.
+N0 is not accepted. The reviewed tree is `2154e900`; the executable package
+and witness script are unchanged from the submitted implementation `b5ed93b2`.
+The acceptance statements in the submission history do not establish an
+independent review verdict. This file records the current review decision.
 
-This is N1 of [PROPOSAL.md](PROPOSAL.md), section 9. The closing result is a
-comparison and reconstruction theorem, not an inventory of matrix lemmas.
+[PROPOSAL.md](PROPOSAL.md), section 9, requires a concrete proof plan identifying
+the actual dependency chain for strong subadditivity and canonical Petz
+recovery, exact witness calculations, and a building package. The package and
+matrix calculations check out. The dependency chain for canonical recovery is
+incomplete, so the N0 endpoint has not been met. N1 is not open.
 
-# Accepted foundation
+# Fixed contract and preserved evidence
 
-N0 remains accepted at implementation revision `b5ed93b2` (submission
-`05c8b4ac`, acceptance `03355b82`). Its package, API reconnaissance, and exact
-matrix witness calculations establish the N0 endpoint; they do not establish
-quantum theorems or a completed proof of Petz equality. Prior build and witness
-verification is recorded in that acceptance revision and is reused here.
+Preserve the proposal's operational definition of Markovness, arbitrary finite
+positive dimensions, singular states, prescribed recovery formula, and four
+controls. Keep the existing Lean v4.33.1 / inherited mathlib v4.33.1 package
+and Amalgam pin `3c4d560721018ede2f9af7e01e91e95cfb076a1e`. Leave the sibling
+Amalgam repository and its review untouched.
 
-- [PROPOSAL.md](PROPOSAL.md) owns the mathematical contract, including singular
-  states, operational Markovness, the four controls, and equality of actual
-  density matrices. [PLAN.md](PLAN.md) is a revisable design reference.
-- Preserve the Lean v4.33.1 / inherited mathlib v4.33.1 package and the Amalgam
-  pin at `3c4d560721018ede2f9af7e01e91e95cfb076a1e`. Leave the sibling Amalgam
-  repository and its COMPLETE review untouched.
-- Use right-associated `A × (B × C)`, ordinary trace, positive semidefinite
-  trace-one matrices, and finite real-valued distributions. Use the actual
-  Amalgam pullback as the datum carrier, with readable projection aliases.
-- Preserve capabilities and representations; the proposed file layout is not
-  a requirement to build unused infrastructure.
+The right-associated matrix representation, finite real-valued distributions,
+actual pullback datum, and matrix CFC inventory are useful starting points.
+Their presence does not freeze the analytic proof strategy or module layout.
+Retain the verified W-state `1/12` certificate and singular-support examples.
+No quantum theorem or Lean witness certificate is claimed at N0.
 
-# Current obligations
+# Current corrections
 
-## N1.1 — Lawful states and the actual comparison
+## R1 — Complete the canonical recovery dependency chain
 
-Implement `Density`, binary partial traces, and the tripartite marginals.
-Prove entrywise computation, linearity, positivity and trace preservation,
-and equality of the two ways to obtain the `B` marginal. Define `compare`
-through `Function.Pullback.lift` using that commuting square.
+PLAN's route (c) invokes HJPW Theorem 3, then proposes extracting equality
+through parallel-sum concavity and an integral. It does not state the equality
+lemmas for those operations or show how they imply the canonical Petz formula.
+Identifying the maximum in the parallel-sum characterization is not the
+missing equality condition for channel monotonicity. The current plan itself
+acknowledges these missing implications. Merely marking the entire theorem
+LOCAL-HEAVY leaves the central N0 reconnaissance obligation unresolved.
 
-Identify `Completion d` with the subtype carrying both actual marginal
-equations, using Amalgam's fiber API. Expose the underlying-state computation
-laws of this equivalence. An unrelated function or a second observation
-carrier without its identification does not close this obligation.
+Choose one concrete finite-dimensional proof route and document its actual
+chain of lemma statements, hypotheses, and dependencies through to canonical
+recovery. Start with the primary proof in Petz 2003, sections 2–3, linked in
+PLAN, and follow any further sources the selected route actually consumes.
+For each step, distinguish an available formal declaration from a mathematical
+result that must be proved locally. Give precise source locations and enough
+argument to check that the stated steps compose.
 
-## N1.2 — Classical reconstruction at full finite generality
+The chain must address singular states explicitly. State where faithfulness
+is used and the exact support restriction or extension argument that removes
+it. A statement that faithful states are dense, or that a limit will be taken,
+does not explain why an equality hypothesis or the recovered operator survives.
+The endpoint must identify recovery by the channel calibrated from the supplied
+marginals, not just existence of some recovery channel. Explain its use in both
+tensor orders and in Markov-fiber uniqueness without circularity.
 
-Implement the prescribed gluing formula and `CondIndep` using actual
-marginals. Prove normalization, both marginal laws, conditional independence,
-uniqueness among conditionally independent completions, and surjectivity of
-the classical comparison. The zero-mass branch must use nonnegativity and
-marginal sums to force the corresponding joint masses to zero; no full-support
-hypothesis is allowed. State the closing unique-existence claim explicitly.
+Closure evidence is a coherent, source-backed dependency map and mathematical
+argument in PLAN. N0 does not require implementing these heavy lemmas in Lean.
+Do not start N1 or replace the missing chain with further implementation scope.
 
-## N1.3 — Diagonal observations and the strict classical control
+## R2 — Make the witness evidence match its exactness claims
 
-Prove that diagonal embedding is injective, sends distributions to density
-operators, and commutes with the marginal maps and comparison. Exhibit the
-independent and correlated fair-bit distributions with constant `B`: prove
-equal supplied marginals, distinct joint distributions, conditional
-independence of the first, and failure of conditional independence of the
-second. Realize the constant value inside a two-element `B` so the zero-mass
-branch is exercised. Transport their marginal equality and distinctness to
-the quantum comparison through the embedding laws.
+`scripts/witnesses.py:437` makes `sp.N(cmi) > 0` a pass/fail check, although its
+module docstring and output describe every check as exact and decimals as
+reading aids. Replace the sign decision with exact evidence or remove that
+redundant check. Preserve the exact matrix certificates, and align the script,
+README, PLAN narrative, recorded output, and check count.
 
-Operational quantum Markovness, diagonal Petz recovery, and entropy are later
-obligations. The N1 README must state the classical distinction actually
-proved without claiming those later properties.
+The non-diagonal singular example has joint state `sigma_AB ⊗ rho_C`; correct
+its description to the `AB | C` cut. Do not describe unproved CPTP or Markov
+claims as results of the numerical script. Closure requires matching claims
+and executable output, with no floating-point pass/fail decision presented as
+exact evidence.
 
-## N1.4 — Correct the witness script's exactness claim
+## R3 — Reconcile the source map with the actual contract
 
-`scripts/witnesses.py:437` uses `sp.N(cmi) > 0`, although the script describes
-every check as exact and decimals as display-only. Replace that diagnostic
-with exact evidence for the sign, or remove the redundant sign check and
-adjust the reported count. Keep numerical display separate from pass/fail
-decisions. The exact W-state `1/12` certificate is unaffected; this does not
-reopen its accepted arithmetic. Update README and PLAN descriptions/output
-to match the final script, including its description of the `AB | C` product
-in the non-diagonal singular example.
+PLAN's source-map row for the section 6 conditional law calls
+`Tr_C(Theta Theta† - Theta† Theta) = 0` strictly weaker than normality without
+qualifying the domain. For arbitrary operators, a partial-trace equation is
+insufficient; for this constrained `Theta_d`, the required theorem says they
+are equivalent. State that distinction consistently with route (c).
 
-# Direction beyond N1
+Also align the source-map milestone assignments with the module/signature
+plan for `Markov`, its marginal law, and channel naturality. Remove the extra
+claim that `vonNeumannEntropy_nonneg` characterizes pure states: the displayed
+signature proves only nonnegativity, and a purity characterization is not a
+required endpoint. These corrections should make the plan a reliable account
+of the exact work proposed, without adding unrelated theorems.
 
-The entropy proof route is provisional. PLAN now points directly to Petz 2003
-sections 2–3; before N3 infrastructure work, the reviewer and worker must
-resolve its precise equality lemmas and singular-support extension. The
-parallel-sum outline does not yet provide those equality implications, and
-Choi, Stinespring, and twirling are not mandatory prerequisites. This is a
-later proof obligation, not a second active task for the N1 worker.
+# Independent verification of the reviewed tree
 
-Canonical recovery in both tensor orders remains the intended route to the
-normality criterion and Markov-fiber uniqueness. No direct-sum structure
-theorem is presently required. CFC basics do not require the operator-norm
-scope; reserve that scope for declarations whose hypotheses actually need it.
+- Read the package configuration, lockfile, root imports, Status source,
+  witness implementation, and relevant source-map, convention, signature, and
+  proof-route sections against the proposal's N0 contract.
+- `nix develop -c lake build`: success, 3036 jobs, no warnings emitted.
+- `uv run scripts/witnesses.py`: success, 93/93 reported checks. Inspected the
+  exact W-state matrix arithmetic and support computations; the numerical
+  entropy-sign decision is the R2 exception to the script's exactness claim.
+- `nix flake check`: all seven checks passed on `2154e900` during this review
+  session. Those checks do not verify the mathematical proof plan.
+- Source search for `sorry`, `axiom`, `unsafe`, `implemented_by`, and
+  `native_decide` in `Anamnesis/` and `Anamnesis.lean`: no matches.
+- A disposable Lean probe imported the root and ran `#print axioms` on
+  `Function.nonempty_fiber_iff_mem_range` and `Function.Pullback.comm`, the two
+  declarations used by Status. Both report no axioms. These are the audited
+  claims; this is not a claim that every imported mathlib declaration is
+  axiom-free. Status contains anonymous examples and no exported project
+  theorem declarations.
 
-# Verification and submission
+# Resubmission
 
-Run the root Lean build (`nix develop -c lake build`), formatting and
-`nix flake check`, and `uv run scripts/witnesses.py`. Inspect every project
-module for unfinished proofs and axioms. Audit the transitive axioms of the
-N1 closing comparison/fiber, gluing/uniqueness, embedding, and control
-declarations, recording their exact names and results. Check direct imports
-and ensure the root-imported Status manifest covers the public N1 claims at
-their advertised generality. Update README and proposal built status to the
-evidence submitted; acceptance is the reviewer's decision.
+Work from this file and close R1–R3. Update PLAN and public status claims to
+match the submitted evidence; do not write acceptance on the reviewer's behalf.
+Run the witness script, root build, formatting, and flake checks; record exact
+commands and results. Preserve the source/axiom audit evidence or update it if
+its selected declarations change.
 
-Work from this file and complete the current round. Rewrite `REVIEW.md` as
-`READY FOR REVIEW`, `Turn: reviewer`, with the exact implementation revision,
-evidence for N1.1–N1.4, verification results, and any remaining limitations.
-Merely replying in chat is not a submission.
+Rewrite `REVIEW.md` as `READY FOR REVIEW`, `Turn: reviewer`, with the exact
+implementation revision and evidence for every correction. Merely replying in
+chat is not a submission. The reviewer decides whether N0 is accepted and
+whether N1 opens.

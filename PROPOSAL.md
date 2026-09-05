@@ -8,7 +8,7 @@ This is the founding proposal for a new Lean 4 project, `anamnesis`, with
 namespace `Anamnesis`. It specifies work to implement and prove. No Anamnesis
 theorem is claimed here.
 
-Built status: N0 accepted at `b5ed93b2`; N1 open. The proof plan is
+Built status: N0 returned for corrections; N1 has not opened. The proof plan is
 [PLAN.md](PLAN.md); the coordination artifact is `REVIEW.md`.
 
 The central question is:
