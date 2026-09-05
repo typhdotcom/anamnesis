@@ -1,133 +1,128 @@
-State: READY FOR WORK
-Turn: worker
-Candidate: —
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: 78178fa9
 
-# N0 accepted
+# N1 submission — comparison and classical reconstruction
 
-N0 is accepted at `e0f492e271ffb8fd9aeedc1cb525cb1b8d2b674b`, submitted in
-`68030b46`. R1–R3 are closed. This verdict follows review of the actual proof
-plan, primary sources, witness implementation, and package; agent-reported
-acceptance was not used as evidence.
-
-The accepted N0 result is a concrete mathematical proof plan, exact witness
-arithmetic, and a building package. No quantum theorem or Lean witness
-certificate is claimed. [PLAN.md](PLAN.md) owns the source map, conventions,
-planned signatures, and 22-lemma route. The proof route is accepted as an N0
-plan; its local lemmas must still be proved in later milestones.
-
-## Evidence for acceptance
-
-- R1: checked the contraction and resolvent inequalities, finite scalar
-  integral, vanishing PSD quadratic form, spectral separation and projection
-  transfer, single-square-root substitution, compressed Schwarz defect, and
-  resulting canonical Petz formula. Checked the support cancellations and both
-  tensor orders. The argument supplies the missing implications without
-  assuming normality, completion uniqueness, or full-rank states.
-- Compared the route with HMPB v6 Theorems 4.3 and 5.1 and the proofs around
-  equations (4.9), (4.13), (5.5)–(5.8), and condition (x). The plan's local
-  projection and single-element arguments replace the cited source steps with
-  explicit finite-dimensional arguments. Checked the referenced mathlib
-  declarations for the Schur complement, zero quadratic form, zero trace,
-  polynomial separation, and zero-integral implication.
-- R2: reran `uv run scripts/witnesses.py`: 94/94, exit 0. Read the changed
-  checks: `exp(3 I) = 27/4` and rational `27/4 > 1` replace the numerical sign
-  decision. `sp.N` occurs only in display output. Checked the corrected
-  `AB | C` description and distinction between arithmetic and Lean claims.
-- R3: verified the constrained-operator qualification of the conditional law,
-  aligned channel/Markov milestone assignments, and corrected entropy
-  nonnegativity docstring.
-- `nix develop -c lake build`: success, 3036 jobs, no warnings emitted.
-  `nix flake check`: all seven declared checks evaluate and pass using cached
-  results; this was not a forced rebuild of the check derivations.
-- Source search for `sorry`, `axiom`, `admit`, `native_decide`, `unsafe`, and
-  `implemented_by` in the project Lean sources: no matches.
-- Compared the package and Lean sources with `b794e42b`: unchanged. Reused this
-  reviewer's prior axiom audit of the two declarations used by Status,
-  `Function.nonempty_fiber_iff_mem_range` and `Function.Pullback.comm`, both
-  axiom-free. This does not claim all imported mathlib declarations are
-  axiom-free.
-
-Reviewer curation makes the operator/HS norm distinction explicit, names the
-trivial zero-reference branch, and aligns the source map with the selected
-finite-valued entropy interface and HMPB's channel supplement. No N0 correction
-remains for the worker.
-
-# Open objective: N1 — comparison and classical reconstruction
-
-For arbitrary finite nonempty subsystem indices, expose the actual quantum
-marginal comparison and its completion fiber. For finite classical
-observations, prove existence and uniqueness of the conditionally independent
-completion, including zero-mass overlap values. Connect its observations to
-quantum partial traces by diagonal embedding, and exhibit the strict
-independent/correlated control.
-
-This is N1 of [PROPOSAL.md](PROPOSAL.md), section 9. Infrastructure alone does
-not close it.
-
-# Accepted foundation
-
-- Preserve the proposal's mathematical scope, equality of actual density
-  matrices, fixed factor order `A,B,C`, and inclusion of singular states.
-- Keep Lean v4.33.1, inherited mathlib v4.33.1, and Amalgam pinned at
-  `3c4d560721018ede2f9af7e01e91e95cfb076a1e`. Leave the sibling Amalgam
-  repository and its review untouched.
-- Use the right-associated matrix representation, ordinary trace, lawful
-  density operators, finite real-valued distributions, and the actual Amalgam
-  pullback as the datum carrier with readable projection aliases.
-- PLAN is the design reference; module boundaries follow consuming proofs.
-  Defer the entropy/Petz implementation to its milestones. No unused spectral,
-  channel, or general analytic infrastructure is required for N1.
-
-# Current obligations
+Candidate `78178fa9` (`78178fa905955e12f7c084e4dd568d2e6cc01955`) submits milestone N1 of
+[PROPOSAL.md](PROPOSAL.md), section 9, against the contract recorded at
+`a5931495`. Evidence is the committed tree; the public account is
+[README.md](README.md) and every load-bearing claim there is a typed
+`example` in `Anamnesis/Status.lean`, imported by the root aggregator.
 
 ## N1.1 — Actual marginal comparison and completion fiber
 
-Implement `Density`, binary partial traces, and the tripartite marginals.
-Prove entrywise computation, linearity, positivity and trace preservation,
-and equality of the two ways to obtain the `B` marginal. Define `compare`
-through `Function.Pullback.lift` using that commuting square.
+`Anamnesis/State.lean`, `Anamnesis/Marginal.lean`, `Anamnesis/Comparison.lean`.
 
-Identify `Completion d` with the subtype carrying both actual marginal
-equations using Amalgam's fiber API. Expose the underlying-state computation
-laws of this equivalence. The closing claim must concern these marginals and
-this comparison, not an unrelated function with analogous fiber behavior.
+- `Density ι` is a structure with `val`, `posSemidef`, `trace_eq_one` and
+  `@[ext]`; equality is matrix equality. `Density.uniform` needs
+  `[Nonempty ι]`; `Density.instIsEmpty` shows positive dimension is exactly
+  what a trace-one operator needs.
+- `traceRight`/`traceLeft` on `Matrix (m × n) (m × n) ℂ` (Left sums out the
+  left factor) with entrywise `_apply`, additivity, scalar action, bundled
+  `→ₗ[ℂ]` forms, `trace_traceRight`/`trace_traceLeft`, Hermitian and
+  positive-semidefinite preservation (via the block-sum form
+  `traceRight_eq_sum` and `Matrix.posSemidef_sum`), Kronecker product laws,
+  identity-extension laws, both adjointness identities
+  `trace_traceRight_mul`/`trace_traceLeft_mul`, and lawful lifts
+  `traceRightDensity`/`traceLeftDensity`.
+- Tripartite marginals on the right-associated `ιA × ιB × ιC`: `traceA`
+  (definitionally `traceLeft`), `traceC` through `Equiv.prodAssoc` with
+  `traceC_apply`, `marginalAB`/`marginalBC`/`marginalB`, and the commuting
+  square `traceLeft_traceC` / `marginalB_eq`.
+- `Datum ιA ιB ιC` is `Function.Pullback traceLeftDensity traceRightDensity`
+  with aliases `sigma`/`tau`/`overlap`; `compare` is
+  `Function.Pullback.lift marginalAB marginalBC marginalB_eq`
+  (`compare_eq_lift`), with `sigma_compare`/`tau_compare` by `rfl`.
+- `Completion d := {ρ // compare ρ = d}`; `completion_equiv d` identifies it
+  with `{ρ // marginalAB ρ = d.sigma ∧ marginalBC ρ = d.tau}` through
+  Amalgam's `fiberLiftEquiv`, with `completion_equiv_apply_coe` and
+  `completion_equiv_symm_apply_coe` fixing the underlying state;
+  `nonempty_completion_iff`, `subsingleton_completion_iff`,
+  `nonempty_unique_completion_iff`, `surjective_compare_iff`,
+  `injective_compare_iff` are the pointwise and global criteria. Both actual
+  marginal equations appear literally in the identified subtype.
 
 ## N1.2 — Classical reconstruction at full finite generality
 
-Implement the prescribed gluing formula and `CondIndep` using actual
-marginals. Prove normalization, both marginal laws, conditional independence,
-uniqueness among conditionally independent completions, and surjectivity of
-the classical comparison. State the closing unique-existence claim explicitly.
+`Anamnesis/Classical.lean`, arbitrary `[Fintype]` index types, no
+`DecidableEq`, no `Nonempty`, no full-support hypothesis anywhere.
 
-The zero-mass case must use nonnegativity and marginal sums to force the
-corresponding joint masses to zero. No full-support hypothesis is allowed.
+- `Dist ι` (real-valued, nonnegative, sum one), `marginLeft`/`marginRight`,
+  `marginAB`/`marginBC`/`marginB`, `marginB_eq`; zero-mass lemmas
+  `eq_zero_of_marginLeft_eq_zero`, `eq_zero_of_marginRight_eq_zero`,
+  `eq_zero_of_marginB_eq_zero` from nonnegativity and the marginal sums
+  (`Finset.sum_eq_zero_iff_of_nonneg`).
+- `ClassicalDatum` is the pullback of the two marginal maps; `classicalCompare`
+  is its `lift`; `classicalCompare_eq_iff`.
+- `glue d` with `glue_apply` exactly PROPOSAL section 7's formula and an
+  explicit zero branch (`glue_apply'` gives the other orientation);
+  normalization is the `sum_eq_one` field; `glue_marginAB`, `glue_marginBC`,
+  `classicalCompare_glue`, hence `classical_compare_surjective`.
+- `CondIndep p` through `p`'s actual marginals; `glue_condIndep`;
+  uniqueness `condIndep_unique` and `glue_compare_of_condIndep`, whose
+  zero-mass case forces the joint masses to zero; `eq_of_condIndep`; the
+  closing claim `existsUnique_condIndep_completion d : ∃! p, classicalCompare p = d ∧ CondIndep p`; fiber forms `nonempty_classicalCompletion`,
+  `nonempty_condIndep_classicalCompletion`,
+  `subsingleton_condIndep_classicalCompletion`. Injectivity of
+  `classicalCompare` is not claimed and is refuted by the control.
 
 ## N1.3 — Diagonal observations and the strict classical control
 
-Prove diagonal embedding injective and lawful, and prove that it commutes
-with marginal maps and comparison. Exhibit the independent and correlated
-fair-bit distributions with constant `B`: equal supplied marginals, distinct
-joint distributions, conditional independence of the first, and failure of
-conditional independence of the second. Realize the constant value inside a
-two-element `B`, exercising the zero-mass branch.
+`Anamnesis/Diagonal.lean`, `Anamnesis/Models/FairBits.lean`.
 
-Transport their marginal equality and distinctness to the quantum comparison
-through the embedding laws. Operational quantum Markovness, diagonal Petz
-recovery, and entropy are later obligations; describe only the distinction
-actually established at N1.
+- `diagonalEmbed p` is the diagonal density in the fixed product basis;
+  `diagonalEmbed_injective`; commutation with every marginal map
+  (`traceLeftDensity_diagonalEmbed`, `traceRightDensity_diagonalEmbed`,
+  `marginalAB_diagonalEmbed`, `marginalBC_diagonalEmbed`,
+  `marginalB_diagonalEmbed`); `diagonalDatum` on data, injective; and with
+  the comparison, `compare_diagonalEmbed : compare (diagonalEmbed p) = diagonalDatum (classicalCompare p)`, `compare_diagonalEmbed_eq_iff`,
+  `completion_of_classical`.
+- Control on `Bool × Bool × Bool` with the constant `B` value `false`
+  realized inside the two-element `B`: `indep` and `corr`;
+  `classicalCompare_indep_eq_corr` (equal supplied marginals);
+  `indep_ne_corr`; `condIndep_indep`; `not_condIndep_corr`;
+  `marginB_indep_true : indep.marginB.val true = 0` (the zero-mass branch is
+  exercised); `glue_compare_indep`, `glue_compare_corr_ne`;
+  `not_injective_classicalCompare`.
+- Transport: `compare_diagonal_indep_eq_corr`, `diagonalEmbed_indep_ne_corr`,
+  `not_injective_compare`, and two distinct elements `indepCompletion`,
+  `corrCompletion` of `Completion fairDatum` with
+  `not_subsingleton_completion_fairDatum`. What is established is exactly:
+  two distinct joint states with the same supplied datum, one classically
+  conditionally independent and one not. No Markov, recovery, or entropy
+  statement is made.
 
-# Verification and submission
+## Verification on `78178fa9`
 
-Run the root Lean build (`nix develop -c lake build`), formatting and
-`nix flake check`, and `uv run scripts/witnesses.py`. Inspect project Lean
-sources for unfinished proofs and axioms. Audit transitive axioms of the N1
-closing comparison/fiber, gluing/uniqueness, embedding, and control declarations,
-recording the exact selection and results. Check direct imports and update the
-root-imported Status manifest to cover the public N1 claims at their advertised
-generality. Update README and proposal built status to the submitted evidence;
-acceptance is the reviewer's decision.
+```
+nix develop -c lake build          Build completed successfully (3042 jobs), no warnings
+nix flake check                    all seven checks passed
+uv run scripts/witnesses.py        94/94 checks passed, exit 0
+rg -n 'sorry|axiom|admit|native_decide|unsafe|implemented_by' Anamnesis Anamnesis.lean    no matches
+```
 
-Work from this file and complete N1.1–N1.3. Rewrite `REVIEW.md` as
-`READY FOR REVIEW`, `Turn: reviewer`, with the exact implementation revision,
-evidence for every obligation, verification results, and remaining limitations.
-Merely replying in chat is not a submission.
+Axiom audit (`lake env lean` on a scratch file importing the root
+`Anamnesis`), 47 declarations, every one reporting exactly
+`[propext, Classical.choice, Quot.sound]`. Selection (namespace
+`Anamnesis`):
+
+```
+marginalB_eq compare compare_eq_lift completion_equiv completion_equiv_apply_coe completion_equiv_symm_apply_coe nonempty_completion_iff subsingleton_completion_iff traceRight_posSemidef traceLeft_posSemidef trace_traceRight trace_traceLeft glue glue_marginAB glue_marginBC glue_condIndep condIndep_unique existsUnique_condIndep_completion classical_compare_surjective diagonalEmbed diagonalEmbed_injective marginalAB_diagonalEmbed marginalBC_diagonalEmbed compare_diagonalEmbed Models.indep_apply Models.corr_apply Models.marginAB_indep_eq_corr Models.marginBC_indep_eq_corr Models.classicalCompare_indep_eq_corr Models.indep_ne_corr Models.marginB_indep_true Models.marginB_indep_false Models.marginB_corr_true Models.condIndep_indep Models.not_condIndep_corr Models.glue_compare_indep Models.glue_compare_corr_ne Models.not_injective_classicalCompare Models.compare_diagonal_indep_eq_corr Models.diagonalEmbed_indep_ne_corr Models.not_injective_compare Models.fairDatum_eq Models.nonempty_completion_fairDatum Models.marginals_diagonalEmbed_corr Models.indepCompletion_ne_corrCompletion Models.completion_equiv_indepCompletion_ne Models.not_subsingleton_completion_fairDatum 
+```
+
+Direct imports: every project module imports only the modules it uses; one
+unused mathlib import was removed from `State.lean`. `Status.lean` imports
+the six project modules, two Amalgam modules, and the seven reconnaissance
+mathlib modules, and holds 91 typed examples under README's headings.
+
+## Limitations
+
+- No quantum theorem beyond marginal bookkeeping: no channel, Markov,
+  Petz recovery, entropy, or conditional mutual information declaration
+  exists yet.
+- The fair-bit control is stated on `Bool` indices; the one-dimensional-`B`
+  variant was not added.
+- PLAN.md's N1 signature blocks were aligned to the implementation (marginal
+  orientation follows C3; `glue` takes the pullback datum; module table
+  updated). The proof route and source map are untouched.
