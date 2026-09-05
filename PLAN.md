@@ -3,9 +3,10 @@
 This is the proposed N0 design record for [PROPOSAL.md](PROPOSAL.md) section 9:
 the source-to-obligation map, mathlib/Amalgam API inventory, state/channel/support
 conventions, planned theorem signatures, candidate entropy proof routes, and
-witness calculations. The canonical recovery dependency chain is incomplete;
-`REVIEW.md` records the corrections required for N0 acceptance. This document
-is maintained as the plan changes.
+witness calculations. One entropy proof route is chosen and its dependency
+chain through canonical Petz recovery is stated lemma by lemma under
+[Proof route](#proof-route); `REVIEW.md` carries the current review state.
+This document is maintained as the plan changes.
 
 PROPOSAL.md owns the enduring contract, README.md describes what is built, and
 `REVIEW.md` carries the current coordination state. Nothing here is a claim that
@@ -40,10 +41,30 @@ here was read from that checkout or confirmed by `#check`/`#print` against it.
   logarithms.
 - **DGMM** — Di Giorgio, Mateus, Mera, arXiv:1902.10087.
 - **DGM** — Di Giorgio, Mateus, arXiv:2005.13371.
+- **HMPB** — Hiai, Mosonyi, Petz, Bény,
+  [*Quantum f-divergences and error correction*](https://arxiv.org/abs/1008.2529),
+  Rev. Math. Phys. 23 (2011) 691–747, v6, sections 2–5 and 8. This is the
+  primary source for monotonicity of relative entropy and for equality in
+  monotonicity, and the proof route below is its Theorem 4.3 and Theorem 5.1
+  specialized to `f(x) = x log x`. It is written for finite-dimensional
+  C\*-algebras throughout, takes every power and inverse on the support, and
+  carries no invertibility hypothesis in either theorem. Its `S_f` convention
+  puts the *second* argument in the vector slot,
+  `S_f(rho‖sigma) = ⟨sigma^{1/2}, f(Delta) sigma^{1/2}⟩` with
+  `Delta = L_rho R_sigma^{-1}`.
 - **Petz 2003** — [*Monotonicity of quantum relative entropy revisited*](https://arxiv.org/abs/quant-ph/0209053),
-  sections 2–3. This primary source proves monotonicity and analyzes equality
-  using operators on finite-dimensional Hilbert–Schmidt spaces. Its faithful
-  hypotheses must be tracked explicitly when adapting the proof.
+  sections 2–3. The same argument under the hypothesis that `D_1`, `D_2` and
+  `T(D_1)` are invertible, and the right orientation source. Its pairing is the
+  opposite one, `Delta = L_{D_2} R_{D_1}^{-1}` with vector `D_1^{1/2}`; the two
+  conventions must not be mixed inside one proof. Two of its steps are not
+  usable verbatim, for the reasons given in route (c) under
+  [Why not Petz 2003 verbatim](#why-not-petz-2003-verbatim).
+- **Hansen–Pedersen** — the operator Jensen inequality
+  `f(V* X V) ≤ V* f(X) V` for operator convex `f` with `f(0) ≤ 0` and a
+  contraction `V`, cited by HMPB as their reference [13, Theorem 2.1].
+  Anamnesis does **not** import it in general form: only the single family
+  `phi_t` is needed, and route (c) lemma 9 proves that case from a Schur
+  complement.
 
 `cmi rho` abbreviates the conditional mutual information written
 `I_rho(A:C | B)` in PROPOSAL section 5; it is also the planned Lean name, and
@@ -289,7 +310,13 @@ arbitrary-`Fintype` version is a lemma proved by `Fintype.equivFinOfCardEq` and
 `Matrix.posSemidef_submatrix_equiv`, mirroring
 `CompletelyPositiveMap.map_cstarMatrix_nonneg`.
 
-The Petz map is constructed in Kraus form, so the working sufficient condition is
+`R_d^0` is built as a composite of a conjugation, a unital star algebra
+homomorphism and another conjugation, so its complete positivity does not need
+Kraus operators; see
+[Supporting obligations inside the route](#supporting-obligations-inside-the-route).
+The Kraus criterion is still worth stating, because it is the cheapest way to
+certify complete positivity of any map that is presented as a finite sum of
+conjugations:
 
 ```lean
 theorem isCompletelyPositive_of_kraus {κ : Type} [Fintype κ]
@@ -648,9 +675,9 @@ divergence on operators.
 | `Matrix.trace_submatrix_equiv`, trace invariance under an `Equiv` | `exact?` fails on `(A.submatrix e e).trace = A.trace`; a one-line local lemma by `Finset.sum_equiv`, needed constantly by the associator |
 | `Matrix.PosSemidef.sqrt` and its API | Replaced by `CFC.sqrt`; any source written against the old name must be re-derived |
 | Any partial trace | The whole of C3 |
-| Kraus, Choi, Stinespring | The complete-positivity criterion C7 |
+| Kraus, Choi, Stinespring | The complete-positivity criterion C7. None of the three is on the proof route: route (c) lemma 2 obtains complete positivity of the adjoint from complete positivity of the map, with no Kraus family |
 | von Neumann entropy, subadditivity, strong subadditivity | The whole of `Anamnesis/Entropy.lean` |
-| Petz recovery map, HJPW structure theorem | The core of N3 |
+| Petz recovery map, equality in monotonicity, HJPW structure theorem | The core of N3; routes (a) and (c) |
 | A positivity bridge between `CStarMatrix k k (Matrix n n ℂ)` and `Matrix (k × n) (k × n) ℂ` | Blocks direct use of `CompletelyPositiveMap`; see C7 |
 | `Matrix.compStarAlgEquiv`, the star version of `Matrix.compAlgEquiv` | Needed by the same bridge; `Matrix.compAlgEquiv` and `Matrix.conjTranspose_comp'` together make it short |
 | A `PosSemidef`/`Matrix.comp` compatibility lemma | The same bridge |
@@ -671,17 +698,17 @@ Section numbers in the first column are PROPOSAL sections.
 | The `R(rho_B) = rho_BC` law (5) | DGM section 4, the sentence after Definition 4.1, stated without proof | LOCAL | N3 |
 | von Neumann entropy `S(rho) = -∑ λ_i log λ_i`, natural logs, `0 log 0 = 0` (5) | HJPW section I. mathlib has no von Neumann entropy; ingredients are `Matrix.IsHermitian.eigenvalues`, `Real.negMulLog`, `trace_eq_sum_eigenvalues` | LOCAL | N3 |
 | Umegaki relative entropy on pairs with support inclusion, `+∞` otherwise (3, 5) | HJPW section III; DGM Definition B.1, identical. mathlib has only the classical measure-theoretic `klDiv` | LOCAL | N3 |
-| `0 ≤ cmi rho`, strong subadditivity (5) | Lieb–Ruskai 1973, HJPW eq (1); derived in HJPW section III from Uhlmann eq (7); derived in DGM Corollary B.1 from Theorem B.1 with `rho_2 = rho_AB ⊗ I_C/d_C`, `phi = Tr_A`. No formal source | LOCAL-HEAVY | N3 |
-| Monotonicity of relative entropy under a CPTP map (5, prerequisite) | HJPW eq (7), attributed to Uhlmann 1977 and Lindblad 1975; DGM Theorem B.1, whose only hypothesis is `supp rho_1 ⊆ supp rho_2` | LOCAL-HEAVY | N3 |
+| `0 ≤ cmi rho`, strong subadditivity (5) | Lieb–Ruskai 1973, HJPW eq (1); no formal source. Obtained here as the row below at `Phi = Tr_C`, `rho = rho_ABC`, `sigma = rho_A ⊗ rho_BC`, plus HJPW eqs (4), (5), (6). It is not a separate theorem and needs no separate infrastructure: no Lieb concavity, no parallel-sum concavity, no operator integral | LOCAL given the row below | N3 |
+| Monotonicity of relative entropy under a CPTP map (5, prerequisite) | HMPB Theorem 4.3 at `f(x) = x log x`, with the representing measure supplied by HMPB Example 8.3(i). Hypotheses: `Phi` trace preserving with `Phi^*` a Schwarz map, and `supp rho ⊆ supp sigma`; no invertibility. Its inputs are the scalar integral representation of `x log x`, the contraction `V` of HMPB eq (4.1), and operator convexity of `phi_t`. HJPW eq (7) and DGM Theorem B.1 state the same result without proof | LOCAL-HEAVY | N3 |
 | Entropy bridge forward, `Markov rho → cmi rho = 0` (5) | HJPW section V, eq (11) with eqs (4), (5), (6), (7); DGMM Proposition 2, citing HJPW; DGM Lemma 4.1 (1 ⇔ 2), which assumes `rho_ABC` invertible | LOCAL-HEAVY | N3 |
-| Entropy bridge reverse, `cmi rho = 0 → Markov rho` (5) | HJPW Theorem 3 (Petz, 1986/1988) plus eqs (8), (10), (11). No invertibility in the statement; eq (8) is asserted only on the support of `T sigma` | LOCAL-HEAVY | N3 |
-| Canonical Petz recovery: the recovering channel is the one built from `rho`'s own marginals (3, 5, 6) | HJPW eqs (8), (10), (11), `R̂ = R̂_{rho_BC}` with `R̂(X) = rho_BC^{1/2}((rho_B^{-1/2} X rho_B^{-1/2}) ⊗ I_C) rho_BC^{1/2}`; DGMM eq (10); DGM Lemma 4.1 item 3 | LOCAL-HEAVY | N3 |
+| Entropy bridge reverse, `cmi rho = 0 → Markov rho` (5) | HMPB Theorem 5.1, the chain (iv) ⟹ (v) ⟹ (vi) ⟹ (x). Hypotheses: `supp rho ⊆ supp sigma` and `Tr Phi(sigma) = Tr sigma`; no invertibility. Its support condition (5.4) is met outright, because the representing measure of `x log x` is Lebesgue measure on `(0, ∞)` by HMPB Example 8.3(i). HJPW Theorem 3 states the same conclusion and attributes it to Petz 1986/1988 without proof; its eq (8) is likewise asserted only on the support of `T sigma` | LOCAL-HEAVY | N3 |
+| Canonical Petz recovery: the recovering channel is the one built from `rho`'s own marginals (3, 5, 6) | HMPB Theorem 5.1 condition (x), `Phi^*_sigma(Phi rho) = rho` for the Petz map of HMPB eq (3.2), specialized by route (c) lemma 20: at `Phi = Tr_C` and `sigma = rho_A ⊗ rho_BC` that map factorizes as `Ad_{P_A} ⊗ R_d^0`, with `R_d^0` the PROPOSAL section 6 formula built from `rho_B` and `rho_BC`. Same statement as HJPW eqs (8), (10), (11), `R̂(X) = rho_BC^{1/2}((rho_B^{-1/2} X rho_B^{-1/2}) ⊗ I_C) rho_BC^{1/2}`; DGMM eq (10); DGM Lemma 4.1 item 3, the last two under invertibility | LOCAL given the two rows above, plus the Kronecker factorization of pseudo-inverse square roots | N3 |
 | `Theta_d`, `r_d`, and the spectral `gamma_B^{-1/2}` (5) | DGMM Theorem 2 (`Theta_ABC = rho_BC^{1/2} rho_B^{-1/2} rho_AB^{1/2}`), eq (19) `rho = Theta Theta†`; DGM Lemma 4.2. Both write `rho_B^{-1/2}` as an inverse, not as a support-restricted spectral function | LOCAL | N2 |
 | Criterion, reverse: `Theta_d` normal → a Markov completion exists (5) | DGMM Theorem 2 (⇐), items (i)–(iii), eqs (19)–(22). Uses `rho_B^{-1/2} rho_B rho_B^{-1/2} = I` (eq 21), an invertibility step, and cites CPTP-ness of the Petz map to Sutter rather than proving it | LOCAL | N3 |
-| Criterion, forward: a Markov completion exists → `Theta_d` normal (5) | DGMM Theorem 2 (⇒), eqs (17), (18), via HJPW Theorem 6, whose proof runs through Koashi–Imoto. DGMM eq (17) drops a factor: the direct sum carries `p_j^{1/2}`, not `p_j` | LOCAL-HEAVY | N3 |
-| The completion is `r_d` and is unique among Markov completions (5) | Asserted by DGMM Theorem 2 and DGM Lemma 4.2; neither paper proves uniqueness in the Markov class | LOCAL-HEAVY | N3 |
+| Criterion, forward: a Markov completion exists → `Theta_d` normal (5) | Not DGMM Theorem 2 (⇒). Route (c) lemmas 21 and 22: `Markov rho` gives `cmi rho = 0` by route (b), and canonical recovery applied in the orders `A—B—C` and `C—B—A` gives `rho = Theta_d Theta_d*` and `rho = Theta_d* Theta_d`. DGMM's own proof runs through HJPW Theorem 6 and Koashi–Imoto and its eq (17) drops a factor, the direct sum carrying `p_j^{1/2}` rather than `p_j`; it is not used | LOCAL given canonical recovery | N3 |
+| The completion is `r_d` and is unique among Markov completions (5) | Asserted by DGMM Theorem 2 and DGM Lemma 4.2; neither paper proves uniqueness in the Markov class. Proved here as a corollary of canonical recovery: every Markov `rho` with `compare rho = d` equals `Theta_d Theta_d* = r_d` by route (c) lemma 21, and `r_d` is a function of `d` alone | LOCAL given canonical recovery | N3 |
 | Round trips `compare (recover d) = d` and `recover (compare rho) = rho` for Markov `rho` (5) | Not stated in any source in this form; follows from the criterion plus the marginal laws | LOCAL | N3 |
-| Markov fiber is always a subsingleton, nonempty exactly under the test (5) | Not in the sources; the Amalgam fiber vocabulary applies | LOCAL-HEAVY for nonemptiness | N3 |
+| Markov fiber is always a subsingleton, nonempty exactly under the test (5) | Not in the sources; the Amalgam fiber vocabulary applies. Subsingleton-ness is the row above and is unconditional. Nonemptiness under the test is DGMM Theorem 2 (⇐) corrected for singular `gamma_B`: `r_d` is a completion by the conditional law and `R_d` is CPTP, both LOCAL. Failure of the test asserts nothing about `Completion d` | LOCAL, given canonical recovery for the forward half | N3 |
 | Entropy-gap law `S(r_d) - S(rho) = cmi rho` for every `rho` in `Completion(d)` (5) | Implicit in DGMM section 3 and DGM Lemma 4.2; the identity is algebra once the marginals of `r_d` are known and `cmi (r_d) = 0` | LOCAL | N3 |
 | Maximum entropy in the fiber, `S(rho) ≤ S(r_d)` with equality iff `rho = r_d` (5) | DGMM Theorem 1; DGM Lemma 4.2, first sentence. Neither proves the equality case | LOCAL | N3 |
 | Support containments `sigma_AB = (I_A ⊗ P_B) sigma_AB (I_A ⊗ P_B)`, `tau_BC = (P_B ⊗ I_C) tau_BC (P_B ⊗ I_C)`, and their square-root forms (6) | Not stated in any source; both papers work under invertibility | LOCAL | N2 |
@@ -690,7 +717,7 @@ Section numbers in the first column are PROPOSAL sections.
 | Trace identity `Tr(R_d^0 X) = Tr(P_B X)`, so `R_d^0` is not trace preserving on the full algebra (6) | Absent from every source; both papers assert CPTP outright | LOCAL | N2 |
 | Full extension `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is CPTP, agrees with `R_d^0` on `P_B X P_B`, `R_d(gamma_B) = tau_BC`, `(id_A ⊗ R_d)(sigma_AB) = r_d` (6) | Absent from every source | LOCAL | N2 |
 | Unconditional laws for `r_d`: positive semidefinite, `Tr r_d = 1`, `Tr_A r_d = tau_BC` (6) | DGMM Theorem 2 items (i), (ii), eq (21) | LOCAL | N2 |
-| Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`", the reverse direction here, which is algebraic. The forward direction `Tr_C r_d = sigma_AB → normal` is in no source. `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so its hypothesis yields `Tr_C(Theta Theta† - Theta† Theta) = 0`. For an arbitrary operator that partial-trace equation does not imply normality; the statement required here is not about arbitrary operators but about the constrained `Theta_d` of an overlap-agreeing datum, where the theorem asserts the two conditions are equivalent. The forward direction is obtained through route (c), canonical recovery in both tensor orders, so it is exactly as heavy as that route | LOCAL-HEAVY for the forward direction | N3 |
+| Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`", the reverse direction here, which is algebraic. The forward direction `Tr_C r_d = sigma_AB → normal` is in no source. `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so its hypothesis yields `Tr_C(Theta Theta† - Theta† Theta) = 0`. For an arbitrary operator that partial-trace equation does not imply normality; the statement required here is not about arbitrary operators but about the constrained `Theta_d` of an overlap-agreeing datum, where the theorem asserts the two conditions are equivalent. The forward direction is obtained through route (c), canonical recovery in both tensor orders, so it is exactly as heavy as that route. Concretely: `Tr_C r_d = sigma_AB` together with the unconditional `Tr_A r_d = tau_BC` makes `r_d` a completion of `d`, and `r_d = (id_A ⊗ R_d)(Tr_C r_d)` with `R_d` CPTP makes it operationally Markov, so route (c) lemmas 21 and 22 apply to `rho := r_d` | LOCAL-HEAVY for the forward direction | N3 |
 | Classical gluing `p_*`, normalization, both marginals, conditional independence, uniqueness including zero mass (7) | HJPW Theorem 1 and eq (3), stated for `P_B(b) ≠ 0` and proved in three lines | LOCAL | N1 |
 | Diagonal embedding of distributions, `S(rho_P) = H(P)`, marginals to marginals (7) | HJPW section I, `rho_P = ∑ P(x)|x⟩⟨x|`, `Tr_Y rho_P = rho_{P|X}` | LOCAL | N1, N4 |
 | Classical conditional independence ↔ operational Markovness of the diagonal embedding (7) | HJPW Theorem 1 gives the classical half only; the bridge to the quantum operational definition is stated nowhere | LOCAL | N3, N4 |
@@ -704,125 +731,98 @@ Section numbers in the first column are PROPOSAL sections.
 
 ### (a) Strong subadditivity, `0 ≤ I_rho(A:C | B)`
 
-The N0 candidate route uses joint operator concavity of the parallel sum
-`(L,T) ↦ L (L+T)⁻¹ T`, initially for positive definite `L,T`, proved from the
-Schur complement criterion. For singular inputs, this ordinary-inverse
-formula needs a separate support or limit treatment.
+**One argument covers both this section and route (c).** The whole of routes
+(a) and (c) is a single inequality between two quadratic forms on the
+Hilbert–Schmidt space, together with its equality case:
 
-This route is provisional. Before building its infrastructure in N3, start
-from Petz 2003 sections 2–3 and map its finite-dimensional monotonicity and
-equality proof to exact local lemmas, including the extension to singular
-states. Its relative modular operator is a linear operator on matrices with
-the Hilbert–Schmidt inner product, not a requirement to formalize general
-von Neumann algebra modular theory. The steps below remain a candidate route,
-not a mandatory implementation sequence.
+```text
+  <(Phi sigma)^{1/2}, ( V^H phi_t(Delta) V - phi_t(Delta') ) (Phi sigma)^{1/2} >  >=  0,
+```
 
-1. **Vectorization.** `M_n(ℂ)` as a Hilbert space with the Hilbert–Schmidt inner
-   product; left and right multiplication by `rho` and `sigma` become the
-   commuting positive semidefinite matrices `L_rho = rho ⊗ₖ 1` and
-   `R_sigma = 1 ⊗ₖ sigmaᵀ` on the index type `n × n`. LOCAL, mechanical.
-   Support: `Matrix.kronecker`, `mul_kronecker_mul`, `Matrix.PosSemidef.kronecker`.
+where `Delta` is the relative modular operator of the pair, `Delta'` is that of
+its image, and `V` is the contraction built from the Hilbert–Schmidt **adjoint
+of the channel**. Integrating that form over `t` is monotonicity of relative
+entropy (this section); the case where it vanishes is canonical Petz recovery
+(route (c)). There is no second construction. Kraus extraction, Choi's theorem,
+Stinespring dilation, twirling, joint operator concavity of the parallel sum,
+Lieb concavity and the operator integral representation of `-log` are all
+**off the route** and appear in no step of either section.
 
-2. **Relative entropy in vectorized form.** For `supp rho ⊆ supp sigma`,
+The numbered chain, with hypotheses and status marks, is stated once under
+route (c) because the two sections share every lemma up to lemma 12. Route (a)
+is lemmas 1–12; route (c) continues with 13–22.
 
-   ```text
-   S(rho‖sigma) = ⟨vec 1, L_rho (log L_rho − log R_sigma) vec 1⟩
-                = ⟨vec rho^{1/2}, (log L_rho − log R_sigma) vec rho^{1/2}⟩
-   ```
+#### The two prerequisites, stated with hypotheses
 
-   Proof by the joint eigenbasis `|e_i⟩⟨f_j|`, giving
-   `∑_{ij} |⟨e_i|f_j⟩|² (λ_i log λ_i − λ_i log μ_j)`. LOCAL, moderate. The
-   left-multiplication factor `L_rho` is what makes the expansion carry `λ_i` in
-   both terms; dropping it would compute a different quantity. This form also
-   yields **Klein's inequality** `0 ≤ S(rho‖sigma)` for states directly from
-   `Real.negMulLog_le_one_sub_self` plus the fact that `p_ij = |⟨e_i|f_j⟩|²` is
-   doubly stochastic: the pointwise bound is summed against `p`, and the sum
-   telescopes to `1 − 1 = 0` only because both `∑_j p_ij = 1` and
-   `∑_i p_ij = 1` hold. LOCAL, easy, and no operator inequality is needed.
+These are the replacement for the previous plan's route (a) step 6, and the
+answer to how monotonicity is obtained at full CPTP generality without a
+dilation. Both are restated here so this section is self-contained; both are
+proved under route (c).
 
-3. **Joint operator concavity of the parallel sum** `L : T = L (L+T)⁻¹ T`, via
-   the Anderson–Duffin variational characterization
+> **Schwarz inequality for the adjoint (route (c) lemmas 1–4).** Let
+> `Phi : M_n(C) →ₗ[C] M_m(C)` be linear, completely positive and trace
+> preserving, and let `Phi^*` be its Hilbert–Schmidt adjoint, characterized by
+> `Tr (Phi^*(Y) X) = Tr (Y Phi(X))`. Then `Phi^*` is unital, completely
+> positive, and satisfies
+>
+> ```text
+> Phi^*(Y^H) Phi^*(Y) <= Phi^*(Y^H Y)    for every Y in M_m(C).
+> ```
+>
+> Hypotheses used: complete positivity of `Phi` only through 2-positivity, at
+> the ancilla `Fin 2` of C7; trace preservation of `Phi` only through
+> `Phi^*(I) = I`. No Kraus family, no ancilla dilation, no minimality.
+> Status: LOCAL (lemma 1 easy, lemma 2 moderate, lemma 3 moderate). The two
+> nontrivial ingredients are that the adjoint of a `k`-positive map is
+> `k`-positive, and that a unital 2-positive map satisfies Kadison–Schwarz;
+> both have short block-matrix proofs given under route (c).
 
-   ```text
-   L : T = max { Y = Y* : [[L − Y, −Y], [−Y, T − Y]] ≥ 0 }
-   ```
+> **Monotonicity of relative entropy under an arbitrary channel (route (c)
+> lemma 12).** Let `Phi` be as above and let `rho`, `sigma` be positive
+> semidefinite on `M_n(C)` with `supp rho ⊆ supp sigma`. Then both sides are
+> finite and
+>
+> ```text
+> S(Phi rho ‖ Phi sigma)  <=  S(rho ‖ sigma).
+> ```
+>
+> Hypotheses used: exactly the two above, plus `supp rho ⊆ supp sigma`. No
+> invertibility of `rho`, `sigma`, `Phi rho` or `Phi sigma`, and no limit of
+> faithful states. Status: LOCAL-HEAVY; it is the one substantial analytic
+> item on the whole route. Source: HMPB Theorem 4.3 at `f(x) = x log x`, with
+> the representing measure of `x log x` supplied by HMPB Example 8.3(i).
 
-   equivalently `diag(L, T) ≥ [[Y, Y], [Y, Y]]`. In the scalar case the
-   determinant condition reads `lt − y(l+t) ≥ 0`, that is `y ≤ lt/(l+t)`. The
-   constraint set is superadditive in `(L, T)`, which is what turns the maximum
-   into a jointly concave function. LOCAL-HEAVY but elementary and
-   finite-dimensional. Support: `Matrix.PosDef.fromBlocks₁₁`, with the Schur
-   complement taken with respect to the `L − Y` corner, giving
-   `T − Y − Y (L − Y)⁻¹ Y ≥ 0`; its `PosDef`/`Invertible` hypothesis on that
-   corner forces an `L + ε` regularization plus a limit, or a separate
-   positive-semidefinite Schur lemma proved locally.
+Route (b) step 6 consumes the second statement at `Phi = Lambda = id_A ⊗ R`
+for the arbitrary CPTP `R` witnessing `Markov rho`. Its Schwarz hypothesis is
+discharged by the first statement applied to `Lambda`, which needs that the
+ampliation of a completely positive map is completely positive and that
+`Lambda^* = id_A ⊗ R^*`. Both are LOCAL and mechanical from C7's definition.
+**Nothing anywhere on the route decomposes `R`.**
 
-4. **Scalar integral representation** `-log t = ∫_0^∞ (1/(t+s) - 1/(1+s)) ds` for
-   `t > 0`, lifted through the functional calculus. LOCAL-HEAVY: the operator
-   integral and its convergence are the work; the scalar identity is routine.
+#### The specialization to strong subadditivity
 
-5. **Joint convexity of `(rho, sigma) ↦ S(rho‖sigma)`.** The integrand actually
-   used is the perspective of `t log t`. For `t > 0`,
+1. **Support.** `supp rho_ABC ⊆ supp (rho_A ⊗ rho_BC)`, route (b) step 2.
+   LOCAL. This is the only hypothesis of the monotonicity statement beyond
+   `Phi` being a channel.
+2. **The channel and its adjoint.** `Phi := Tr_C` is a channel (C3 laws 2 and
+   4 give trace preservation and positivity; complete positivity is C7's
+   definition at each ancilla), and `(Tr_C)^*(Y) = extC Y = Y ⊗ I_C` under the
+   C2 associator. That adjoint is a **unital `*`-algebra homomorphism** (C6
+   `map_one`, `map_mul`, `map_star`), so its Schwarz inequality holds with
+   equality and the first prerequisite above is free in this instance: lemmas
+   2 and 3 are not invoked at all for strong subadditivity. LOCAL.
+3. **Marginals.** `Tr_C (rho_A ⊗ rho_BC) = rho_A ⊗ rho_B` and
+   `Tr_C rho_ABC = rho_AB`. LOCAL, C3 law 5 plus C3 law 2.
+4. **The inequality.** Monotonicity gives
+   `S(rho_AB ‖ rho_A ⊗ rho_B) ≤ S(rho_ABC ‖ rho_A ⊗ rho_BC)`, and route (b)
+   step 4 identifies the difference as `I_rho(A:C | B)`, so `0 ≤ cmi rho`.
+   LOCAL.
 
-   ```text
-   t log t = ∫_0^∞ [ t/(1+s) − 1 + s/(t+s) ] ds
-   ```
-
-   and hence, for `x, y > 0`,
-
-   ```text
-   x log(x/y) = ∫_0^∞ [ x/(1+s) − y + s·y²/(x+sy) ] ds
-   ```
-
-   lifted to the commuting pair `(L_rho, R_sigma)`. The first two terms are
-   linear in `(x, y)`. The third carries all the content: `y²/(x+sy)` is jointly
-   convex because of the parallel-sum identity
-
-   ```text
-   T (L + sT)⁻¹ T = (1/s²) (sT − L : sT)
-   ```
-
-   which on the commuting pair `(L_rho, R_sigma)` equals `T² (L + sT)⁻¹`, the
-   form the integrand uses. Its right side is `sT` minus a jointly concave
-   function of `(L, T)`, so the whole is jointly convex; the integral of
-   pointwise convex integrands is convex; and
-   `(rho, sigma) ↦ (L_rho, R_sigma)` is linear. LOCAL, given steps 3
-   and 4. Half of the statement is already free: `sigma ↦ -Tr(rho log sigma)` is
-   convex immediately from `CFC.concaveOn_log` plus positivity of
-   `X ↦ Tr(rho X)`. The missing half is convexity in `rho`, which is operator
-   convexity of `x ↦ x log x`; mathlib does not have it, and the parallel-sum
-   route obtains the joint statement without it.
-
-6. **Monotonicity under a CPTP map.** Two ingredients:
-
-   - Choi's theorem, to extract Kraus operators `K_i` from an abstract completely
-     positive `Λ`, then the isometry `V|ψ⟩ = ∑_i K_i|ψ⟩ ⊗ |i⟩` with
-     `V*V = ∑ K_i* K_i = 1` from trace preservation, giving `Λ(X) = Tr_E(V X V*)`.
-     LOCAL-HEAVY; mathlib has neither Choi nor Stinespring.
-   - Invariance of `S(·‖·)` under `X ↦ V X V*` for an isometry `V` (LOCAL, easy)
-     and monotonicity under `Tr_E`, obtained from joint convexity by twirling:
-     `(1/d²) ∑_{jk} (1 ⊗ W_{jk}) X (1 ⊗ W_{jk})* = Tr_E(X) ⊗ 1/d` for the `d²`
-     discrete Weyl operators on the ancilla. LOCAL-HEAVY, but a finite explicit
-     sum identity.
-
-7. **Strong subadditivity.** Specialize step 6 as in DGM Corollary B.1:
-   `rho_1 = rho_ABC`, `rho_2 = rho_AB ⊗ (I_C / d_C)`, `Φ = Tr_A`. Then
-   `S(rho_1‖rho_2) = S(rho_AB) - S(rho_ABC) + log d_C` and
-   `S(Φ rho_1‖Φ rho_2) = S(rho_B) - S(rho_BC) + log d_C`, and the inequality is
-   exactly `0 ≤ I_rho(A:C | B)`. LOCAL, easy given step 6. This `sigma` is
-   preferable to HJPW's `rho_A ⊗ rho_BC` (section III, eq (5)) for the inequality
-   alone, because `supp rho_ABC ⊆ supp rho_AB ⊗ H_C` makes the support hypothesis
-   automatic. HJPW's `sigma` is still required for the equality analysis in route
-   (c), where the tensor factorization of `sigma` is what produces
-   `T̂ = id_A ⊗ R̂` (HJPW eq (10)).
-
-Steps 3, 4, and 6 have substantial unproved dependencies. The forward entropy
-bridge requires monotonicity under arbitrary CPTP recovery maps, but that
-requirement does not force a Kraus extraction, Stinespring dilation, or twirling
-proof. Petz 2003 supplies a direct route using the adjoint map and its Schwarz
-inequality. Choose infrastructure by the complete inequality-and-equality
-argument it supports; no line-count or implementation-time estimate settles
-that choice.
+The `sigma = rho_AB ⊗ I_C/d_C` variant is no longer used. It was preferred
+only because it made the support hypothesis automatic; `rho_A ⊗ rho_BC` is
+needed anyway for route (c), its support hypothesis is a stated local lemma,
+and running two different reference states would double the entropy-identity
+work of route (b) step 3.
 
 ### (b) `Markov rho → I_rho(A:C | B) = 0`
 
@@ -846,120 +846,794 @@ Hypothesis: a CPTP `R : B(H_B) → B(H_BC)` with `rho = (id_A ⊗ R)(rho_AB)`, w
 4. HJPW eq (6): subtracting,
    `S(rho_ABC‖rho_A ⊗ rho_BC) - S(rho_AB‖rho_A ⊗ rho_B) = I_rho(A:C | B)`. LOCAL,
    arithmetic.
-5. `≥ 0` is strong subadditivity, route (a) applied with `T = Tr_C`, giving
+5. `≥ 0` is route (a) applied with `Phi = Tr_C`, giving
    `S(rho_ABC‖rho_A ⊗ rho_BC) ≥ S(rho_AB‖rho_A ⊗ rho_B)`.
-6. `≤ 0` is monotonicity under `Λ = id_A ⊗ R`, using
-   `Λ(rho_A ⊗ rho_B) = rho_A ⊗ R(rho_B) = rho_A ⊗ rho_BC` from step 1 and
-   `Λ(rho_AB) = rho_ABC` from the hypothesis. This is where step 6 of route (a)
-   is consumed at full CPTP generality.
+6. `≤ 0` is the same monotonicity theorem applied to `Lambda = id_A ⊗ R` for
+   the CPTP `R` supplied by `Markov rho`, using
+   `Lambda(rho_A ⊗ rho_B) = rho_A ⊗ R(rho_B) = rho_A ⊗ rho_BC` from step 1 and
+   `Lambda(rho_AB) = rho_ABC` from the hypothesis. This is the only place the
+   theorem is used at full CPTP generality. Its Schwarz hypothesis is
+   discharged by lemmas 3–4 of route (c): `Lambda` completely positive and
+   trace preserving forces `Lambda^*` unital and 2-positive, and a unital
+   2-positive map satisfies Kadison–Schwarz. No Kraus decomposition, Choi
+   matrix or Stinespring dilation of `R` is extracted anywhere. LOCAL.
 7. Both inequalities together force `I_rho(A:C | B) = 0`.
+
+Additionally, for use by route (c) in the mirrored order, record the mirrored
+identities alongside steps 3–4:
+
+3'. `S(rho_ABC‖rho_AB ⊗ rho_C) = S(rho_AB) + S(rho_C) - S(rho_ABC)` and
+`S(rho_BC‖rho_B ⊗ rho_C) = S(rho_B) + S(rho_C) - S(rho_BC)`, on the
+supports `supp rho_ABC ⊆ supp (rho_AB ⊗ rho_C)` and
+`supp rho_BC ⊆ supp (rho_B ⊗ rho_C)`. LOCAL, the same proof as step 3
+with `A` and `C` exchanged.
+
+4'. Subtracting, `S(rho_ABC‖rho_AB ⊗ rho_C) - S(rho_BC‖rho_B ⊗ rho_C)     = I_rho(A:C | B)`. LOCAL, arithmetic; `I_rho(A:C | B)` is visibly the same
+number as in step 4, since C9 defines it symmetrically in `A` and `C`.
+
+Steps 3' and 4' are pure entropy bookkeeping. They do not presuppose route (c)
+and are not used in route (b)'s own conclusion.
 
 ### (c) `I_rho(A:C | B) = 0 → rho` is recovered by the Petz channel of its own marginals
 
-This is HJPW Theorem 3 specialized by eqs (10) and (11).
+**Chosen route: HMPB Theorem 5.1, implication chain (v) ⟹ (vi) ⟹ (x), with
+the relative-entropy input supplied by HMPB Theorem 4.3 for `f(x) = x log x`
+and Example 8.3(i).** This is one concrete finite-dimensional route, stated
+below as a chain of 22 lemmas. Nothing in it is a limit of faithful states,
+an analytic continuation in a complex variable, a Stone–Weierstrass
+approximation, a Kraus or Stinespring decomposition, a direct-sum structure
+theorem, or the Connes cocycle.
 
-1. By route (b) steps 3–5, `I_rho(A:C | B) = 0` is exactly equality in
-   monotonicity of `S(·‖·)` under `T = Tr_C` at `rho = rho_ABC`,
-   `sigma = rho_A ⊗ rho_BC`.
-2. HJPW Theorem 3 (Petz): equality holds iff there is a quantum operation `T̂`
-   with `T̂ T rho = rho` and `T̂ T sigma = sigma`, and on `supp(T sigma)`,
-   `T̂ α = sigma^{1/2} T*((T sigma)^{-1/2} α (T sigma)^{-1/2}) sigma^{1/2}`
-   (eq (8)). This is a local theorem obligation, not an available formal import.
-   LOCAL-HEAVY.
-3. `sigma = rho_A ⊗ rho_BC` is a tensor product and
-   `T = id_A ⊗ (id_B ⊗ Tr_C)` with `T*(Y) = Y ⊗ I_C`. Substituting into eq (8)
-   factorizes it: `T̂ = id_A ⊗ R̂` with
-   `R̂(X) = rho_BC^{1/2}((rho_B^{-1/2} X rho_B^{-1/2}) ⊗ I_C) rho_BC^{1/2}`,
-   HJPW eq (10). LOCAL once eq (8) is available; the `rho_A^{1/2}` factors from
-   `sigma^{1/2} = rho_A^{1/2} ⊗ rho_BC^{1/2}` cancel against
-   `(T sigma)^{-1/2} = rho_A^{-1/2} ⊗ rho_B^{-1/2}` only on `supp rho_A`, so the
-   support-restricted form is what is actually proved.
-4. Hence `rho_ABC = (id_A ⊗ R̂)(rho_AB)`, HJPW eq (11), which is `Markov rho`
-   witnessed by the specific channel `R_d` built from `rho`'s own marginals,
-   after the full-channel extension of PROPOSAL section 6. LOCAL.
+Sources actually consumed:
 
-**What in Petz's proof needs operator-algebraic facts.** Petz's original theorem
-is stated for von Neumann algebras and proved through the relative modular
-operator and the Connes cocycle. In finite dimensions two routes exist, and both
-are substantial.
+- HMPB Definition 2.1, Corollary 2.3 (2.6), Lemma 3.1, Lemma 3.2,
+  eq. (3.1)–(3.2), eq. (4.1)–(4.2), Lemma 4.1, Lemma 4.2 (4.3), eq. (4.9),
+  Theorem 4.3 with (4.12)–(4.14), Theorem 5.1 (iv)⟹(v)⟹(vi)⟹(x),
+  Theorem 8.1, Example 8.3(i). HMPB Lemma 5.2 (Cauchy-matrix invertibility)
+  and HMPB Lemma 3.9 / Corollary 3.10 (multiplicative domain) are read but
+  **not** consumed; lemmas 15 and 18 below replace them with shorter
+  finite-dimensional arguments. HMPB Lemma 3.5 (monotonicity of the Renyi
+  2-divergence) is used in Theorem 4.3 only to handle the `b x²` term of the
+  integral representation; for `f(x) = x log x` that coefficient is `b = 0`
+  (Example 8.3(i)), so Lemma 3.5 is not consumed either.
+- Petz 2003 sections 2–3, eqs. (3), (4), (5), (7), (8), (9), (10), (11) and
+  Theorem 2, for orientation and for the two places where HMPB's treatment is
+  strictly needed instead (note *Why not Petz 2003 verbatim*).
+- HJPW eqs. (8), (10), (11) and Theorem 3, only as the statement of the target
+  in the specialized form; HJPW's own proof is not used, and Theorem 6,
+  Koashi–Imoto, Lemma 12 and Lemma 13 are off the route entirely.
+- Nothing is consumed from Petz 1986/1988, Jenčová–Petz, Mosonyi–Petz,
+  Jenčová 2011 or Ohya–Petz. Those were read to choose the route and are not
+  dependencies of it.
 
-- *Cocycle route.* Petz 2003 (DGM Theorem B.2, requiring `rho_1`, `rho_2` and
-  `φ(rho_i)` all invertible) gives equality iff
-  `φ†(φ(rho_2)^{it} φ(rho_1)^{-it}) = rho_2^{it} rho_1^{-it}` for all real `t`,
-  equivalently, differentiating at `t = 0`,
-  `φ†(log φ rho_1 - log φ rho_2) = log rho_1 - log rho_2`. Specialized here, the
-  differentiated form is DGMM Lemma 1,
-  `log rho_ABC - log rho_AB = log rho_BC - log rho_B`. Passing from that log
-  identity to the Petz formula requires the undifferentiated cocycle identity
-  `rho_ABC^{it} = rho_AB^{it} rho_B^{-it} rho_BC^{it}` and an analytic
-  continuation to `t = -i/2`. Formalizing that continuation in Lean is the
-  hardest single step in the program.
-- *Equality-case route, proposed in N0.* Extract the equality condition from the
-  equality case of the joint convexity established in route (a) step 5, tracking
-  equality through the parallel-sum inequality and the integral. This keeps the
-  whole development inside real analysis and the functional calculus and avoids
-  complex analytic continuation. This is not yet a complete proof plan for
-  equality: identifying the maximum `Y = L : T` does not supply the equality
-  conditions for joint concavity, the integral, and channel monotonicity.
-  Those conditions and their implication of the canonical recovery formula
-  must be stated and proved if this route is used.
+#### Representation
 
-**Koashi–Imoto is off the critical path.** HJPW's Theorem 6 direct-sum structure
-theorem, and its Appendix A proof of the Koashi–Imoto theorem (their Theorem 10,
-via Lemma 12's mean ergodic theorem for `F*` and Lemma 13's classification of
-finite-dimensional star subalgebras, cited to Takesaki I.11), are needed only to
-convert eq (11) into block form. DGMM's Theorem 2 forward direction is proved
-that way, in their eqs (17) and (18), but Anamnesis does not need it:
+Every operator below is a matrix. `M_n(C)` carries the Hilbert–Schmidt inner
+product `⟨X, Y⟩ = Tr(Xᴴ Y)`, and is identified with `EuclideanSpace C (n × n)`
+by `X ↦ fun (i, j) => X i j`; that identification is an isometry, so a linear
+operator on `M_n(C)` is a matrix indexed by `n × n` and its Hilbert–Schmidt
+adjoint is its conjugate transpose. Under it,
 
-> `I_rho(A:C | B)` is manifestly symmetric under `A ↔ C`, so route (c) applied in
-> the order `C — B — A` gives
-> `rho = sigma_AB^{1/2} gamma_B^{-1/2} tau_BC gamma_B^{-1/2} sigma_AB^{1/2} = Theta_d* Theta_d`,
-> while route (c) in the order `A — B — C` gives `rho = Theta_d Theta_d*`.
-> Therefore `Theta_d Theta_d* = Theta_d* Theta_d`.
+```text
+L_X = X ⊗ₖ 1,     R_Y = 1 ⊗ₖ Yᵀ,     L_X R_Y = X ⊗ₖ Yᵀ.
+```
 
-That is the forward direction of the central criterion, and the forward direction
-of the PROPOSAL section 6 conditional law, with no direct-sum decomposition and
-no Koashi–Imoto. DGM's Remark after eq (3) observes the same coincidence of the
-two Petz maps but justifies it only by "uniqueness, since the von Neumann entropy
-is operator-concave", which is not an argument.
+So `Delta := L_rho R_sigma^{-1} = rho ⊗ₖ (sigma^{-1})ᵀ` is an ordinary matrix
+on `n × n`, positive semidefinite by `Matrix.posSemidef_transpose_iff` and
+`Matrix.PosSemidef.kronecker`, and all of C5's functional calculus applies to
+it unchanged. No modular theory, no von Neumann algebra, no unbounded
+operator: `Delta` is a Kronecker product of two positive semidefinite
+matrices. AVAILABLE for the two positivity facts, LOCAL for the isometry and
+the two multiplication identities.
 
-Uniqueness in the Markov fiber follows the same way: any Markov `rho` with
-comparison datum `d` satisfies `rho = Theta_d Theta_d* = r_d` by route (c), and
-`r_d` depends only on `d`. Subsingleton-ness of the Markov fiber is therefore a
-corollary of route (c) rather than a separate theorem.
+Throughout: `X^{-1}` is the pseudo-inverse (C5 `invSqrt` for `X^{-1/2}`),
+`X^0` is the support projection (C5 `supportProj`), and `supp X ⊆ supp Y`
+abbreviates `X^0 ≤ Y^0`. Nothing below assumes any matrix invertible.
 
-The converse half of the PROPOSAL section 6 conditional law rests on this Petz
-equality argument, not on DGMM eq (22), which supplies only the direction
-"normal → `Tr_C(r_d) = sigma_AB`".
+#### Compression to the supports
+
+The whole route lives on `supp sigma` and `supp (Phi sigma)`. Stating that
+once fixes the meaning of every pseudo-inverse below, and it is what makes the
+sources' invertibility hypotheses literally true rather than approximated.
+
+Set
+
+```text
+A_1 := sigma^0 M_n(C) sigma^0,          A_2 := (Phi sigma)^0 M_m(C) (Phi sigma)^0,
+```
+
+two finite-dimensional C\*-algebras with units `sigma^0` and `(Phi sigma)^0`.
+
+1. **`Phi` restricts.** `Phi` maps `A_1` into `A_2`, and the restriction is
+   completely positive and **trace preserving on `A_1`**. LOCAL, easy.
+   Positivity: for `0 ≤ X ∈ A_1` we have `X ≤ c · sigma` for some `c > 0`,
+   hence `Phi X ≤ c · Phi sigma`, hence `supp Phi X ⊆ supp Phi sigma`;
+   linearity extends this from the positive cone. Trace preservation on the
+   corner, as opposed to on all of `M_n(C)`, is HMPB Lemma 3.2(iv), and it is
+   equivalent to `Tr Phi(sigma) = Tr sigma`.
+
+2. **The adjoint of the restriction is the compression of the adjoint.** For
+   `Y ∈ A_2`, `(Phi|_{A_1})^*(Y) = sigma^0 Phi^*(Y) sigma^0 =: Psi(Y)`, since
+   `Tr (Psi(Y) X) = Tr (Phi^*(Y) X) = Tr (Y Phi X)` for `X ∈ A_1`. It is
+   unital as a map `A_2 → A_1`, that is `Psi((Phi sigma)^0) = sigma^0`, which
+   is again HMPB Lemma 3.2 (i)⟺(ii). LOCAL, easy. **`Psi` is therefore not an
+   ad hoc gadget: it is the adjoint of the compressed channel, and lemma 18
+   below is its Schwarz inequality.**
+
+3. **What becomes invertible.** In `A_1` the element `sigma` is invertible,
+   and in `A_2` so is `Phi sigma`; their inverses are the pseudo-inverses of
+   C5. **These are exactly the two invertibility hypotheses Petz 2003 section
+   3 imposes** on `D_1` and `T(D_1)`, so on the compression his argument
+   applies with no hypothesis weakened and nothing approximated.
+
+4. **What does not become invertible, and is never needed.** `rho` may still
+   be singular inside `supp sigma`, so `Delta` is not invertible. Nothing on
+   the route needs it. Petz 2003 additionally assumes `D_2` invertible because
+   his pairing writes the relative entropy as `-⟨D_1^{1/2}, (log Delta) D_1^{1/2}⟩`
+   and `log` is undefined at `0`; HMPB's pairing writes it as
+   `⟨sigma^{1/2}, f(Delta) sigma^{1/2}⟩` with `f(x) = x log x` and `f(0) = 0`,
+   so the kernel of `Delta` contributes nothing. This is the second reason the
+   HMPB convention is the one adopted.
+
+5. **How the modular operator sees the supports.** Let
+   `E := L_{rho^0} R_{sigma^0}`, the orthogonal projection `X ↦ rho^0 X sigma^0`
+   on the Hilbert–Schmidt space, and let `P_1` be the projection onto `A_1`,
+   `X ↦ sigma^0 X sigma^0`. Then, using `rho^0 ≤ sigma^0`,
+
+   ```text
+   Delta = E Delta = Delta E = P_1 Delta P_1,
+   ```
+
+   so `Delta` annihilates the orthogonal complement of `A_1`, preserves `A_1`,
+   and is positive definite on `ran E`. LOCAL, easy. Consequently, for any `f`
+   with `f(0) = 0`, `f(Delta) = f(Delta) E = E f(Delta)`, and the divergence
+   `⟨sigma^{1/2}, f(Delta) sigma^{1/2}⟩` depends only on `E sigma^{1/2} = rho^0 sigma^{1/2}`. **Both functions that appear inside a divergence on
+   this route, `x log x` and `phi_t(x) = -x/(x+t)`, vanish at `0`**, which is
+   what makes the formula insensitive to the kernel.
+
+6. **Where a function that does not vanish at `0` is used.** The resolvent
+   `(Delta + t)^{-1}`, `t > 0`, appears in lemmas 14 to 16. It is a genuine
+   inverse on the whole Hilbert–Schmidt space because `Delta ≥ 0` and `t > 0`,
+   so those lemmas need no restriction at all, and the spectral projection
+   `E_0` at the eigenvalue `0` is simply one of the finitely many projections
+   they range over. It is discarded again at lemma 17, whose single function
+   `h = sqrt` has `h(0) = 0`.
+
+7. **`V` under compression.** `V` as defined in lemma 8 maps into `M_n(C)`;
+   the compressed contraction is `Vtilde = P_1 ∘ V`, and
+   `Vtilde^* = V^*|_{A_1}`. Every identity the route uses is unchanged,
+   because `V (Phi sigma)^{1/2} = sigma^{1/2} ∈ A_1`,
+   `V^* sigma^{1/2} = (Phi sigma)^{1/2}`, and `Delta = P_1 Delta P_1` gives
+   `Vtilde^* Delta Vtilde = V^* Delta V`. LOCAL, easy.
+
+**Formalization decision.** The compression is the invariant meaning; the
+representation of record stays on the full index types with C5's
+`supportProj` and `invSqrt`. A corner `sigma^0 M_n(C) sigma^0` is not a matrix
+algebra over an index type until a basis of the support is chosen, and that
+choice would have to be transported through every lemma and would collide with
+C1's fixed index types and C10's transport laws. Every statement on the route
+is already written with support projections, so the two pictures differ only
+by the dictionary above.
+
+#### The chain
+
+Standing data for lemmas 1–19: finite nonempty index types, a linear map
+`Phi : M_n(C) →ₗ[C] M_m(C)` with `IsChannel Phi` (C7), and
+`rho, sigma : M_n(C)` positive semidefinite with `supp rho ⊆ supp sigma`.
+`Phi^*` is the Hilbert–Schmidt adjoint, characterized by
+`Tr(Phi^*(Y) X) = Tr(Y Phi(X))`. Write `Delta := L_rho R_sigma^{-1}` and
+`Delta' := L_{Phi rho} R_{(Phi sigma)}^{-1}`.
+
+01. **Adjoint elementary laws.** `Phi^*` exists, is unique, is linear, is
+    `*`-preserving (`Phi^*(Yᴴ) = Phi^*(Y)ᴴ`), and `Phi^*(I) = I` iff `Phi` is
+    trace preserving. LOCAL, easy; the last is
+    `Tr(Phi^*(I) X) = Tr(Phi X) = Tr X` for all `X`.
+
+02. **Positivity transfers to the adjoint.** For linear `Psi` between matrix
+    algebras, `Psi` is positive iff `Psi^*` is positive; consequently `Psi` is
+    `k`-positive iff `Psi^*` is, since `(id_k ⊗ Psi)^* = id_k ⊗ Psi^*`. LOCAL,
+    moderate. Proof: `Z` is positive semidefinite iff `Tr(YZ) ≥ 0` for every
+    positive semidefinite `Y`, tested on rank-one `Y = v vᴴ`; a complex matrix
+    with real nonnegative quadratic form is Hermitian and positive
+    semidefinite. Support: `Matrix.posSemidef_iff_dotProduct_mulVec`. **This is
+    the step that removes Choi's theorem from the program**: complete
+    positivity of `Phi^*` is obtained from complete positivity of `Phi`
+    directly, with no Kraus operators.
+
+03. **Kadison–Schwarz.** If `Psi : M_m(C) →ₗ[C] M_n(C)` is unital and
+    2-positive then `Psi(Yᴴ Y) ≥ Psi(Y)ᴴ Psi(Y)` for every `Y`. LOCAL,
+    moderate. Proof: with `N := Matrix.fromRows Yᴴ 1`,
+
+    ```text
+    N * Nᴴ = fromBlocks (Yᴴ Y) Yᴴ Y 1 ≥ 0
+    ```
+
+    by `Matrix.fromRows_mul_fromCols`,
+    `Matrix.conjTranspose_fromRows_eq_fromCols_conjTranspose` and
+    `Matrix.posSemidef_self_mul_conjTranspose`. Apply `id_2 ⊗ Psi`, which is
+    entrywise on blocks and is C7's `ampliate (Fin 2)` after
+    `Matrix.compRingEquiv`, to get
+    `fromBlocks (Psi (YᴴY)) (Psi(Y)ᴴ) (Psi Y) 1 ≥ 0`; then
+    `Matrix.PosDef.fromBlocks₂₂` with the invertible positive definite corner
+    `Psi(I) = 1` gives `Psi(YᴴY) - Psi(Y)ᴴ 1⁻¹ Psi(Y) ≥ 0`. Support:
+    `Matrix.PosDef.fromBlocks₂₂` (AVAILABLE,
+    `LinearAlgebra/Matrix/PosDef.lean:582`),
+    `Matrix.fromRows_mul_fromCols` (AVAILABLE,
+    `Data/Matrix/ColumnRowPartitioned.lean:237`),
+    `Matrix.posSemidef_self_mul_conjTranspose` (AVAILABLE,
+    `LinearAlgebra/Matrix/PosDef.lean:365`).
+
+04. **`Phi^*` is a Schwarz map.** For `IsChannel Phi`, `Phi^*` is unital
+    (lemma 1) and completely positive, hence 2-positive (lemma 2 with the C7
+    `Fin k` quantifier at `k = 2`), hence satisfies
+    `Phi^*(Yᴴ)Phi^*(Y) ≤ Phi^*(YᴴY)` (lemma 3). LOCAL. For `Phi = Tr_C` this is
+    an equality, since `Phi^*(Y) = Y ⊗ I_C` is a unital `*`-algebra
+    homomorphism (C6); lemmas 2 and 3 are then not used at all.
+
+05. **Support monotonicity.** `supp rho ⊆ supp sigma` implies
+    `supp Phi(rho) ⊆ supp Phi(sigma)`, and `Tr Phi(rho) = Tr rho`. LOCAL, easy.
+    Proof: `rho ≤ c · sigma` for some `c > 0` because `rho ≤ ‖rho‖ rho^0 ≤ ‖rho‖ sigma^0 ≤ ‖rho‖ mu^{-1} sigma` with `mu` the least nonzero
+    eigenvalue of `sigma`; positivity of `Phi` preserves that inequality.
+    HMPB Lemma 3.1 and Lemma 3.2(iv).
+
+06. **`f`-divergence, spectral form.** With `rho = Σ_a a P_a`,
+    `sigma = Σ_b b Q_b` the spectral decompositions and
+    `supp rho ⊆ supp sigma`,
+
+    ```text
+    ⟨sigma^{1/2}, f(Delta) sigma^{1/2}⟩ = Σ_{a} Σ_{b ≠ 0} b · f(a/b) · Tr(P_a Q_b)
+    ```
+
+    for every `f : ℝ → ℝ`. LOCAL, moderate. This is HMPB (2.6) restricted to
+    the support-inclusion case, and it is the only computation rule the route
+    needs for `S_f`. Support: C5's `cfc` mechanism, `Matrix.finite_real_spectrum`.
+
+07. **Relative entropy in modular form.** For `supp rho ⊆ supp sigma`,
+
+    ```text
+    S(rho‖sigma) = Tr rho (log rho - log sigma)
+                 = ⟨sigma^{1/2}, f(Delta) sigma^{1/2}⟩,   f(x) = x log x
+    ```
+
+    LOCAL, moderate, immediately from lemma 6:
+    `Σ b (a/b) log(a/b) Tr(P_a Q_b) = Σ a (log a - log b) Tr(P_a Q_b)`.
+    Note the vector slot carries `sigma^{1/2}`, not `rho^{1/2}`; this is HMPB's
+    convention and it is what makes the singular case work without a limit,
+    because `sigma^{1/2}` is the vector `V` is calibrated on.
+
+08. **The contraction `V`.** Define
+    `V : M_m(C) →ₗ[C] M_n(C)`, `V(X) := Phi^*(X (Phi sigma)^{-1/2}) sigma^{1/2}`
+    (HMPB (4.1)). Then, as matrices over the vectorized indices,
+    `V = R_{sigma^{1/2}} ∘ Phi^* ∘ R_{(Phi sigma)^{-1/2}}`, hence
+    `V^* = R_{(Phi sigma)^{-1/2}} ∘ Phi ∘ R_{sigma^{1/2}}` and
+
+    ```text
+    V^*(sigma^{1/2}) = (Phi sigma)^{1/2}        (HMPB (4.2))
+    V(  (Phi sigma)^{1/2}) = sigma^{1/2}        (HMPB Lemma 4.1)
+    Vᴴ V ≤ 1                                     (HMPB Lemma 4.2)
+    ```
+
+    LOCAL, moderate. The second uses `Phi^*((Phi sigma)^0) sigma^{1/2} = sigma^{1/2}`, which is HMPB Lemma 3.2 (i)⟹(ii) and holds exactly because
+    `Tr Phi(sigma) = Tr sigma`. **Lemma 8 is where trace preservation takes the
+    place of invertibility of `Phi(sigma)`**: HMPB Lemma 4.1 makes
+    `V (Phi sigma)^{1/2} = sigma^{1/2}` *equivalent* to `Tr Phi(sigma) = Tr sigma`,
+    and that identity is what Petz 2003 obtains instead from `T(D_1)` being
+    invertible. Trace preservation is consumed at five places in all, namely
+    lemmas 1, 5, 8, 12(d) and 18, and once more in *Compression to the
+    supports*, item 1; it is not confined to this lemma.
+    The third display is HMPB (4.4)–(4.5). With `Z := X (Phi sigma)^{-1/2}`, so
+    that `V X = Phi^*(Z) sigma^{1/2}` and
+    `Zᴴ Z = (Phi sigma)^{-1/2} Xᴴ X (Phi sigma)^{-1/2}`,
+
+    ```text
+    ‖V X‖²  = Tr( sigma^{1/2} Phi^*(Zᴴ) Phi^*(Z) sigma^{1/2} )
+           <= Tr( sigma^{1/2} Phi^*(Zᴴ Z) sigma^{1/2} )            (lemma 4)
+            = Tr( Phi(sigma) (Phi sigma)^{-1/2} Xᴴ X (Phi sigma)^{-1/2} )
+            = Tr( (Phi sigma)^0 Xᴴ X )
+           <= Tr( Xᴴ X ) = ‖X‖²,                                   ((Phi sigma)^0 <= 1)
+    ```
+
+    the order of the factors being fixed by the definition of `V`.
+
+09. **Operator Jensen for the resolvent family, elementary form.** Let
+    `phi_t(x) := -x/(x+t) = -1 + t (x+t)^{-1}` for `t > 0` (HMPB (4.9)). For
+    every contraction `V` and positive semidefinite `X`,
+
+    ```text
+    phi_t(Vᴴ X V) ≤ Vᴴ phi_t(X) V,   equivalently
+    t (Vᴴ X V + t)^{-1} ≤ t Vᴴ (X + t)^{-1} V + (1 - Vᴴ V).
+    ```
+
+    LOCAL, moderate, with a self-contained proof; **the general
+    Hansen–Pedersen operator Jensen inequality is not imported.** Proof: set
+    `D := CFC.sqrt (1 - Vᴴ V)`, which exists because `V` is a contraction, and
+    `W := Matrix.fromRows V D`; then `Wᴴ W = Vᴴ V + D² = 1` by
+    `Matrix.fromCols_mul_fromRows` and `CFC.sqrt_mul_sqrt_self`, so `W` is an
+    isometry. Put `Ẑ := fromBlocks ((X + t)/t) 0 0 1`, positive definite with
+    `Ẑ ≥ 1` for `t > 0`, so `Ẑ⁻¹ = fromBlocks (t (X+t)^{-1}) 0 0 1`. By
+    `Matrix.fromBlocks_mul_fromRows` and `Matrix.fromCols_mul_fromRows`,
+
+    ```text
+    Wᴴ Ẑ  W = (Vᴴ X V + t)/t,        Wᴴ Ẑ⁻¹ W = t Vᴴ (X+t)^{-1} V + (1 - Vᴴ V),
+    ```
+
+    the second corner being positive definite because `Wᴴ Ẑ W ≥ Wᴴ W = 1`. The
+    claim is then the isometry case `(Wᴴ Ẑ W)^{-1} ≤ Wᴴ Ẑ^{-1} W`, proved from
+    `fromBlocks Ẑ^{-1} 1 1 Ẑ ≥ 0` — it is `N Nᴴ` for
+    `N := Matrix.fromRows Ẑ^{-1/2} Ẑ^{1/2}`, by the same three lemmas as in
+    lemma 3 — conjugating by `fromBlocks W 0 0 W` via
+    `Matrix.fromBlocks_multiply` and `Wᴴ W = 1`, then taking the Schur
+    complement with `Matrix.PosDef.fromBlocks₂₂` at the corner `Wᴴ Ẑ W`.
+    Support: `Matrix.PosDef.fromBlocks₂₂`, `Matrix.fromBlocks_multiply`
+    (`Data/Matrix/Block.lean:214`),
+    `Matrix.fromBlocks_mul_fromRows` (`Data/Matrix/ColumnRowPartitioned.lean:260`),
+    `Matrix.PosSemidef.conjTranspose_mul_mul_same` (all AVAILABLE).
+    **Hypothesis that must not be dropped:** `phi_t(0) = 0`.
+    For `f(x) = (x+t)^{-1}`, which has `f(0) = 1/t > 0`, the inequality is
+    false for a general contraction (take `V = 0`), and Petz 2003 eq. (5) uses
+    exactly that form; see *Why not Petz 2003 verbatim*.
+
+10. **Operator antitonicity of the resolvent.** `0 ≤ X ≤ Y` implies
+    `(Y + t)^{-1} ≤ (X + t)^{-1}` for `t > 0`. LOCAL, easy: `P := X + t` and
+    `Q := Y + t` are positive definite with `0 < P ≤ Q`, and then
+    `P^{1/2} Q^{-1} P^{1/2} = (Q^{-1/2} P^{1/2})ᴴ (Q^{-1/2} P^{1/2}) ≤ 1`
+    because `‖Q^{-1/2} P^{1/2}‖² = ‖Q^{-1/2} P Q^{-1/2}‖ ≤ 1`, which is
+    `P ≤ Q` conjugated by `Q^{-1/2}`; conjugating back by `P^{-1/2}` gives
+    `Q^{-1} ≤ P^{-1}`. Also AVAILABLE as
+    `CStarAlgebra.inv_le_inv` (`Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean:349`)
+    under `open scoped MatrixOrder Matrix.Norms.L2Operator`; the local proof
+    avoids importing that scope into the main chain.
+
+11. **`Vᴴ Delta V ≤ Delta'`.** HMPB Lemma 4.2, eq. (4.3). LOCAL, moderate.
+    Proof, for arbitrary `X ∈ M_m(C)`, writing `Y := Phi^*(X (Phi sigma)^{-1/2})`:
+
+    ```text
+    ⟨X, Vᴴ Delta V X⟩ = Tr( rho · Y · sigma^0 · Yᴴ )        (sigma^{1/2} sigma^{-1} sigma^{1/2} = sigma^0)
+                      ≤ Tr( rho · Y · Yᴴ )                   (rho ≥ 0, 1 - sigma^0 ≥ 0)
+                      ≤ Tr( rho · Phi^*(X (Phi sigma)^{-1} Xᴴ) )   (lemma 4)
+                      = Tr( Phi(rho) X (Phi sigma)^{-1} Xᴴ ) = ⟨X, Delta' X⟩.
+    ```
+
+    The `sigma^0` in the first line is precisely where invertibility of
+    `sigma` would have been used and is not.
+
+12. **Monotonicity (route (a)).** For `IsChannel Phi` and
+    `supp rho ⊆ supp sigma`,
+    `S(Phi rho‖Phi sigma) ≤ S(rho‖sigma)`. LOCAL-HEAVY (the largest single
+    item on the route, but elementary). Proof, HMPB Theorem 4.3 specialized to
+    `f(x) = x log x` with Example 8.3(i):
+
+    a. Scalar identity `x log x = ∫_0^∞ ( x/(1+t) - x/(x+t) ) dt` for `x ≥ 0`.
+    LOCAL, real analysis only.
+    b. Substituting (a) into lemma 6 termwise and exchanging the finite sum
+    with the integral,
+
+    ```text
+    S(rho‖sigma) = ∫_0^∞ [ (Tr rho)/(1+t) + S_{phi_t}(rho‖sigma) ] dt,
+    S_{phi_t}(rho‖sigma) := ⟨sigma^{1/2}, phi_t(Delta) sigma^{1/2}⟩
+                          = - Σ_{a, b ≠ 0} (a b / (a + b t)) Tr(P_a Q_b).
+    ```
+
+    **No operator-valued integral is needed**: the integral is taken of the
+    single combined integrand
+
+    ```text
+    Σ_{a, b ≠ 0} [ a/(1+t) - a b/(a + b t) ] Tr(P_a Q_b)
+          =  Σ_{a, b ≠ 0} [ a (a - b) / ((1+t)(a + b t)) ] Tr(P_a Q_b),
+    ```
+
+    each term of which is `O(t^{-2})` at infinity and therefore integrable.
+    **The two pieces displayed on the first line are each only `O(t^{-1})`
+    separately**, so they may not be integrated apart; only their
+    combination converges. This is a finite sum of ordinary improper Riemann
+    integrals of explicit rational functions, not an operator integral.
+    LOCAL, moderate.
+    c. `S_{phi_t}(Phi rho‖Phi sigma) ≤ S_{phi_t}(rho‖sigma)` for each `t > 0`
+    (HMPB (4.13)–(4.14)):
+
+    ```text
+    S_{phi_t}(rho‖sigma) = ⟨V (Phi sigma)^{1/2}, phi_t(Delta) V (Phi sigma)^{1/2}⟩   (lemma 8)
+                         = ⟨(Phi sigma)^{1/2}, (Vᴴ phi_t(Delta) V) (Phi sigma)^{1/2}⟩
+                         ≥ ⟨(Phi sigma)^{1/2}, phi_t(Vᴴ Delta V) (Phi sigma)^{1/2}⟩  (lemma 9)
+                         ≥ ⟨(Phi sigma)^{1/2}, phi_t(Delta') (Phi sigma)^{1/2}⟩      (lemmas 10, 11)
+                         = S_{phi_t}(Phi rho‖Phi sigma).
+    ```
+
+    d. `Tr rho = Tr Phi(rho)` (lemma 5) kills the `(1+t)^{-1}` terms, so (b)
+    and (c) give the inequality. LOCAL.
+
+13. **Equality forces the whole `phi_t` family.** If
+    `S(rho‖sigma) = S(Phi rho‖Phi sigma)` then
+    `S_{phi_t}(rho‖sigma) = S_{phi_t}(Phi rho‖Phi sigma)` for **every**
+    `t > 0`. LOCAL, moderate. Proof: by 12(b) and 12(d), the difference of the
+    two relative entropies is `∫_0^∞ g(t) dt` with
+    `g(t) := S_{phi_t}(rho‖sigma) - S_{phi_t}(Phi rho‖Phi sigma) ≥ 0` by 12(c).
+    Each `S_{phi_t}` on its own is `O(t^{-1})` with leading coefficient
+    `-(Tr rho)/t` and `-(Tr Phi rho)/t` respectively, so `g` is `O(t^{-2})`
+    **precisely because those leading terms cancel**, by
+    `Tr Phi(rho) = Tr rho` (lemma 5); that cancellation is what makes `g`
+    integrable, and it is the same one that discharges 12(d). `g` is a finite
+    sum of rational functions, hence continuous on `(0, ∞)`,
+    and a nonnegative continuous function with vanishing integral is zero.
+    Support: `MeasureTheory.integral_eq_zero_iff_of_nonneg`
+    (`MeasureTheory/Integral/Bochner/Basic.lean:735`) plus continuity to
+    upgrade the almost-everywhere conclusion. This is HMPB Theorem 5.1
+    (iv)⟹(v); the hypothesis `|supp mu_f| ≥ |spec Delta ∪ spec Delta'|` of
+    HMPB (5.4) is satisfied outright because Example 8.3(i) identifies
+    `mu_f` for `x log x` as Lebesgue measure on `(0, ∞)`, whose support is
+    infinite. **No other `f`-divergence is needed**, so Anamnesis never
+    defines `S_f` for general operator convex `f`, and HMPB Theorem 8.1 is
+    used only through the single explicit integral 12(a).
+
+14. **Equality of scalars becomes an operator identity.** For each `t > 0`,
+
+    ```text
+    Vᴴ (Delta + t)^{-1} sigma^{1/2} = (Delta' + t)^{-1} (Phi sigma)^{1/2}.
+    ```
+
+    LOCAL, moderate. Proof: `M_t := Vᴴ phi_t(Delta) V - phi_t(Delta')` is
+    positive semidefinite by 12(c)'s two inequalities, and lemma 13 says
+    `⟨(Phi sigma)^{1/2}, M_t (Phi sigma)^{1/2}⟩ = 0`; a positive semidefinite
+    matrix annihilates any vector on which its quadratic form vanishes, so
+    `M_t (Phi sigma)^{1/2} = 0`. Expanding `phi_t = -1 + t(· + t)^{-1}`, the
+    two `-1` terms cancel exactly, because
+    `Vᴴ V (Phi sigma)^{1/2} = Vᴴ sigma^{1/2} = (Phi sigma)^{1/2}` by lemma 8;
+    dividing by `t` leaves the display. Support:
+    `Matrix.PosSemidef.dotProduct_mulVec_zero_iff` (AVAILABLE,
+    `Analysis/Matrix/Order.lean:138`). **This is the equality case actually
+    used.** It is not an equality case of the operator Jensen inequality as a
+    theorem about operator convex functions; it is the equality case of a
+    scalar quadratic form of a positive semidefinite matrix, which is why no
+    Hansen–Pedersen equality analysis appears anywhere.
+
+15. **Finite-spectrum separation.** Let `S` be a finite subset of `[0, ∞)` and
+    `(w_x)_{x ∈ S}` a family of vectors in a complex vector space with
+    `Σ_{x ∈ S} (x + t)^{-1} w_x = 0` for `|S|` pairwise distinct values
+    `t > 0`. Then `w_x = 0` for every `x ∈ S`. LOCAL, easy. Proof: the vectors
+    are matrices, so it suffices to argue in one fixed entry, where everything
+    is a complex scalar and `Polynomial C` is available. Multiply by
+    `Π_{y ∈ S} (y + t)`; the result is the polynomial
+    `Σ_x (Π_{y ≠ x} (y + t)) w_x` in `t`, of degree `≤ |S| - 1`, vanishing at
+    `|S|` distinct points, hence the zero polynomial; evaluating it at
+    `t = -x` leaves `(Π_{y ≠ x} (y - x)) w_x = 0` with a nonzero scalar
+    factor. Support: the finite-root count, or, since in the application the
+    identity holds for every `t > 0`,
+    `Polynomial.eq_zero_of_infinite_isRoot` (`Algebra/Polynomial/Roots.lean:147`).
+    This replaces HMPB Lemma 5.2 (a Cauchy-matrix
+    invertibility argument) and Petz 2003's Stone–Weierstrass step. **This is
+    the step the reviewer asked to be made explicit: because `Delta` and
+    `Delta'` are matrices, their spectra are finite, so the "for all `t`"
+    family collapses to finitely many spectral projections and the whole
+    functional-calculus transfer is finite linear algebra.**
+
+16. **Projection-level transfer.** Let
+    `S := spec(Delta) ∪ spec(Delta') ⊂ [0, ∞)`, a finite set, and for `x ∈ S`
+    let `E_x := cfc (fun y => if y = x then 1 else 0) Delta` and
+    `F_x := cfc (…) Delta'` be the spectral projections, which are `0` when
+    `x` is not in the corresponding spectrum. Then
+
+    ```text
+    (i)  Vᴴ E_x sigma^{1/2} = F_x (Phi sigma)^{1/2}        for every x ∈ S,
+    (ii) V  F_x (Phi sigma)^{1/2} = E_x sigma^{1/2}        for every x ∈ S.
+    ```
+
+    LOCAL, moderate. Proof of (i): `(Delta + t)^{-1} = Σ_{x ∈ S} (x+t)^{-1} E_x`
+    and likewise for `Delta'`, so lemma 14 and lemma 15 applied to
+    `w_x := Vᴴ E_x sigma^{1/2} - F_x (Phi sigma)^{1/2}` give (i). Proof of
+    (ii), HMPB's norm argument at the projection level: using
+    `F_x² = F_x`, then (i), then `V (Phi sigma)^{1/2} = sigma^{1/2}`
+    (lemma 8), then `E_x² = E_x`,
+
+    ```text
+    ‖Vᴴ E_x sigma^{1/2}‖² = ‖F_x (Phi sigma)^{1/2}‖² = ⟨F_x (Phi sigma)^{1/2}, (Phi sigma)^{1/2}⟩
+                          = ⟨Vᴴ E_x sigma^{1/2}, (Phi sigma)^{1/2}⟩
+                          = ⟨E_x sigma^{1/2}, V (Phi sigma)^{1/2}⟩
+                          = ⟨E_x sigma^{1/2}, sigma^{1/2}⟩ = ‖E_x sigma^{1/2}‖².
+    ```
+
+    With `xi := E_x sigma^{1/2}` and `‖V‖ ≤ 1` this gives
+    `‖V Vᴴ xi - xi‖² = ‖V Vᴴ xi‖² - 2‖Vᴴ xi‖² + ‖xi‖² ≤ 0`, so
+    `V Vᴴ xi = xi`, and substituting (i) yields (ii). C5's `cfc` machinery
+    supplies the projections; the discontinuous indicator is admissible by
+    `Matrix.finite_real_spectrum.continuousOn`, exactly as for `supportProj`.
+
+17. **The canonical Petz identity, one square root.** Summing (ii) of lemma 16
+    against `h(x) := Real.sqrt x` over `x ∈ S`, and using
+    `Delta'^{1/2} (Phi sigma)^{1/2} = Phi(rho)^{1/2}` and
+    `Delta^{1/2} sigma^{1/2} = rho^{1/2}` (both from lemma 5's support
+    inclusions and the Kronecker form of `Delta`), the definition of `V`
+    gives
+
+    ```text
+    Phi^*( Phi(rho)^{1/2} (Phi sigma)^{-1/2} ) sigma^{1/2} = rho^{1/2},        (17a)
+    sigma^0 Phi^*( (Phi sigma)^{-1/2} Phi(rho)^{1/2} ) = sigma^{-1/2} rho^{1/2}. (17b)
+    ```
+
+    LOCAL, easy given lemma 16. (17a) is HMPB (5.8) at `z = 1/2`; (17b) is
+    (17a) multiplied on the right by `sigma^{-1/2}` and then adjointed, using
+    that `Phi^*` is `*`-preserving (lemma 1), that is HMPB Theorem 5.1 (vi) at
+    `z = 1/2`. **Exactly one function of the family is used**, namely
+    `h = sqrt`, evaluated on the finite set `S`. The complex family
+    `h(x) = x^{it}`, HMPB (vi)/(viii) and Petz 2003 (11), is never formed, so
+    there is no analytic continuation to `t = -i/2` and no entire-function
+    argument.
+
+18. **Multiplicativity at one element.** Let
+    `Psi(Y) := sigma^0 Phi^*(Y) sigma^0` and
+    `a := (Phi sigma)^{-1/2} Phi(rho)^{1/2}`. Then
+    `Psi(a aᴴ) = Psi(a) Psi(aᴴ)`. LOCAL, moderate. `Psi` is the adjoint of the
+    compressed channel `Phi|_{A_1} : A_1 → A_2` and is unital as a map
+    `A_2 → A_1` (*Compression to the supports*, item 2), so this lemma is the
+    equality case of that map's own Schwarz inequality at one element. Proof:
+    `Psi` is a Schwarz map, since
+    `Phi^*(YᴴY) ≥ Phi^*(Yᴴ)Phi^*(Y) ≥ Phi^*(Yᴴ) sigma^0 Phi^*(Y)`
+    (lemma 4 and `sigma^0 ≤ 1`), compressed by `sigma^0` on both sides; so
+    `N := Psi(a aᴴ) - Psi(a)Psi(aᴴ) ≥ 0`. Lemma 17(b) gives
+    `Psi(a) = sigma^{-1/2} rho^{1/2}`, using `rho^{1/2} sigma^0 = rho^{1/2}`.
+    Then
+
+    ```text
+    Tr( sigma^{1/2} N sigma^{1/2} ) = Tr( sigma Phi^*(a aᴴ) ) - Tr( sigma · sigma^{-1/2} rho sigma^{-1/2} )
+                                    = Tr( Phi(sigma) (Phi sigma)^{-1/2} Phi(rho) (Phi sigma)^{-1/2} ) - Tr( sigma^0 rho )
+                                    = Tr( (Phi sigma)^0 Phi(rho) ) - Tr rho
+                                    = Tr Phi(rho) - Tr rho = 0,
+    ```
+
+    using lemma 5 twice. A positive semidefinite matrix of zero trace is zero
+    (`Matrix.PosSemidef.trace_eq_zero_iff`, AVAILABLE,
+    `Analysis/Matrix/PosDef.lean:52`), so `sigma^{1/2} N sigma^{1/2} = 0`;
+    both terms of `N` are already compressed by `sigma^0`, so multiplying by
+    `sigma^{-1/2}` on both sides gives `N = 0`. **This replaces HMPB's route
+    through the multiplicative domain `M_Psi` (their Lemma 3.9 and Corollary
+    3.10) and the analytic continuation from `iR` to `z = 1/2`.** Those are
+    needed only to reach multiplicativity for a whole one-parameter family;
+    the single element `a` suffices, and its Schwarz defect is annihilated by
+    the trace identity above.
+
+19. **The Petz map fixed point.** Define the Petz map of `Phi` at `sigma`,
+    HMPB (3.2):
+
+    ```text
+    Phi^*_sigma(Y) := sigma^{1/2} Phi^*( (Phi sigma)^{-1/2} Y (Phi sigma)^{-1/2} ) sigma^{1/2}.
+    ```
+
+    Under the hypotheses of lemma 12 and the equality
+    `S(rho‖sigma) = S(Phi rho‖Phi sigma)`,
+
+    ```text
+    Phi^*_sigma( Phi(rho) ) = rho,     and unconditionally    Phi^*_sigma( Phi(sigma) ) = sigma.
+    ```
+
+    LOCAL, easy given lemma 18. Proof: `a aᴴ = (Phi sigma)^{-1/2} Phi(rho) (Phi sigma)^{-1/2}`,
+    so lemma 18 reads
+    `sigma^0 Phi^*((Phi sigma)^{-1/2} Phi(rho) (Phi sigma)^{-1/2}) sigma^0 = sigma^{-1/2} rho sigma^{-1/2}`; multiplying by `sigma^{1/2}` on both sides
+    gives `Phi^*_sigma(Phi rho) = sigma^0 rho sigma^0 = rho`. The second
+    identity is HMPB Lemma 3.2 (i)⟺(v) and needs only trace preservation.
+    This is HMPB Theorem 5.1 condition (x), and it is HJPW Theorem 3's eq. (8)
+    with `T̂ = Phi^*_sigma`, in the support-qualified form HJPW states.
+
+#### Specialization to the two supplied marginals
+
+20. **The tensor factorization, order `A — B — C`.** Take
+    `Phi := Tr_C : M(ιA × ιB × ιC) → M(ιA × ιB)`, so `Phi^*(Y) = extC Y`
+    (C6), `rho := rho_ABC`, `sigma := rho_A ⊗ rho_BC`. Then
+    `Phi(sigma) = rho_A ⊗ rho_B`, `Phi(rho) = rho_AB`, and
+
+    ```text
+    sigma^{1/2}     = rho_A^{1/2}  ⊗ rho_BC^{1/2},
+    (Phi sigma)^{-1/2} = rho_A^{-1/2} ⊗ rho_B^{-1/2},
+    Phi^*_sigma  =  (Ad_{rho_A^{1/2}} ⊗ Rhat) ∘ (Ad_{rho_A^{-1/2}} ⊗ Ad_{rho_B^{-1/2}})
+                 =  (Ad_{rho_A^{1/2}} ∘ Ad_{rho_A^{-1/2}}) ⊗ (Rhat ∘ Ad_{rho_B^{-1/2}})
+                 =  Ad_{P_A} ⊗ R_d^0,
+    Rhat(Y)  = tau_BC^{1/2} (Y ⊗ I_C) tau_BC^{1/2},
+    R_d^0(X) = tau_BC^{1/2} ( (gamma_B^{-1/2} X gamma_B^{-1/2}) ⊗ I_C ) tau_BC^{1/2},
+    ```
+
+    writing `Ad_Z(X) := Z X Zᴴ`, for the datum `d := compare rho`, that is
+    `sigma_AB = rho_AB`, `tau_BC = rho_BC`, `gamma_B = rho_B`. Hence
+    `Phi^*_sigma(Phi rho) = (id_A ⊗ R_d^0)(rho_AB) = Theta_d Theta_dᴴ = r_d`.
+    LOCAL, moderate. Four ingredients, each exact and none asymptotic:
+    pseudo-inverse square roots of a Kronecker product factor,
+    `(X ⊗ₖ Y)^{-1/2} = X^{-1/2} ⊗ₖ Y^{-1/2}` (LOCAL, from C5 and
+    `Matrix.mul_kronecker_mul`); conjugation by a Kronecker product splits as a
+    tensor product of conjugations (LOCAL, `Matrix.mul_kronecker_mul` twice);
+    `Phi^*(Y) = extC Y` intertwines the `BC`-leg with `Y ↦ Y ⊗ I_C` under the
+    C2 associator; and the composite `A`-leg
+    `Ad_{rho_A^{1/2}} ∘ Ad_{rho_A^{-1/2}} = Ad_{P_A}` acts as the identity on
+    `rho_AB` because `supp rho_AB ⊆ supp rho_A ⊗ I_B` (the same support lemma
+    as route (b) step 2, and the same family as the C5 marginal containment).
+    **The `A`-leg is the one place a singular `rho_A` could be papered over**:
+    it must be discharged by that containment, never by cancelling
+    `rho_A^{1/2} rho_A^{-1/2}` to `I`.
+    **This is the step that makes the recovery canonical**: the channel is
+    `R_d`, built from `rho`'s own marginals `rho_B` and `rho_BC`, not merely
+    some map with the recovery property. It is HJPW eq. (10) and PROPOSAL
+    section 6's `R_d^0` verbatim.
+
+21. **Canonical recovery.** If `I_rho(A:C | B) = 0` then, chaining route (b)
+    steps 3–4 (which turn `I_rho(A:C | B) = 0` into equality in monotonicity
+    under `Tr_C` at `(rho_ABC, rho_A ⊗ rho_BC)`), lemma 19 and lemma 20,
+
+    ```text
+    rho_ABC = (id_A ⊗ R_d^0)(rho_AB) = (id_A ⊗ R_d)(rho_AB) = r_d,   d = compare rho,
+    ```
+
+    the middle equality by PROPOSAL section 6's extension law, whose
+    hypothesis `X = P_B X P_B` holds for `rho_AB` by the C5 containment. In
+    particular `Markov rho` holds, witnessed by the specific CPTP `R_d`.
+    LOCAL given 19 and 20. This is HJPW eq. (11).
+
+22. **The mirrored order `C — B — A`.** Apply lemmas 12–19 with
+    `Phi' := Tr_A`, `rho := rho_ABC`, `sigma' := rho_AB ⊗ rho_C`, followed by
+    the `A ↔ C` mirror of lemma 20, whose recovered channel is
+    `R'_d(X) = sigma_AB^{1/2} ( I_A ⊗ (gamma_B^{-1/2} X gamma_B^{-1/2}) ) sigma_AB^{1/2}`
+    acting on the `BC` marginal. The equality
+    hypothesis is supplied by route (b) steps 3'–4', which express the same
+    number `I_rho(A:C | B)` as the monotonicity gap of `Tr_A` at
+    `(rho_ABC, rho_AB ⊗ rho_C)`; the `C`-leg cancels to `P_C` exactly as the
+    `A`-leg did in lemma 20, and
+
+    ```text
+    rho_ABC = sigma_AB^{1/2} gamma_B^{-1/2} tau_BC gamma_B^{-1/2} sigma_AB^{1/2} = Theta_dᴴ Theta_d.
+    ```
+
+    LOCAL given 12–20; no new heavy lemma. Together with lemma 21,
+    `Theta_d Theta_dᴴ = rho_ABC = Theta_dᴴ Theta_d`, so `IsStarNormal (Theta d)`.
+
+#### What the chain yields, and why it is not circular
+
+The three consequences below all take **`Markov rho`, the operational
+definition of PROPOSAL section 5, as their input**, and pass through route (b)
+before touching route (c). None of them assumes the criterion, assumes that
+`r_d` is a completion, or uses the conditional law of PROPOSAL section 6.
+
+- *Criterion, forward.* `Markov rho` ⟹ `I_rho(A:C | B) = 0` (route (b))
+  ⟹ `rho = Theta_d Theta_dᴴ` and `rho = Theta_dᴴ Theta_d` (lemmas 21 and 22
+  at `d = compare rho`) ⟹ `IsStarNormal (Theta_d)`. No direct-sum structure
+  theorem, no Koashi–Imoto, no HJPW Theorem 6.
+- *Markov-fiber uniqueness.* `r_d = Theta_d Theta_dᴴ` is a function of `d`
+  alone. Any Markov `rho` with `compare rho = d` satisfies `rho = r_d` by
+  lemma 21. Hence at most one Markov completion of `d` exists, for every `d`,
+  whether or not one exists. `Subsingleton (MarkovCompletion d)` is a
+  corollary, not a separate theorem.
+- *Conditional law, the direction no source proves.* Assume
+  `Tr_C(r_d) = sigma_AB`. Since `Tr_A(r_d) = tau_BC` holds unconditionally
+  (Singular supports statement 6), `r_d` is a completion of `d` and
+  `compare (r_d) = d`. Since `r_d = (id_A ⊗ R_d)(sigma_AB) = (id_A ⊗ R_d)(Tr_C r_d)` with `R_d` CPTP, `Markov (r_d)` holds
+  operationally. Applying the forward bullet to `rho := r_d` gives
+  `IsStarNormal (Theta_d)`. The converse direction is DGMM eq. (22) and stays
+  LOCAL. So the biconditional
+  `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_dᴴ = Theta_dᴴ Theta_d` is proved,
+  and the partial-trace identity
+  `Tr_C(Theta_d Theta_dᴴ - Theta_dᴴ Theta_d) = 0` is used only as a
+  restatement of the hypothesis, never as if it implied normality for a
+  general operator. For an unconstrained operator it does not.
+
+#### Where faithfulness is used in the sources, and what replaces it
+
+Every invertibility hypothesis in the literature enters at one of the places
+tabulated below, and the route above meets each one with an exact statement.
+**No step is a limit of faithful states, a continuity argument in the state, or
+a density claim.** The recovered operator is produced by an equation between
+matrices, not by a limit of such equations.
+
+| Where a source needs faithfulness | What is used instead |
+| --- | --- |
+| Petz 2003 §3 defines `Delta a = D_2 a D_1^{-1}` with `D_1` invertible | `Delta := L_rho R_sigma^{-1}` with the pseudo-inverse; as a matrix `rho ⊗ₖ (sigma^{-1})ᵀ`, positive semidefinite with no invertibility (Representation, above). Invariantly this is Petz's `Delta` on the compression `A_1`, where `sigma` **is** invertible: *Compression to the supports*, items 3 and 5 |
+| Petz 2003 §3 also assumes `D_2` invertible, because it writes the entropy through `log Delta` | HMPB's pairing uses `f(x) = x log x` with `f(0) = 0`, so `ker Delta` contributes nothing and `rho` may be singular inside `supp sigma`: *Compression to the supports*, items 4 and 5 |
+| Petz 2003 eq. (3) needs `T(D_1)^{1/2}` invertible for `V` to be defined on all of `B(K)` | HMPB (4.1) defines `V(X) := Phi^*(X (Phi sigma)^{-1/2}) sigma^{1/2}` on all of `M_m(C)` with the pseudo-inverse; `V (Phi sigma)^{1/2} = sigma^{1/2}` is then equivalent to `Tr Phi(sigma) = Tr sigma`, HMPB Lemma 4.1, and that is the hypothesis actually available (lemma 8) |
+| Petz 2003 eq. (5) uses `(y+t)^{-1}`, whose operator Jensen inequality for a contraction needs `V` isometric | `phi_t(x) = -x/(x+t)` with `phi_t(0) = 0`, for which the contraction form is true and elementary (lemma 9); the `-1` terms cancel exactly against `Vᴴ V (Phi sigma)^{1/2} = (Phi sigma)^{1/2}` in lemma 14 |
+| Petz 2003 Lemma 1 and Theorem 2 pass from `t ∈ R` to `t = -i/2` by analytic continuation | The `x^{it}` family is never formed. Lemma 16 gives the transfer for every function on the finite set `S`, and lemma 17 uses the single real function `sqrt` (HMPB Theorem 5.1's `z = 1/2` instance, reached without its `z ∈ C` step) |
+| DGMM eq. (21) uses `rho_B^{-1/2} rho_B rho_B^{-1/2} = I`; DGM assumes `rho_ABC` invertible "as invertible density operators are dense" | `gamma_B^{-1/2} gamma_B gamma_B^{-1/2} = P_B` (Singular supports statement 2) and the marginal support containments (statement 3); the `A`-leg and `C`-leg cancellations of lemmas 20 and 22 produce `P_A` and `P_C`, which act as identities on `rho_AB` and `rho_BC` by those containments |
+| HMPB Theorem 4.3 uses `B_eps := B + eps A` and a limit `eps ↘ 0` | Only in the branch `supp A ⊄ supp B`. Under `supp rho ⊆ supp sigma`, HMPB's first proof paragraph applies directly and no limit is taken; that hypothesis is discharged for the six pairs listed under *Supporting obligations* |
+
+Two further support facts are internal to the chain and are stated so that
+the equality hypothesis and the recovered operator both survive:
+
+- The hypothesis survives because it is an equation between two finite real
+  numbers. Both `S(rho‖sigma)` and `S(Phi rho‖Phi sigma)` are finite: the
+  first by `supp rho ⊆ supp sigma` and lemma 7, the second by lemma 5, which
+  propagates the support inclusion through `Phi`. No infinite value is
+  compared with another, which is what PROPOSAL section 3 forbids.
+- The recovered operator survives because `Phi^*_sigma(Y)` is
+  `sigma^{1/2}(…)sigma^{1/2}`, so `supp Phi^*_sigma(Y) ⊆ supp sigma` for every
+  `Y`, matching `supp rho ⊆ supp sigma` on the nose. The conclusion
+  `Phi^*_sigma(Phi rho) = sigma^0 rho sigma^0 = rho` of lemma 19 is exactly
+  where that compression is discharged.
+
+#### Why not Petz 2003 verbatim
+
+Petz 2003 sections 2–3 is the same argument and is the right orientation
+source. Its invertibility hypotheses on `D_1` and `T(D_1)` are not the
+obstacle: they hold verbatim on the compression `A_1`, `A_2`, and its extra
+hypothesis on `D_2` is removed by HMPB's choice of pairing, as tabulated
+above. Two of its steps still cannot be transcribed:
+
+1. Its eq. (5) applies the operator Jensen inequality to `y ↦ (y+t)^{-1}`,
+   which has a strictly positive value at `0`, for a map `V` that is only a
+   contraction. That inequality is false for a general contraction. HMPB's
+   `phi_t` fixes it, and the fix is not cosmetic: the `-1` term is what makes
+   lemma 14 close.
+2. Its passage from eq. (10) to the Petz map uses `f(x) = x^{it}` plus
+   analytic continuation to `t = -i/2` (explicitly, in the proof of its
+   Lemma 1). Lemma 16 of the chain above supplies the same transfer for every
+   function on a finite set, so `sqrt` can be substituted directly. Since the
+   spectra of `Delta` and `Delta'` are finite, "for all continuous `f`" and
+   "for all `f`" are the same statement, and the analytic step is eliminated
+   rather than formalized.
+
+Petz 2003's Theorem 2 conditions (1) and (2) are therefore not on the route;
+neither is DGMM Lemma 1's differentiated form
+`log rho_ABC - log rho_AB = log rho_BC - log rho_B`.
+
+**Koashi–Imoto and HJPW Theorem 6 remain off the critical path**, now for a
+stronger reason than before: the forward direction of the criterion is the
+two-orders corollary above, and the two orders are two instances of one
+theorem rather than two separate developments. DGM's Remark after eq. (3)
+observes the same coincidence of the two Petz maps but justifies it only by
+"uniqueness, since the von Neumann entropy is operator-concave", which is not
+an argument; lemmas 21 and 22 are.
 
 ### Supporting obligations inside the route
 
 - **Relative entropy on pairs with support inclusion.** Define `S(rho‖sigma)`
-  only where `supp rho ⊆ supp sigma`, or as an `EReal`/`ℝ≥0∞`-valued quantity
-  with an explicit `⊤`. Finiteness must be proved for the four pairs actually
-  used: `(rho_ABC, rho_A ⊗ rho_BC)`, `(rho_AB, rho_A ⊗ rho_B)`,
-  `(rho_ABC, rho_AB ⊗ I_C/d_C)`, and `(rho_BC, rho_B ⊗ I_C/d_C)`. The first two
-  reduce to the support lemma of route (b) step 2; the last two are automatic.
-- **Complete positivity of `R_d^0`.** Factor it as three completely positive
-  maps: `X ↦ gamma_B^{-1/2} X gamma_B^{-1/2}`, conjugation by a self-adjoint
-  matrix; `Y ↦ Y ⊗ I_C`, a unital injective star algebra homomorphism, hence
-  completely positive by
-  `NonUnitalStarAlgHomClass.instCompletelyPositiveMapClass`; and
-  `Z ↦ tau_BC^{1/2} Z tau_BC^{1/2}`. Complete positivity of `X ↦ A X A*` needs a
-  short local lemma at the `k × k` amplification, whose underlying positivity is
-  `Matrix.PosSemidef.conjTranspose_mul_mul_same`. Composition of completely
-  positive maps is completely positive. No Kraus or Stinespring machinery is
-  needed for this direction, which is why the criterion's reverse direction is
-  LOCAL rather than LOCAL-HEAVY.
-- **Trace on the support and the full-channel extension.**
-  `Tr(R_d^0 X) = Tr(tau_BC ((gamma_B^{-1/2} X gamma_B^{-1/2}) ⊗ I_C)) = Tr(gamma_B · gamma_B^{-1/2} X gamma_B^{-1/2}) = Tr(P_B X)`,
-  using `Matrix.trace_mul_comm`, the defining law
-  `Tr((Y ⊗ I_C) Z) = Tr(Y · Tr_C Z)`, and
-  `gamma_B^{-1/2} gamma_B gamma_B^{-1/2} = P_B`. The extension
-  `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is completely positive as a sum,
-  the supplement being `X ↦ Tr(Q X) tau_BC` with `Q = I_B - P_B` positive
-  semidefinite, and trace preserving because
-  `Tr(P_B X) + Tr((I_B - P_B) X) = Tr X` and `Tr tau_BC = 1`.
+  only where `supp rho ⊆ supp sigma`, as `Tr rho (log rho - log sigma)` with
+  `log` the C5 `cfc` of `Real.log` (so `log 0 = 0` and the trace is a finite
+  real). No `EReal` or `ℝ≥0∞` value is needed anywhere on the route, because
+  every pair used carries the inclusion. Route (c) lemma 7 supplies the second
+  representation `⟨sigma^{1/2}, f(Delta) sigma^{1/2}⟩`, and both are needed:
+  the first is what route (b) computes with, the second is what routes (a)
+  and (c) decompose into the `phi_t` family. Finiteness must be proved for the six pairs actually used:
+  `(rho_ABC, rho_A ⊗ rho_BC)`, `(rho_AB, rho_A ⊗ rho_B)`,
+  `(rho_ABC, rho_AB ⊗ rho_C)`, `(rho_BC, rho_B ⊗ rho_C)`, and their images
+  under the relevant channel, `(rho_AB, rho_A ⊗ rho_B)` again and
+  `(Lambda rho_AB, Lambda (rho_A ⊗ rho_B))` for route (b) step 6. The first
+  four reduce to the single lemma `supp rho ⊆ supp (Tr_2 rho) ⊗ H_2` applied
+  and intersected; the images are route (c) lemma 5. This settles the former
+  open question about whether to route the bridge through relative entropy:
+  it is routed through relative entropy, finite-valued, on stated supports.
+- **The Hilbert–Schmidt representation layer.** The isometry
+  `M_n(C) ≃ EuclideanSpace C (n × n)`, the identities `L_X = X ⊗ₖ 1`,
+  `R_Y = 1 ⊗ₖ Yᵀ`, adjoint = conjugate transpose, and the transfer matrix of a
+  linear map between two such spaces. LOCAL, mechanical, and it is what lets
+  every positivity statement of route (c) be an ordinary
+  `Matrix.PosSemidef` statement. At the pinned revision mathlib has no
+  Hilbert–Schmidt inner product instance on `Matrix n n C`
+  (`Matrix.toMatrixInnerProductSpace`, `Analysis/Matrix/Order.lean:336`, is
+  the inner product induced by a chosen positive semidefinite matrix, not the
+  trace pairing), so the vectorized index `n × n` is the representation of
+  record.
+- **Adjoints of channels.** `Phi^*` as a linear map, its unitality from trace
+  preservation, its complete positivity from `Phi`'s (route (c) lemma 2), and
+  the Kadison–Schwarz inequality (lemma 3). LOCAL. This subsumes the previous
+  plan's step 6 of route (a): monotonicity under an arbitrary CPTP map is
+  obtained from the adjoint's Schwarz inequality, and the earlier claim that
+  Choi plus Stinespring plus twirling is "unavoidable" was wrong. Also needed
+  at the ampliation: `(id_A ⊗ R)^* = id_A ⊗ R^*` and complete positivity of an
+  ampliation, both LOCAL and mechanical from C7.
+- **The support compression.** The corner algebras `sigma^0 M_n(C) sigma^0`
+  and `(Phi sigma)^0 M_m(C) (Phi sigma)^0`, the restriction of `Phi` between
+  them, its trace preservation there, and the identification of its adjoint
+  with `Psi(Y) = sigma^0 Phi^*(Y) sigma^0`. LOCAL, easy; stated in full under
+  route (c), *Compression to the supports*. This is the invariant content of
+  every pseudo-inverse on the route, and it is where the sources' invertibility
+  hypotheses become true statements rather than approximations. It is stated
+  and used mathematically; it is not built as a Lean type, per the
+  formalization decision recorded there.
+- **Complete positivity of `R_d^0`.** Unchanged from the previous plan: factor
+  it as `X ↦ gamma_B^{-1/2} X gamma_B^{-1/2}`, then `Y ↦ Y ⊗ I_C` (a unital
+  injective star algebra homomorphism, completely positive by
+  `NonUnitalStarAlgHomClass.instCompletelyPositiveMapClass`), then
+  `Z ↦ tau_BC^{1/2} Z tau_BC^{1/2}`, with
+  `Matrix.PosSemidef.conjTranspose_mul_mul_same` underneath the two
+  conjugations. No Kraus or Stinespring machinery.
+- **Trace on the support and the full-channel extension.** Unchanged from the
+  previous plan:
+  `Tr(R_d^0 X) = Tr(gamma_B · gamma_B^{-1/2} X gamma_B^{-1/2}) = Tr(P_B X)`,
+  and `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is CPTP.
+- **The two-orders bookkeeping.** Route (b) steps 3'–4', the mirrored support
+  containments, and the `C`-leg cancellation of route (c) lemma 22. LOCAL,
+  and each is the `A ↔ C` image of a lemma already required.
 
 ## Singular supports
 
@@ -984,54 +1658,81 @@ equality argument, not on DGMM eq (22), which supplies only the direction
 - HJPW is the exception: Theorem 3, Theorem 6, and eqs (10), (11) carry no
   invertibility hypothesis, and Theorem 3 is careful to say that eq (8)
   determines `T̂` only on the support of `T sigma`.
+- HMPB is the other exception, and the one the route follows: Theorem 4.3 and
+  Theorem 5.1 assume no invertibility at all. Where their proofs need it, they
+  compress to the supports instead, which route (c) states as
+  [Compression to the supports](#compression-to-the-supports). Their one limit,
+  `B_eps := B + eps A` with `eps ↘ 0` in Theorem 4.3, occurs only in the branch
+  `supp A ⊄ supp B`, which the hypothesis `supp rho ⊆ supp sigma` excludes.
 
 PROPOSAL section 3 rules out density of faithful states alone as a proof.
 The inverse-square-root factor is singular at the boundary; that fact alone
 does not establish discontinuity of its product with the constrained
 marginals. Any limiting argument must prove convergence of the actual
 expressions and preservation of the hypotheses needed for equality. The
-statements below remain exact obligations, including at singular states.
+statements below remain exact obligations, including at singular states, and
+the chosen route takes no limit at any step: the table under route (c),
+[Where faithfulness is used in the sources, and what replaces
+it](#where-faithfulness-is-used-in-the-sources-and-what-replaces-it), meets
+each invertibility hypothesis above with an exact statement.
 
 ### Statements Anamnesis proves instead of inheriting
 
-1. `gamma_B^{-1/2}` is `invSqrt` of C5, the generic `cfc` of
-   `λ ↦ if 0 < λ then (Real.sqrt λ)⁻¹ else 0`, not `gamma_B⁻¹` composed with a
-   square root; `P_B` is `supportProj` of C5. Continuity is discharged by
-   `Matrix.finite_real_spectrum.continuousOn`, and explicit entries are reached
-   through `Matrix.IsHermitian.cfc_eq`.
-2. `gamma_B^{-1/2} gamma_B gamma_B^{-1/2} = P_B`, together with
-   `P_B gamma_B = gamma_B`, `P_B gamma_B^{-1/2} = gamma_B^{-1/2}`, and `P_B`
-   idempotent and self-adjoint. These are the C5 lemmas
-   `invSqrt_mul_self_mul_invSqrt`, `supportProj_mul_self_eq`,
-   `supportProj_isIdempotent`, and `supportProj_isHermitian`.
-3. Support containments forced by the two marginal equations,
-   `sigma_AB = (I_A ⊗ P_B) sigma_AB (I_A ⊗ P_B)` and
-   `tau_BC = (P_B ⊗ I_C) tau_BC (P_B ⊗ I_C)`, together with the square-root
-   versions `sigma_AB^{1/2} = (I_A ⊗ P_B) sigma_AB^{1/2} (I_A ⊗ P_B)` and
-   `tau_BC^{1/2} = (P_B ⊗ I_C) tau_BC^{1/2} (P_B ⊗ I_C)`. The containments are
-   the last C5 lemma; the square-root versions follow because `CFC.sqrt` of a
-   matrix supported in a subspace is supported in that subspace.
-4. `Tr(R_d^0 X) = Tr(P_B X)` for all `X`, with the consequence that `R_d^0` is
-   trace preserving exactly on `{X | Tr(P_B X) = Tr X}`, in particular on
-   `P_B X P_B`.
-5. `R_d` as displayed in PROPOSAL section 6 is completely positive and trace
-   preserving on the full algebra, `R_d(X) = R_d^0(X)` whenever `X = P_B X P_B`,
-   `R_d(gamma_B) = tau_BC`, and
-   `(id_A ⊗ R_d)(sigma_AB) = (id_A ⊗ R_d^0)(sigma_AB) = r_d`. Statement 3 is what
-   makes the last equality hold, since `sigma_AB` is supported under `I_A ⊗ P_B`.
-6. `Tr_A(r_d) = tau_BC` unconditionally. Replacing DGMM eq (21):
-   `Tr_A(r_d) = tau_BC^{1/2} (P_B ⊗ I_C) tau_BC^{1/2} = tau_BC` by statement 3,
-   not by `rho_B^{-1/2} rho_B rho_B^{-1/2} = I`.
-7. `Tr_C(Theta_d* Theta_d) = sigma_AB` unconditionally, by the mirror of
-   statement 6, and therefore
-   `Tr_C(r_d) = sigma_AB ↔ Tr_C(Theta_d Theta_d* - Theta_d* Theta_d) = 0`. The
-   biconditional PROPOSAL section 6 requires is closed by the two-orders argument
-   in route (c), not by DGMM eq (22), which gives only one direction.
-8. Petz's equality theorem in the non-faithful case pins `T̂` only on
-   `supp(T sigma)`, so its extension off that support is a choice of Anamnesis's,
-   and the uniqueness claim is about the recovered state, not about the channel.
-   PROPOSAL section 6 already says this; it is also what HJPW Theorem 3 literally
-   says and what DGMM and DGM both elide.
+01. `gamma_B^{-1/2}` is `invSqrt` of C5, the generic `cfc` of
+    `λ ↦ if 0 < λ then (Real.sqrt λ)⁻¹ else 0`, not `gamma_B⁻¹` composed with a
+    square root; `P_B` is `supportProj` of C5. Continuity is discharged by
+    `Matrix.finite_real_spectrum.continuousOn`, and explicit entries are reached
+    through `Matrix.IsHermitian.cfc_eq`.
+02. `gamma_B^{-1/2} gamma_B gamma_B^{-1/2} = P_B`, together with
+    `P_B gamma_B = gamma_B`, `P_B gamma_B^{-1/2} = gamma_B^{-1/2}`, and `P_B`
+    idempotent and self-adjoint. These are the C5 lemmas
+    `invSqrt_mul_self_mul_invSqrt`, `supportProj_mul_self_eq`,
+    `supportProj_isIdempotent`, and `supportProj_isHermitian`.
+03. Support containments forced by the two marginal equations,
+    `sigma_AB = (I_A ⊗ P_B) sigma_AB (I_A ⊗ P_B)` and
+    `tau_BC = (P_B ⊗ I_C) tau_BC (P_B ⊗ I_C)`, together with the square-root
+    versions `sigma_AB^{1/2} = (I_A ⊗ P_B) sigma_AB^{1/2} (I_A ⊗ P_B)` and
+    `tau_BC^{1/2} = (P_B ⊗ I_C) tau_BC^{1/2} (P_B ⊗ I_C)`. The containments are
+    the last C5 lemma; the square-root versions follow because `CFC.sqrt` of a
+    matrix supported in a subspace is supported in that subspace.
+04. `Tr(R_d^0 X) = Tr(P_B X)` for all `X`, with the consequence that `R_d^0` is
+    trace preserving exactly on `{X | Tr(P_B X) = Tr X}`, in particular on
+    `P_B X P_B`.
+05. `R_d` as displayed in PROPOSAL section 6 is completely positive and trace
+    preserving on the full algebra, `R_d(X) = R_d^0(X)` whenever `X = P_B X P_B`,
+    `R_d(gamma_B) = tau_BC`, and
+    `(id_A ⊗ R_d)(sigma_AB) = (id_A ⊗ R_d^0)(sigma_AB) = r_d`. Statement 3 is what
+    makes the last equality hold, since `sigma_AB` is supported under `I_A ⊗ P_B`.
+06. `Tr_A(r_d) = tau_BC` unconditionally. Replacing DGMM eq (21):
+    `Tr_A(r_d) = tau_BC^{1/2} (P_B ⊗ I_C) tau_BC^{1/2} = tau_BC` by statement 3,
+    not by `rho_B^{-1/2} rho_B rho_B^{-1/2} = I`.
+07. `Tr_C(Theta_d* Theta_d) = sigma_AB` unconditionally, by the mirror of
+    statement 6, and therefore
+    `Tr_C(r_d) = sigma_AB ↔ Tr_C(Theta_d Theta_d* - Theta_d* Theta_d) = 0`. The
+    biconditional PROPOSAL section 6 requires is closed by the two-orders argument
+    in route (c), not by DGMM eq (22), which gives only one direction.
+08. Petz's equality theorem in the non-faithful case pins the recovery map only
+    on `supp(Phi sigma)`, so its extension off that support is a choice of
+    Anamnesis's, and the uniqueness claim is about the recovered state, not
+    about the channel. PROPOSAL section 6 already says this; it is also what
+    HJPW Theorem 3 literally says, what HMPB eq. (3.2) and Theorem 5.1 (x)
+    formalize with pseudo-inverses, and what DGMM and DGM both elide.
+09. `(X ⊗ₖ Y)^{-1/2} = X^{-1/2} ⊗ₖ Y^{-1/2}` and
+    `(X ⊗ₖ Y)^0 = X^0 ⊗ₖ Y^0` for positive semidefinite `X`, `Y`, with the
+    pseudo-inverse and support projection of C5. Needed by route (c) lemma 20
+    to split `(rho_A ⊗ rho_B)^{-1/2}`; DGMM and DGM never state it because
+    under invertibility it is the ordinary inverse of a Kronecker product.
+10. `supp rho ⊆ supp sigma → supp Phi(rho) ⊆ supp Phi(sigma)` for a positive
+    `Phi`, and `Tr Phi(rho) = Tr rho` for a trace-preserving `Phi`. Route (c)
+    lemma 5; HMPB Lemma 3.1 and Lemma 3.2(iv). These are what keep both sides
+    of the equality hypothesis finite, so that no equation between infinite
+    values is ever compared.
+11. `Phi^*((Phi sigma)^0) sigma^{1/2} = sigma^{1/2}`, equivalent to
+    `Tr Phi(sigma) = Tr sigma` for a positive trace-non-increasing `Phi`
+    (HMPB Lemma 3.2 (i)⟺(ii), Lemma 4.1). This identity is what replaces
+    invertibility of `Phi(sigma)` in Petz 2003 eq. (3). It is not the only use
+    of trace preservation on the route: statement 10 above and route (c)
+    lemmas 1, 12(d) and 18 use it too.
 
 ## Planned signatures
 
@@ -1981,58 +2682,76 @@ global norm is fixed on `Matrix` elsewhere.
 
 ### Risks
 
-1. **Strong subadditivity has unproved analytic dependencies.** The N0 route (a) uses three
-   independent heavy pieces: joint operator concavity of the parallel sum via
-   Schur complements, the operator integral representation of `-log`, and Choi
-   plus Stinespring plus twirling for monotonicity under a general CPTP map.
-   mathlib supplies none of them and supplies no Kraus, Choi, Stinespring,
-   partial trace, or trace-preservation vocabulary at all. Mitigations: the
-   parallel-sum root is elementary and finite-dimensional, and mathlib's
-   Schur-complement lemmas are a real starting point; `CFC.concaveOn_log` and
-   `CFC.log_monotoneOn` already exist and give the `sigma`-convexity half and
-   Klein's inequality cheaply. No mitigation avoids the work, and PROPOSAL
-   sections 5 and 8 explicitly forbid weakening `Markov` to the normality test or
-   to a syntactic Petz fixed-point condition, so scope reduction is not available
-   here.
+1. **Monotonicity of relative entropy is the one substantial analytic block,
+   and it is also the whole of the equality case.** Routes (a) and (c) are one
+   inequality between quadratic forms on the Hilbert–Schmidt space and the
+   case where it vanishes, so there is no second analytic development to
+   estimate. Route (c) lemma 12 is the whole of the first half: the scalar
+   integral representation of `x log x`, the finite-sum interchange with it, the
+   contraction `V`, and the resolvent operator Jensen inequality. Every
+   remaining lemma on the route is either a support computation, a spectral
+   projection identity, or a Schur complement. In particular the earlier
+   estimate that route (a) needs "three independent heavy pieces" is
+   withdrawn: joint operator concavity of the parallel sum, the operator
+   integral representation of `-log`, and Choi plus Stinespring plus twirling
+   are all off the route. The one place the earlier plan was right is that
+   scope reduction is unavailable: PROPOSAL sections 5 and 8 bar defining
+   `Markov` by the normality test.
 
-2. **Canonical Petz recovery remains an unresolved proof obligation.** The three
-   original proposal sources cite the equality theorem rather than proving it:
-   HJPW Theorem 3 attributes it to Petz 1986/1988, DGMM
-   Lemma 1 to Petz 2003 under an invertibility hypothesis, DGM Theorem B.2
-   likewise. The cocycle route needs analytic continuation of
-   `rho_ABC^{it} = rho_AB^{it} rho_B^{-it} rho_BC^{it}` to `t = -i/2`; the
-   equality-case route needs the full chain of equality implications described
-   above. Petz 2003 is now a primary proof source to assess. N3 cannot close
-   without a proved canonical recovery law covering singular states; the
-   currently listed routes are not an exhaustive classification of proofs.
+2. **Canonical recovery is no longer an unresolved obligation, but it is a
+   long chain.** Route (c) states 22 lemmas from the vectorized modular
+   operator to `Theta_d Theta_dᴴ = rho = Theta_dᴴ Theta_d`. The risk is
+   length and bookkeeping, not a missing implication: the heavy items are
+   lemma 12 (monotonicity), lemma 13 (integral to `phi_t` family), and lemma
+   16 (projection-level transfer with the norm argument), and each has a
+   complete argument above. Two specific places to watch. First, lemma 9's
+   hypothesis `phi_t(0) = 0` is load-bearing; substituting `(x+t)^{-1}`, as
+   Petz 2003 eq. (5) does, makes the inequality false for a contraction and
+   silently breaks lemma 14. Second, lemma 20's `A`-leg cancellation is where
+   a singular `rho_A` would be papered over by an invertibility assumption;
+   it must be discharged by the support containment, not by cancelling
+   `rho_A^{1/2} rho_A^{-1/2}` to `I`.
 
-3. **The forward direction of the central criterion, and of the section 6
-   conditional law, both reduce to risk 2.** They reduce to nothing more: the
-   `A ↔ C` symmetry of `I_rho(A:C | B)` plus route (c) applied in both orders
-   yields `Theta_d Theta_d* = Theta_d* Theta_d` and Markov-fiber uniqueness at
-   once, so HJPW Theorem 6 and the Koashi–Imoto theorem of its Appendix A stay
-   off the critical path. If risk 2 is descoped, everything downstream of it
-   fails together, which is a concentration of risk worth naming now rather than
-   discovering in N3.
+3. **The forward direction of the central criterion and of the section 6
+   conditional law both reduce to risk 2, and nothing else does.** They
+   reduce to it completely: given canonical recovery, both are the two-orders
+   corollary, with no direct-sum decomposition and no Koashi–Imoto. The
+   concentration of risk named in the earlier plan is real and is now
+   localized: if lemma 12 or lemma 16 fails to formalize, then
+   `I = 0 → Markov`, the criterion's forward direction, the section 6
+   conditional law's
+   converse, Markov-fiber uniqueness, and the maximum-entropy equality case
+   all fail together. The two-orders argument itself adds no new risk, since
+   it is one theorem applied twice.
 
-4. **Secondary.** Distinguish ordinary matrix CFC from the normed C\*-algebra
-   interface. `Matrix.IsHermitian.instContinuousFunctionalCalculus` is an
-   ordinary instance, and the basic `CFC.sqrt_unique` API works with
-   `MatrixOrder`; it does not require the operator-norm scope. The C\*-algebra
-   and isometric CFC instances do require `Matrix.Norms.L2Operator`.
-   DGMM eq (17) drops a `p_j^{1/2}`
-   factor, so its forward proof cannot be transcribed as written even if that
-   route were taken. `PMF` and `klDiv` are `ℝ≥0∞`-valued and measure-theoretic,
-   so the classical layer of PROPOSAL section 7 is cheaper with plain real-valued
-   functions on a finite type than with either, which is C8.
+4. **Secondary.** Distinguish ordinary matrix CFC from the normed
+   C\*-algebra interface. `Matrix.IsHermitian.instContinuousFunctionalCalculus`
+   is an ordinary instance and the basic `CFC.sqrt` API works with
+   `MatrixOrder`; it does not require the operator-norm scope. The
+   C\*-algebra and isometric CFC instances do require
+   `Matrix.Norms.L2Operator`, and route (c) lemma 10 is the one place a
+   mathlib declaration under that scope (`CStarAlgebra.inv_le_inv`) would
+   otherwise be convenient; a local proof of resolvent antitonicity keeps the
+   main chain out of that scope. DGMM eq. (17) drops a `p_j^{1/2}` factor, so
+   its forward proof cannot be transcribed as written even if that route were
+   taken; it is not. `PMF` and `klDiv` are `ℝ≥0∞`-valued and
+   measure-theoretic, so the classical layer of PROPOSAL section 7 is cheaper
+   with plain real-valued functions on a finite type, which is C8. The one
+   piece of measure theory the route does use is
+   `MeasureTheory.integral_eq_zero_iff_of_nonneg` in lemma 13, applied to an
+   explicit rational function on `Set.Ioi 0`.
 
 ### Deferred proof details
 
-1. **Relative entropy and singular supports.** The planned entropy route uses
-   relative entropy. Its implementation must encode support inclusion or an
-   explicit infinite value, and prove finiteness for the pairs used in equality.
-   Determine the interface from the exact canonical recovery proof before N3
-   infrastructure work; a generic inequality theorem alone is insufficient.
+1. **Relative entropy and singular supports: resolved, not deferred.** The
+   entropy route uses Umegaki relative entropy, finite-valued, defined only on
+   pairs with `supp rho ⊆ supp sigma`, with no `EReal` or `ℝ≥0∞` encoding and
+   no explicit infinite value. The six pairs that need a finiteness proof are
+   listed under *Supporting obligations*, and the support treatment that
+   replaces every invertibility hypothesis in the sources is tabulated under
+   route (c), *Where faithfulness is used in the sources, and what replaces
+   it*. What remains open is implementation order inside N3, not the
+   mathematical interface.
 
 2. **Whether opening `Matrix.Norms.L2Operator` inside `Channel/CStarBridge.lean`
    creates a topology mismatch with the `ContinuousFunctionalCalculus` instance
