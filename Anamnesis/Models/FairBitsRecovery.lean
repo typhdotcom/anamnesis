@@ -1,9 +1,7 @@
 import Anamnesis.Classical
 import Anamnesis.Comparison
 import Anamnesis.Diagonal
-import Anamnesis.Marginal
 import Anamnesis.Models.FairBits
-import Anamnesis.Quantum.Matrix
 import Anamnesis.Recovery
 import Anamnesis.Support
 import Mathlib.Data.Fintype.BigOperators

@@ -253,6 +253,18 @@ Lemmas required by PROPOSAL section 6, all local:
 The full list of support statements, including the ones that replace the sources'
 invertibility steps, is in [Singular supports](#singular-supports).
 
+Implemented: `sqrt` and its laws in `Anamnesis/Quantum/Matrix.lean`, `invSqrt`,
+`supportProj` and the containments in `Anamnesis/Support.lean`. Three names
+differ from the list above. Uniqueness is
+`sqrt_eq_iff (hA : A.PosSemidef) (hB : B.PosSemidef) : sqrt A = B ↔ B * B = A`,
+which takes positivity of both matrices and orients the equation with the root on
+the left; `sqrt_eq_of_mul_self` is the one-directional form the proofs use.
+Idempotence is `supportProj_mul_self`, and the two-sided identity action is
+`supportProj_mul` together with `mul_supportProj`. Uniqueness of the two spectral
+operators is `eq_supportProj_of` and `eq_invSqrt_of`, which is how
+`supportProj_diagonal`, `invSqrt_diagonal` and the concrete controls compute
+entries, rather than through `Matrix.IsHermitian.cfc_eq`.
+
 ### C6 — Identity extensions
 
 ```lean
@@ -274,6 +286,18 @@ designed in C2. All three are unital `ℂ`-algebra homomorphisms; prove `map_one
 `Matrix.kroneckerMap_reindex`. Operator products in PROPOSAL section 5 are then
 literal products in `Matrix (ιA × ιB × ιC) (ιA × ιB × ιC) ℂ`, never products of
 incompatibly sized matrices.
+
+Implemented in `Anamnesis/Extension.lean`, not in `Marginal.lean`; the consuming
+proofs are the recovery ones, so the extensions sit with them. The three
+definitions are as displayed, and the algebra laws are `extA_one`, `extA_mul`,
+`extA_add`, `extA_conjTranspose` and their `extB`, `extC` counterparts rather than
+bundled `map_*` fields. `autoImplicit` is off and each definition binds three
+index types while its argument mentions only two, so the index type that does not
+appear in the argument must be supplied unless the expected type fixes it:
+`extA (ιA := ιA) Y`, `extB (ιA := ιA) (ιC := ιC) X`, `extC (ιC := ιC) X`. The
+instance binders are per-lemma rather than ambient: the definitions need only
+`DecidableEq` on the index types carrying an identity, and the multiplicativity
+laws add `Fintype`.
 
 ### C7 — Channels
 
@@ -356,6 +380,18 @@ Reasons for not making mathlib's interface the primary definition:
 `id_A ⊗ R` on matrices means `ampliate ιA R`: the input is `Matrix (ιA × ιB)`,
 the output `Matrix (ιA × (ιB × ιC))`, which is the canonical tripartite index by
 C2. No reindex.
+
+Implemented in `Anamnesis/Channel.lean`, with the bridge in
+`Anamnesis/Channel/CStarBridge.lean`. `ampliate` and `IsCompletelyPositive` carry
+the signatures displayed. `IsChannel` takes its two `Fintype` instances as
+structure binders, `structure IsChannel [Fintype ιB] [Fintype ιD] (Φ : ...)`,
+since the trace condition needs them while `IsCompletelyPositive` does not.
+The arbitrary-`Fintype` version of complete positivity is
+`IsCompletelyPositive.ampliate_posSemidef`, proved through `Fintype.equivFin` and
+`Matrix.posSemidef_submatrix_equiv`. Beyond the Kraus criterion the module
+supplies the three building blocks the recovery map composes, `conjMap`,
+`kroneckerOneMap` and `traceSupplement`, each with its complete positivity and its
+ampliation in closed form.
 
 ### C8 — Classical distributions
 
@@ -681,8 +717,8 @@ divergence on operators.
 | Kraus, Choi, Stinespring | The complete-positivity criterion C7. None of the three is on the proof route: route (c) lemma 2 obtains complete positivity of the adjoint from complete positivity of the map, with no Kraus family |
 | von Neumann entropy, subadditivity, strong subadditivity | The whole of `Anamnesis/Entropy.lean` |
 | Petz recovery map, equality in monotonicity, HJPW structure theorem | The core of N3; routes (a) and (c) |
-| A positivity bridge between `CStarMatrix k k (Matrix n n ℂ)` and `Matrix (k × n) (k × n) ℂ` | Blocks direct use of `CompletelyPositiveMap`; see C7 |
-| `Matrix.compStarAlgEquiv`, the star version of `Matrix.compAlgEquiv` | Needed by the same bridge; `Matrix.compAlgEquiv` and `Matrix.conjTranspose_comp'` together make it short |
+| A positivity bridge between `CStarMatrix k k (Matrix n n ℂ)` and `Matrix (k × n) (k × n) ℂ` | Blocked direct use of `CompletelyPositiveMap`; supplied locally as `Anamnesis.cstarMatrix_nonneg_iff_posSemidef` in the leaf bridge module, see C7 |
+| `Matrix.compStarAlgEquiv`, the star version of `Matrix.compAlgEquiv` | Needed by the same bridge; supplied locally as `Anamnesis.compStarAlgEquiv` from `Matrix.compRingEquiv` and `Matrix.conjTranspose_comp'` |
 | A `PosSemidef`/`Matrix.comp` compatibility lemma | The same bridge |
 
 ## Source-to-obligation map
@@ -1858,6 +1894,15 @@ theorem markov_iff_cmi_eq_zero (ρ : Density (ιA × ιB × ιC)) :
 
 ### The algebraic test and the reconstruction (N2 definitions, N3 theorems)
 
+The N2 signatures below are implemented in `Anamnesis/Recovery.lean` as displayed,
+with the ambient `[Nonempty]` instances unused throughout. `petzCandidate_gamma`
+is the calibration of the support formula, alongside `petzChannel_gamma`, and
+`ampliate_petzCandidate_sigma` and `ampliate_petzChannel_sigma` are the two halves
+that `recover_eq_channel_apply` conjoins. `petzCandidate_isCompletelyPositive` and
+`trace_petzCandidate` supply the complete positivity and the
+`Tr (R_d^0 X) = Tr (P_B X)` identity that the channel proof consumes. The
+`IsStarNormal` test and the N3 theorems remain unimplemented.
+
 ```lean
 /-- `Θ_d = τ_BC^{1/2} γ_B^{-1/2} σ_AB^{1/2}`, tensor identities made explicit. -/
 noncomputable def Theta (d : Datum ιA ιB ιC) : Matrix (ιA × ιB × ιC) (ιA × ιB × ιC) ℂ :=
@@ -1897,6 +1942,20 @@ theorem recover_eq_channel_apply (d : Datum ιA ιB ιC) :
 ```
 
 ### Unconditional laws of the reconstruction (N2)
+
+Implemented in `Anamnesis/Recovery.lean` and `Anamnesis/Support.lean`.
+`marginalBC_recover` is the implemented name of `traceA_recover`, and
+`traceA_Theta_mul_conjTranspose` is its underlying matrix equation. The two
+containment signatures carry explicit annotations on the identity factors,
+`(1 : Matrix ιA ιA ℂ) ⊗ₖ supportProj (gammaIsHermitian d)` and
+`supportProj (gammaIsHermitian d) ⊗ₖ (1 : Matrix ιC ιC ℂ)`, and are instances of
+`supportProj_containment_left` and `supportProj_containment_right`, which are
+proved for an arbitrary positive semidefinite matrix on a binary product index
+whose partial trace is a given Hermitian matrix. The square-root versions are
+`sqrt_sigma_support` and `sqrt_tau_support`, from the same generic
+`sqrt_containment_left` and `sqrt_containment_right`, and the mirrored law
+`traceC_conjTranspose_mul_Theta` of statement 7 under
+[Singular supports](#singular-supports) is proved alongside them.
 
 ```lean
 /-- Positivity of `r_d`, for every overlap-agreeing datum, with no test. -/
@@ -2072,6 +2131,20 @@ theorem compare_reindex (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ι
 ```
 
 ### The four controls (N2 for Bell, N3 for W, N4 for the rest)
+
+`pure_extension_factors` is implemented in `Anamnesis/Pure.lean`, which also
+carries `IsPure`, `Density.ofVector`, `IsPure.mul_self`, and
+`marginalBC_of_pure_extension`. Control 1 is implemented in
+`Anamnesis/Models/Bell.lean`: `bellDatum` is noncomputable, and
+`bell_completion_isEmpty` carries the signature shown, with
+`not_surjective_compare` and `not_forall_overlap_completable` as its two
+restatements through the production comparison. Controls 2 to 4 are
+unimplemented. `Anamnesis/Models/FairBitsRecovery.lean` supplies the
+singular-support boundary certificate that control 3 will extend:
+`gamma_fairDatum_not_posDef` on the existing fair-bit datum, together with
+`petzCandidate_outsideInput` and `petzChannel_outsideInput`, which separate the
+support formula from the full channel on a nonzero unit-trace input outside
+`P_B`.
 
 ```lean
 /-- Any extension of a pure `AB` state is that state tensored with a state on `C`. -/
@@ -2665,20 +2738,23 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 | `Anamnesis/State.lean` | `Density` | N1 |
 | `Anamnesis/State.lean` | `Density.eigenvalues` and the eigenvalue bounds of C4 | N3 |
 | `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight` and the C3 laws, `trace_submatrix_equiv`, `traceA`, `traceC`, `marginalAB/BC/B` | N1 |
-| `Anamnesis/Marginal.lean` | `extA/extB/extC` | N2 |
+| `Anamnesis/Extension.lean` | `extA/extB/extC`, their algebra laws, partial traces and trace pairings | N2, implemented |
 | `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, `completion_equiv` | N1 |
 | `Anamnesis/Classical.lean` | `Dist`, `glue`, `CondIndep`, uniqueness | N1 |
 | `Anamnesis/Diagonal.lean` | `diagonalEmbed`, `diagonalDatum`, and the marginal and comparison transport laws | N1 |
-| `Anamnesis/Quantum/Matrix.lean` | Scoped-instance preamble, `sqrt`, reindex helpers | N2 |
-| `Anamnesis/Channel.lean` | `ampliate`, `IsCompletelyPositive`, `IsChannel`, Kraus criterion | N2 |
-| `Anamnesis/Channel/CStarBridge.lean` | Bridge to `CompletelyPositiveMap`; leaf module | N2 |
-| `Anamnesis/Support.lean` | `invSqrt`, `supportProj`, support containments | N2 |
-| `Anamnesis/Recovery.lean` | `Theta`, `recover`, `petzCandidate`, `petzChannel`, unconditional laws | N2 |
+| `Anamnesis/Quantum/Matrix.lean` | Scoped-instance preamble, `sqrt`, reindex helpers | N2, implemented |
+| `Anamnesis/Channel.lean` | `ampliate`, `IsCompletelyPositive`, `IsChannel`, Kraus criterion, `conjMap`, `kroneckerOneMap`, `traceSupplement` | N2, implemented |
+| `Anamnesis/Channel/CStarBridge.lean` | Bridge to `CompletelyPositiveMap`; leaf module | N2, implemented |
+| `Anamnesis/Support.lean` | `invSqrt`, `supportProj`, `gamma`, support containments | N2, implemented |
+| `Anamnesis/Recovery.lean` | `Theta`, `recover`, `petzCandidate`, `petzChannel`, unconditional laws | N2, implemented |
+| `Anamnesis/Pure.lean` | `IsPure`, `Density.ofVector`, `pure_extension_factors` | N2, implemented |
 | `Anamnesis/Entropy.lean` | `vonNeumannEntropy`, `cmi`, subadditivity, strong subadditivity | N3 |
 | `Anamnesis/Markov.lean` | `Markov`, `markov_marginal_law`, entropy bridge | N3 |
 | `Anamnesis/Completion.lean` | Conditional law, uniqueness, `markovEquiv`, entropy gap | N3 |
 | `Anamnesis/Models/FairBits.lean` | The classical independent/correlated control and its diagonal transport | N1 |
-| `Anamnesis/Models/*.lean` | The remaining quantum controls | N2 Bell, N3 W, N4 completion |
+| `Anamnesis/Models/Bell.lean` | The Bell datum and its empty completion fiber | N2, implemented |
+| `Anamnesis/Models/FairBitsRecovery.lean` | The singular-support boundary certificate | N2, implemented |
+| `Anamnesis/Models/*.lean` | The remaining quantum controls | N3 W, N4 completion |
 | `Anamnesis/Transport.lean` | C10 | N4 |
 | `Anamnesis/Status.lean` | Typed `example` manifest, imitating `Amalgam/Status.lean` | Every milestone |
 
@@ -2701,10 +2777,10 @@ Hilbert–Schmidt vector norm, as specified under Representation.
 | Density operators, partial traces, marginals, the comparison and its fiber | `State`, `Marginal`, `Comparison` | N1, implemented |
 | Classical gluing, conditional independence, uniqueness, surjectivity | `Classical` | N1, implemented |
 | Diagonal embedding and marginal laws; independent/correlated classical control | `Diagonal`, `Models/FairBits`, `Status` | N1, implemented |
-| Channels, complete positivity, the Kraus criterion | `Channel`, `Channel/CStarBridge` | N2 |
-| Support projections, containments, the pseudo-inverse square root | `Support` | N2 |
-| `Theta`, `r_d`, the Petz candidate and its full extension, unconditional laws | `Recovery` | N2 |
-| Bell obstruction and the pure-marginal extension lemma | `Models`, `Recovery` | N2 |
+| Channels, complete positivity, the Kraus criterion | `Channel`, `Channel/CStarBridge` | N2, implemented |
+| Square roots, support projections, containments, the pseudo-inverse square root | `Quantum/Matrix`, `Support`, `Extension` | N2, implemented |
+| `Theta`, `r_d`, the Petz candidate and its full extension, unconditional laws | `Recovery`, `Models/FairBitsRecovery` | N2, implemented |
+| Bell obstruction and the pure-marginal extension lemma | `Pure`, `Models/Bell` | N2, implemented |
 | Entropy, strong subadditivity, the entropy bridge | `Entropy`, `Markov` | N3 |
 | The conditional law, the criterion, both round trips, Markov-fiber uniqueness, the entropy gap | `Completion` | N3 |
 | W-state certificate through the production API | `Models` | N3 |
@@ -2782,12 +2858,20 @@ Hilbert–Schmidt vector norm, as specified under Representation.
 
 2. **Whether opening `Matrix.Norms.L2Operator` inside `Channel/CStarBridge.lean`
    creates a topology mismatch with the `ContinuousFunctionalCalculus` instance
-   used elsewhere.** `Analysis/Matrix/Order.lean:345` declares its isometric CFC
-   instance under that scope, so mathlib itself expects the combination to work,
-   but the two topologies on `Matrix n n ℂ`, the product topology and the
-   L2-operator metric topology, agree only propositionally. A probe confirms that
-   the `→CP` type elaborates under both scopes; it did not construct a term,
-   which is where a diamond would show.
+   used elsewhere: resolved.** A term of `→CP` is constructed under `MatrixOrder`
+   and `Matrix.Norms.L2Operator` together, in
+   `IsCompletelyPositive.toCompletelyPositiveMap`, with no topology diamond, and
+   the positivity bridge the API inventory listed as absent is proved locally as
+   `cstarMatrix_nonneg_iff_posSemidef`, over the local
+   `compStarAlgEquiv`. Two instances that proof needs on
+   `CStarMatrix I I (Matrix J J ℂ)`,
+   `NonUnitalContinuousFunctionalCalculus ℝ _ IsSelfAdjoint` and
+   `NonnegSpectrumClass ℝ _`, are not found by instance search at the pinned
+   revision and are supplied by name, as
+   `IsSelfAdjoint.instNonUnitalContinuousFunctionalCalculus` and
+   `CStarAlgebra.instNonnegSpectrumClass`. The bridge stays a leaf module
+   imported only by `Status`, so no norm is fixed on matrices anywhere on the
+   proof route.
 
 3. **Whether the W-state certificate is cleanest through
    `Matrix.IsHermitian.cfc_eq` and explicit eigenvectors, or through
