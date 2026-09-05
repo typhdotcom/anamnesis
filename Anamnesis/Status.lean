@@ -712,6 +712,16 @@ example {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
     sqrt A * invSqrt hA.isHermitian = supportProj hA.isHermitian :=
   sqrt_mul_invSqrt hA
 
+/-- The support projection also acts as an identity on the square root. -/
+example {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
+    supportProj hA.isHermitian * sqrt A = sqrt A :=
+  supportProj_mul_sqrt hA
+
+/-- The same on the other side. -/
+example {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
+    sqrt A * supportProj hA.isHermitian = sqrt A :=
+  sqrt_mul_supportProj hA
+
 /-- The zero matrix is covered by the same lemmas as every other singular matrix. -/
 example : supportProj (Matrix.isHermitian_zero (n := ι) (α := ℂ)) = 0 :=
   supportProj_zero

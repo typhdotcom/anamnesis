@@ -13,7 +13,8 @@ proof plan, the exact witness arithmetic, and a Lake package proving the
 marginal comparison, its completion fiber, the finite classical reconstruction
 theorem, the diagonal connection between them, the support-correct recovery
 operation with its unconditional laws and its full recovery channel, the
-pure-marginal extension theorem, and three strict controls. Nothing about
+pure-marginal extension theorem, the Bell obstruction, the classical fair-bit
+control, and the singular-support boundary certificate. Nothing about
 Markovness or entropy is proved yet.
 
 ## Where things are
@@ -272,7 +273,8 @@ diagonal matrix, keeping the zero entries at zero.
 The support projection is Hermitian, positive semidefinite and idempotent, by
 `supportProj_isHermitian`, `supportProj_posSemidef` and
 `Anamnesis.supportProj_mul_self`, and it acts as an identity on the matrix it
-comes from, by `Anamnesis.supportProj_mul` and `mul_supportProj`. The
+comes from, by `Anamnesis.supportProj_mul` and `mul_supportProj`, and on its
+square root, by `Anamnesis.supportProj_mul_sqrt` and `sqrt_mul_supportProj`. The
 pseudo-inverse square root is Hermitian by `invSqrt_isHermitian`, inverts the
 matrix exactly on its support by
 `Anamnesis.invSqrt_mul_self_mul_invSqrt`, which says
@@ -538,8 +540,7 @@ The `AB` marginal of `recover d` is not proved. `marginalBC (recover d) = d.tau`
 holds unconditionally, and `traceC ((Theta d)ᴴ * Theta d) = d.sigma.val` is its
 mirror, but `marginalAB (recover d) = d.sigma` is a conditional law and is not
 established here. Its equivalence with normality of `Theta d` is a later
-obligation. Nothing above says any particular datum has a completion, or that
-`recover d` is one.
+obligation. Nothing above says that `recover d` is a completion of `d`.
 
 Nothing in the repository defines or proves operational quantum Markovness, a
 Markov criterion, von Neumann entropy, or conditional mutual information. No
@@ -594,7 +595,7 @@ running the flake checks.
 ## Status
 
 `Anamnesis/Status.lean` restates every load-bearing mathematical claim above as
-an `example` with an explicit type, 221 of them at this revision, at the
+an `example` with an explicit type, 223 of them at this revision, at the
 generality this README advertises: arbitrary finite index types for the generic
 statements, and the concrete `Bool` and `Fin 2` indices for the controls. Its
 section headings match the headings above.

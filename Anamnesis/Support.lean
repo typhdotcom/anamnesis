@@ -180,6 +180,23 @@ theorem invSqrt_mul_sqrt (hA : A.PosSemidef) :
     simp [hpos, hpos.ne', inv_mul_cancel₀ hs]
   · simp [← hzero]
 
+/-- The support projection fixes the square root. -/
+theorem supportProj_mul_sqrt (hA : A.PosSemidef) :
+    supportProj hA.isHermitian * sqrt A = sqrt A := by
+  rw [sqrt_eq_cfc hA, supportProj_def, ← cfc_mul _ _ A (contOn _) (contOn _)]
+  refine cfc_congr fun x hx => ?_
+  rcases (spectrum_nonneg_of_nonneg hA.nonneg hx).lt_or_eq with hpos | hzero
+  · simp [hpos.ne']
+  · simp [← hzero]
+
+theorem sqrt_mul_supportProj (hA : A.PosSemidef) :
+    sqrt A * supportProj hA.isHermitian = sqrt A := by
+  rw [sqrt_eq_cfc hA, supportProj_def, ← cfc_mul _ _ A (contOn _) (contOn _)]
+  refine cfc_congr fun x hx => ?_
+  rcases (spectrum_nonneg_of_nonneg hA.nonneg hx).lt_or_eq with hpos | hzero
+  · simp [hpos.ne']
+  · simp [← hzero]
+
 /-- Uniqueness of the pseudo-inverse square root among matrices supported on the support of `A`
 that invert the square root there. -/
 theorem eq_invSqrt_of (hA : A.PosSemidef) {X : Matrix ι ι ℂ}
