@@ -56,7 +56,9 @@ uv run scripts/witnesses.py
 `nix flake check` runs formatting, Nix linting, secret scanning, shell and
 workflow checks, and the unfinished-work marker check. The witness script prints
 one `PASS` line per named check, exits nonzero if any fails, and currently
-reports 93 of 93 checks passing. `nu tasks.nu` lists the shorthands for building,
+reports 93 of 93 checks passing. Its matrix certificates are exact; one
+additional W-state entropy sign check currently uses numerical evaluation.
+`nu tasks.nu` lists the shorthands for building,
 caching, formatting, and running the flake checks.
 
 ## Status

@@ -40,6 +40,10 @@ here was read from that checkout or confirmed by `#check`/`#print` against it.
   logarithms.
 - **DGMM** — Di Giorgio, Mateus, Mera, arXiv:1902.10087.
 - **DGM** — Di Giorgio, Mateus, arXiv:2005.13371.
+- **Petz 2003** — [*Monotonicity of quantum relative entropy revisited*](https://arxiv.org/abs/quant-ph/0209053),
+  sections 2–3. This primary source proves monotonicity and analyzes equality
+  using operators on finite-dimensional Hilbert–Schmidt spaces. Its faithful
+  hypotheses must be tracked explicitly when adapting the proof.
 
 `cmi rho` abbreviates the conditional mutual information written
 `I_rho(A:C | B)` in PROPOSAL section 5; it is also the planned Lean name, and
@@ -699,12 +703,18 @@ Section numbers in the first column are PROPOSAL sections.
 
 ### (a) Strong subadditivity, `0 ≤ I_rho(A:C | B)`
 
-Chosen root inequality: joint operator concavity of the parallel sum
-`(L,T) ↦ L (L+T)⁻¹ T`, proved from the Schur complement criterion. This is
-preferred over Lieb's concavity theorem, which would require Epstein's
-Herglotz-function argument, Ando's tensor argument, or Uhlmann's interpolation,
-none of which has any mathlib substrate, and over the relative modular operator
-route, which needs modular theory Anamnesis has no other use for.
+The N0 candidate route uses joint operator concavity of the parallel sum
+`(L,T) ↦ L (L+T)⁻¹ T`, initially for positive definite `L,T`, proved from the
+Schur complement criterion. For singular inputs, this ordinary-inverse
+formula needs a separate support or limit treatment.
+
+This route is provisional. Before building its infrastructure in N3, start
+from Petz 2003 sections 2–3 and map its finite-dimensional monotonicity and
+equality proof to exact local lemmas, including the extension to singular
+states. Its relative modular operator is a linear operator on matrices with
+the Hilbert–Schmidt inner product, not a requirement to formalize general
+von Neumann algebra modular theory. The steps below remain a candidate route,
+not a mandatory implementation sequence.
 
 1. **Vectorization.** `M_n(ℂ)` as a Hilbert space with the Hilbert–Schmidt inner
    product; left and right multiplication by `rho` and `sigma` become the
@@ -805,19 +815,13 @@ route, which needs modular theory Anamnesis has no other use for.
    (c), where the tensor factorization of `sigma` is what produces
    `T̂ = id_A ⊗ R̂` (HJPW eq (10)).
 
-Honest size: steps 3, 4, and 6 are each a self-contained formalization project.
-Together they are the largest single block in the program, comparable to a
-mathlib contribution of a few thousand lines. Step 6 alone, Choi plus Stinespring
-plus twirling, is unavoidable, because the forward entropy bridge needs
-monotonicity under `id_A ⊗ R` for an arbitrary CPTP `R`, not only under a partial
-trace.
-
-Alternatives considered and rejected: Lieb's concavity theorem via the
-Wigner–Yanase–Dyson interpolation, larger, and its equality case is also needed
-later; Ruskai's proof through Lieb's three-matrix inequality, the same root
-difficulty; Effros' perspective argument, the same parallel-sum content but
-routed through the general operator-convex integral representation rather than
-the single function `-log`, so strictly more work here.
+Steps 3, 4, and 6 have substantial unproved dependencies. The forward entropy
+bridge requires monotonicity under arbitrary CPTP recovery maps, but that
+requirement does not force a Kraus extraction, Stinespring dilation, or twirling
+proof. Petz 2003 supplies a direct route using the adjoint map and its Schwarz
+inequality. Choose infrastructure by the complete inequality-and-equality
+argument it supports; no line-count or implementation-time estimate settles
+that choice.
 
 ### (b) `Markov rho → I_rho(A:C | B) = 0`
 
@@ -859,7 +863,8 @@ This is HJPW Theorem 3 specialized by eqs (10) and (11).
 2. HJPW Theorem 3 (Petz): equality holds iff there is a quantum operation `T̂`
    with `T̂ T rho = rho` and `T̂ T sigma = sigma`, and on `supp(T sigma)`,
    `T̂ α = sigma^{1/2} T*((T sigma)^{-1/2} α (T sigma)^{-1/2}) sigma^{1/2}`
-   (eq (8)). This is the single hard import. LOCAL-HEAVY.
+   (eq (8)). This is a local theorem obligation, not an available formal import.
+   LOCAL-HEAVY.
 3. `sigma = rho_A ⊗ rho_BC` is a tensor product and
    `T = id_A ⊗ (id_B ⊗ Tr_C)` with `T*(Y) = Y ⊗ I_C`. Substituting into eq (8)
    factorizes it: `T̂ = id_A ⊗ R̂` with
@@ -888,12 +893,15 @@ are substantial.
   `rho_ABC^{it} = rho_AB^{it} rho_B^{-it} rho_BC^{it}` and an analytic
   continuation to `t = -i/2`. Formalizing that continuation in Lean is the
   hardest single step in the program.
-- *Equality-case route, recommended.* Extract the equality condition from the
+- *Equality-case route, proposed in N0.* Extract the equality condition from the
   equality case of the joint convexity established in route (a) step 5, tracking
   equality through the parallel-sum inequality and the integral. This keeps the
   whole development inside real analysis and the functional calculus and avoids
-  complex analytic continuation, at the cost of proving a sharper form of route
-  (a) step 3: equality in the Schur-complement bound forces `Y = L : T`.
+  complex analytic continuation. This is not yet a complete proof plan for
+  equality: identifying the maximum `Y = L : T` does not supply the equality
+  conditions for joint concavity, the integral, and channel monotonicity.
+  Those conditions and their implication of the canonical recovery formula
+  must be stated and proved if this route is used.
 
 **Koashi–Imoto is off the critical path.** HJPW's Theorem 6 direct-sum structure
 theorem, and its Appendix A proof of the Koashi–Imoto theorem (their Theorem 10,
@@ -976,10 +984,12 @@ equality argument, not on DGMM eq (22), which supplies only the direction
   invertibility hypothesis, and Theorem 3 is careful to say that eq (8)
   determines `T̂` only on the support of `T sigma`.
 
-PROPOSAL section 3 forbids the density argument, and correctly: `Theta_d` is not
-continuous in `gamma_B` at the boundary, since `gamma_B^{-1/2}` blows up, and
-normality of `Theta_d` is a closed condition on a discontinuous family. The
-statements below must be proved outright, not approximated.
+PROPOSAL section 3 rules out density of faithful states alone as a proof.
+The inverse-square-root factor is singular at the boundary; that fact alone
+does not establish discontinuity of its product with the constrained
+marginals. Any limiting argument must prove convergence of the actual
+expressions and preservation of the hypotheses needed for equality. The
+statements below remain exact obligations, including at singular states.
 
 ### Statements Anamnesis proves instead of inheriting
 
@@ -1053,11 +1063,11 @@ every index below is bound by one of these blocks or by the signature itself.
 ```lean
 /-- Overlap-agreeing observation data: an `AB` state, a `BC` state, and the equation
 saying their `B` marginals coincide. This is the set `P` of the proposal. -/
-structure Datum (ιA ιB ιC : Type) [Fintype ιA] [DecidableEq ιA]
-    [Fintype ιB] [DecidableEq ιB] [Fintype ιC] [DecidableEq ιC] where
-  sigma : Density (ιA × ιB)
-  tau : Density (ιB × ιC)
-  overlap : traceLeftDensity sigma = traceRightDensity tau
+abbrev Datum (ιA ιB ιC : Type) [Fintype ιA] [DecidableEq ιA]
+    [Fintype ιB] [DecidableEq ιB] [Fintype ιC] [DecidableEq ιC] :=
+  Function.Pullback
+    (traceLeftDensity : Density (ιA × ιB) → Density ιB)
+    (traceRightDensity : Density (ιB × ιC) → Density ιB)
 
 /-- The comparison `Φ`: a joint state goes to its two supplied marginals. -/
 def compare (ρ : Density (ιA × ιB × ιC)) : Datum ιA ιB ιC
@@ -1078,9 +1088,12 @@ so its fibers are exactly `Function.Pullback.lift`'s fibers. -/
 theorem compare_eq_pullback_lift :
     ∃ (h : ∀ ρ : Density (ιA × ιB × ιC),
         traceLeftDensity (marginalAB ρ) = traceRightDensity (marginalBC ρ)),
-      Function.Pullback.lift marginalAB marginalBC h =
-        fun ρ => datumToPullback (compare ρ)
+      Function.Pullback.lift marginalAB marginalBC h = compare
 ```
+
+`Datum.sigma`, `Datum.tau`, and `Datum.overlap` below are readable aliases for
+the pullback's `fst`, `snd`, and `comm`. There is one datum carrier; the closing
+fiber identification reuses Amalgam's `fiberLiftEquiv`.
 
 ### Markov states and the recovery property (N3)
 
@@ -1383,9 +1396,10 @@ theorem recover_selects_indep : recover (compare correlatedState) = indepState
 
 This section records the N0 arithmetic check of the W-state certificate, the
 strict-control examples, and the singular-support branch of the Petz recovery
-map. Every number below is exact: the script computes with sympy rationals and
-radicals and compares simplified expressions, never a floating-point tolerance.
-Decimals appear only beside a closed form, as a reading aid.
+map. The matrix identities use exact sympy rationals and radicals. The current
+script also includes one numerical sign diagnostic, `sp.N(cmi) > 0`, for the
+W-state entropy; its claim that every check is exact is too broad. The exact
+W-state nonnormality certificate does not depend on that diagnostic.
 
 Reproduce with
 
@@ -1449,11 +1463,11 @@ They do not prove any theorem. In particular:
 - Emptiness of the ordinary completion fiber for the Bell datum is not computed
   anywhere below. It is the pure-marginal extension lemma. No arithmetic on
   `Theta` can establish it.
-- Positivity of `I(A:C | B)` for `rho_W` is computed for that one state. It does
+- Positivity of `I(A:C | B)` for `rho_W` is checked numerically for that one state. It does
   not exclude some other Markov completion of the same marginal datum; only the
   criterion does that.
 - The complete positivity of `R_d^0` and `R_d`, and their CPTP status, are
-  asserted structurally in the proposal and proved in Lean. The script checks
+  required by the proposal and remain to be proved in Lean. The script checks
   their trace behaviour and the specific action laws, not complete positivity.
 
 ### 1. The W state: a joint state with no Markov completion
@@ -1912,9 +1926,9 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 | `Anamnesis/Entropy.lean` | `vonNeumannEntropy`, `cmi`, subadditivity, strong subadditivity | N3 |
 | `Anamnesis/Markov.lean` | `Markov`, `markov_marginal_law`, entropy bridge | N3 |
 | `Anamnesis/Completion.lean` | Conditional law, uniqueness, `markovEquiv`, entropy gap | N3 |
-| `Anamnesis/Models/*.lean` | Bell, W, constant-`B` witnesses | N2 Bell, N3 W, N4 rest |
+| `Anamnesis/Models/*.lean` | Classical independent/correlated control and quantum controls | N1 classical, N2 Bell, N3 W, N4 completion |
 | `Anamnesis/Transport.lean` | C10 | N4 |
-| `Anamnesis/Status.lean` | Typed `example` manifest, imitating `Amalgam/Status.lean` | N4 |
+| `Anamnesis/Status.lean` | Typed `example` manifest, imitating `Amalgam/Status.lean` | Every milestone |
 
 Preamble for every quantum module:
 
@@ -1932,6 +1946,7 @@ global norm is fixed on `Matrix` elsewhere.
 | --- | --- | --- |
 | Density operators, partial traces, marginals, the comparison and its fiber | `Quantum/Matrix`, `Quantum/Trace`, `State`, `Marginal`, `Comparison` | N1 |
 | Classical gluing, conditional independence, uniqueness, surjectivity | `Classical` | N1 |
+| Diagonal embedding and marginal laws; independent/correlated classical control | `State`, `Classical`, `Models`, `Status` | N1 |
 | Channels, complete positivity, the Kraus criterion | `Channel`, `Channel/CStarBridge` | N2 |
 | Support projections, containments, the pseudo-inverse square root | `Support` | N2 |
 | `Theta`, `r_d`, the Petz candidate and its full extension, unconditional laws | `Recovery` | N2 |
@@ -1939,13 +1954,13 @@ global norm is fixed on `Matrix` elsewhere.
 | Entropy, strong subadditivity, the entropy bridge | `Entropy`, `Markov` | N3 |
 | The conditional law, the criterion, both round trips, Markov-fiber uniqueness, the entropy gap | `Completion` | N3 |
 | W-state certificate through the production API | `Models` | N3 |
-| Transport, diagonal specialization, remaining controls, the Status manifest | `Transport`, `Classical`, `Models`, `Status` | N4 |
+| Transport, diagonal recovery and Markov specialization, remaining controls | `Transport`, `Classical`, `Models`, `Status` | N4 |
 
 ## Risks and open questions
 
 ### Risks
 
-1. **Strong subadditivity is a multi-week formalization.** Route (a) needs three
+1. **Strong subadditivity has unproved analytic dependencies.** The N0 route (a) uses three
    independent heavy pieces: joint operator concavity of the parallel sum via
    Schur complements, the operator integral representation of `-log`, and Choi
    plus Stinespring plus twirling for monotonicity under a general CPTP map.
@@ -1959,15 +1974,16 @@ global norm is fixed on `Matrix` elsewhere.
    to a syntactic Petz fixed-point condition, so scope reduction is not available
    here.
 
-2. **Petz's equality theorem is the single riskiest item.** Every source cites it
-   rather than proving it: HJPW Theorem 3 attributes it to Petz 1986/1988, DGMM
+2. **Canonical Petz recovery remains an unresolved proof obligation.** The three
+   original proposal sources cite the equality theorem rather than proving it:
+   HJPW Theorem 3 attributes it to Petz 1986/1988, DGMM
    Lemma 1 to Petz 2003 under an invertibility hypothesis, DGM Theorem B.2
    likewise. The cocycle route needs analytic continuation of
    `rho_ABC^{it} = rho_AB^{it} rho_B^{-it} rho_BC^{it}` to `t = -i/2`; the
-   equality-case route needs a sharpened form of route (a) step 3. If neither
-   lands, N3 cannot close, because `I = 0 → Markov` is not obtainable any other
-   way: it is exactly the Petz theorem, and stating it as a definition or an
-   axiom is barred by PROPOSAL section 10.
+   equality-case route needs the full chain of equality implications described
+   above. Petz 2003 is now a primary proof source to assess. N3 cannot close
+   without a proved canonical recovery law covering singular states; the
+   currently listed routes are not an exhaustive classification of proofs.
 
 3. **The forward direction of the central criterion, and of the section 6
    conditional law, both reduce to risk 2.** They reduce to nothing more: the
@@ -1978,43 +1994,26 @@ global norm is fixed on `Matrix` elsewhere.
    fails together, which is a concentration of risk worth naming now rather than
    discovering in N3.
 
-4. **Secondary.** `Matrix.instCStarAlgebra` is a scoped instance
-   (`Analysis/CStarAlgebra/Matrix.lean:294`, scoped to
-   `Matrix.Norms.L2Operator`), so the generic `CFC` lemmas need that scope opened
-   and the operator-norm topology in scope; a development that builds its own
-   square roots by `Matrix.IsHermitian.cfc` instead cannot reuse
-   `CFC.sqrt_unique` without a bridge lemma. DGMM eq (17) drops a `p_j^{1/2}`
+4. **Secondary.** Distinguish ordinary matrix CFC from the normed C\*-algebra
+   interface. `Matrix.IsHermitian.instContinuousFunctionalCalculus` is an
+   ordinary instance, and the basic `CFC.sqrt_unique` API works with
+   `MatrixOrder`; it does not require the operator-norm scope. The C\*-algebra
+   and isometric CFC instances do require `Matrix.Norms.L2Operator`.
+   DGMM eq (17) drops a `p_j^{1/2}`
    factor, so its forward proof cannot be transcribed as written even if that
    route were taken. `PMF` and `klDiv` are `ℝ≥0∞`-valued and measure-theoretic,
    so the classical layer of PROPOSAL section 7 is cheaper with plain real-valued
    functions on a finite type than with either, which is C8.
 
-### Open questions
+### Deferred proof details
 
-1. **Whether the entropy bridge should route through quantum relative entropy.**
-   Nothing in mathlib supports either side, so the choice is free, and it changes
-   what must be defined. If relative entropy is used, PROPOSAL section 3 requires
-   either a finite-valued definition restricted to pairs with the support
-   inclusion, or an explicitly represented infinite value, plus a finiteness
-   proof for the pairs in the equality theorem. This is a proof-route decision
-   that belongs with the strong-subadditivity source map, not something a probe
-   settles.
+1. **Relative entropy and singular supports.** The planned entropy route uses
+   relative entropy. Its implementation must encode support inclusion or an
+   explicit infinite value, and prove finiteness for the pairs used in equality.
+   Determine the interface from the exact canonical recovery proof before N3
+   infrastructure work; a generic inequality theorem alone is insufficient.
 
-2. **Whether the local `IsChannel` should be a structure over a bundled `→ₗ[ℂ]`
-   map or over a bare function with linearity as a field.** The planned
-   signatures use `→ₗ[ℂ]`, matching mathlib's `CompletelyPositiveMap`, but
-   `Markov`'s existential then quantifies over a bundled type, which is slightly
-   heavier in `Subsingleton` arguments. Deciding needs the uniqueness proof in
-   hand.
-
-3. **Whether `traceC` should be a definition through the associator or a direct
-   summation.** The associator form reuses every `traceRight` law for free, and
-   the direct form gives a cheaper `simp` normal form. The compiled probe covers
-   the binary laws only. The resolution follows whichever the marginal-law proofs
-   actually consume, per PROPOSAL section 8's instruction that module boundaries
-   follow proofs.
-
-4. **Whether opening `Matrix.Norms.L2Operator` inside `Channel/CStarBridge.lean`
+2. **Whether opening `Matrix.Norms.L2Operator` inside `Channel/CStarBridge.lean`
    creates a topology mismatch with the `ContinuousFunctionalCalculus` instance
    used elsewhere.** `Analysis/Matrix/Order.lean:345` declares its isometric CFC
    instance under that scope, so mathlib itself expects the combination to work,
@@ -2023,7 +2022,7 @@ global norm is fixed on `Matrix` elsewhere.
    the `→CP` type elaborates under both scopes; it did not construct a term,
    which is where a diamond would show.
 
-5. **Whether the W-state certificate is cleanest through
+3. **Whether the W-state certificate is cleanest through
    `Matrix.IsHermitian.cfc_eq` and explicit eigenvectors, or through
    `CFC.sqrt_eq_iff` and a guessed square root.** The second is almost certainly
    shorter, since PROPOSAL section 7 already supplies the entries, `1/√3` at `00`
