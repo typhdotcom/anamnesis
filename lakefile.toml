@@ -1,0 +1,20 @@
+name = "anamnesis"
+version = "0.1.0"
+keywords = ["math"]
+description = "Exact recovery from overlapping states"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["Anamnesis"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+autoImplicit = false
+
+[[require]]
+name = "amalgam"
+git = "ssh://git@git.typh.com:2222/typh/amalgam.git"
+rev = "3c4d560721018ede2f9af7e01e91e95cfb076a1e"
+
+[[lean_lib]]
+name = "Anamnesis"
