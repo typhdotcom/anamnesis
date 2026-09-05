@@ -724,16 +724,27 @@ route, which needs modular theory Anamnesis has no other use for.
    left-multiplication factor `L_rho` is what makes the expansion carry `λ_i` in
    both terms; dropping it would compute a different quantity. This form also
    yields **Klein's inequality** `0 ≤ S(rho‖sigma)` for states directly from
-   `Real.negMulLog_le_one_sub_self` plus `∑_j |⟨e_i|f_j⟩|² = 1`. LOCAL, easy, and
-   no operator inequality is needed.
+   `Real.negMulLog_le_one_sub_self` plus the fact that `p_ij = |⟨e_i|f_j⟩|²` is
+   doubly stochastic: the pointwise bound is summed against `p`, and the sum
+   telescopes to `1 − 1 = 0` only because both `∑_j p_ij = 1` and
+   `∑_i p_ij = 1` hold. LOCAL, easy, and no operator inequality is needed.
 
 3. **Joint operator concavity of the parallel sum** `L : T = L (L+T)⁻¹ T`, via
-   the variational characterization: `Y ≤ L : T` exactly when the `2 × 2` block
-   matrix with corners `L`, `T` and off-diagonal `L - Y` is positive
-   semidefinite. LOCAL-HEAVY but elementary and finite-dimensional. Support:
-   `Matrix.PosDef.fromBlocks₁₁`, whose `Invertible` hypothesis forces an `L + ε`
-   regularization plus a limit, or a separate positive-semidefinite Schur lemma
-   proved locally.
+   the Anderson–Duffin variational characterization
+
+   ```text
+   L : T = max { Y = Y* : [[L − Y, −Y], [−Y, T − Y]] ≥ 0 }
+   ```
+
+   equivalently `diag(L, T) ≥ [[Y, Y], [Y, Y]]`. In the scalar case the
+   determinant condition reads `lt − y(l+t) ≥ 0`, that is `y ≤ lt/(l+t)`. The
+   constraint set is superadditive in `(L, T)`, which is what turns the maximum
+   into a jointly concave function. LOCAL-HEAVY but elementary and
+   finite-dimensional. Support: `Matrix.PosDef.fromBlocks₁₁`, with the Schur
+   complement taken with respect to the `L − Y` corner, giving
+   `T − Y − Y (L − Y)⁻¹ Y ≥ 0`; its `PosDef`/`Invertible` hypothesis on that
+   corner forces an `L + ε` regularization plus a limit, or a separate
+   positive-semidefinite Schur lemma proved locally.
 
 4. **Scalar integral representation** `-log t = ∫_0^∞ (1/(t+s) - 1/(1+s)) ds` for
    `t > 0`, lifted through the functional calculus. LOCAL-HEAVY: the operator
@@ -757,12 +768,14 @@ route, which needs modular theory Anamnesis has no other use for.
    convex because of the parallel-sum identity
 
    ```text
-   T² (L + sT)⁻¹ = (1/s²) (sT − L : sT)
+   T (L + sT)⁻¹ T = (1/s²) (sT − L : sT)
    ```
 
-   whose right side is `sT` minus a jointly concave function of `(L, T)`, so the
-   whole is jointly convex; the integral of pointwise convex integrands is
-   convex; and `(rho, sigma) ↦ (L_rho, R_sigma)` is linear. LOCAL, given steps 3
+   which on the commuting pair `(L_rho, R_sigma)` equals `T² (L + sT)⁻¹`, the
+   form the integrand uses. Its right side is `sT` minus a jointly concave
+   function of `(L, T)`, so the whole is jointly convex; the integral of
+   pointwise convex integrands is convex; and
+   `(rho, sigma) ↦ (L_rho, R_sigma)` is linear. LOCAL, given steps 3
    and 4. Half of the statement is already free: `sigma ↦ -Tr(rho log sigma)` is
    convex immediately from `CFC.concaveOn_log` plus positivity of
    `X ↦ Tr(rho X)`. The missing half is convexity in `rho`, which is operator
@@ -1024,6 +1037,16 @@ variable {ιA ιB ιC : Type}
   [Fintype ιB] [DecidableEq ιB] [Nonempty ιB]
   [Fintype ιC] [DecidableEq ιC] [Nonempty ιC]
 ```
+
+Signatures stated at a single unnamed index, such as `vonNeumannEntropy` and
+`diagonalEmbed`, use a second ambient index instead:
+
+```lean
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+```
+
+`lakefile.toml` sets `autoImplicit = false` and `relaxedAutoImplicit = false`, so
+every index below is bound by one of these blocks or by the signature itself.
 
 ### Comparison and the completion fiber (N1)
 
@@ -1294,6 +1317,11 @@ theorem recover_conjDatum (U V W) (d : Datum ιA ιB ιC) :
 theorem markov_conjLocal (U V W) (ρ) : Markov (conjLocal U V W ρ) ↔ Markov ρ
 
 theorem cmi_conjLocal (U V W) (ρ) : cmi (conjLocal U V W ρ) = cmi ρ
+
+variable {ιA' ιB' ιC' : Type}
+  [Fintype ιA'] [DecidableEq ιA'] [Nonempty ιA']
+  [Fintype ιB'] [DecidableEq ιB'] [Nonempty ιB']
+  [Fintype ιC'] [DecidableEq ιC'] [Nonempty ιC']
 
 /-- Relabelling the coordinates changes nothing, so the matrix representation covers the
 stated Hilbert-space generality. -/

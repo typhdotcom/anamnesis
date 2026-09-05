@@ -64,10 +64,11 @@ caching, formatting, and running the flake checks.
 `Anamnesis/Status.lean` certifies exactly two things at this revision, and the
 project claims nothing further: Amalgam's fiber and pullback API is reachable at
 the pinned revision, through examples using `Function.nonempty_fiber_iff_mem_range`
-and `Function.Pullback.comm`; and the six mathlib modules named as dependency
+and `Function.Pullback.comm`; and the seven mathlib modules named as dependency
 reconnaissance exist there, through the manifest's imports of positive
 semidefiniteness, the matrix spectrum, the Hermitian functional calculus,
-Kronecker products, completely positive maps, and probability mass functions.
+Kronecker products, the matrix trace, completely positive maps, and probability
+mass functions.
 
 The manifest is imported only by the root `Anamnesis` aggregator, so a full build
 checks it and a stale claim above breaks compilation. It grows as results are
