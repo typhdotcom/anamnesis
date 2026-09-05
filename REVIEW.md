@@ -1,10 +1,10 @@
 State: READY FOR REVIEW
 Turn: reviewer
-Candidate: 75c6f63b
+Candidate: b5ed93b2
 
 # N0 submission — proof route and concrete contract
 
-Candidate `75c6f63b` submits milestone N0 of [PROPOSAL.md](PROPOSAL.md),
+Candidate `b5ed93b2` submits milestone N0 of [PROPOSAL.md](PROPOSAL.md),
 section 9. The closing claim: the concrete proof plan and the exact witness
 calculations are recorded, and the initial package builds. No quantum theorem
 and no Lean witness certificate is claimed.
@@ -32,6 +32,21 @@ and no Lean witness certificate is claimed.
   are off the critical path.
 - Every quantum obligation is LOCAL or LOCAL-HEAVY; the pinned mathlib has no
   partial trace, channel, entropy, or SSA vocabulary.
+
+## Closure of the returned round
+
+The review of `75c6f63b` returned R1 (blocking) and R2–R5. All five are
+applied in this candidate and nothing else changed:
+
+- R1: proof route (a) step 3 now states the Anderson–Duffin characterization
+  `L : T = max { Y : [[L − Y, −Y], [−Y, T − Y]] ≥ 0 }`, with the Schur
+  complement on the `L − Y` corner.
+- R2: step 5 states `T (L + sT)⁻¹ T = (1/s²)(sT − L : sT)` and notes that it
+  equals `T² (L + sT)⁻¹` on the commuting pair actually used.
+- R3: `Anamnesis/Status.lean` imports `Mathlib.LinearAlgebra.Matrix.Trace`;
+  README says seven reconnaissance modules.
+- R4: step 2 names both marginal sums of the doubly stochastic `p_ij`.
+- R5: the planned signatures bind `ι` and `ιA' ιB' ιC'` in ambient blocks.
 
 ## Checks run
 
