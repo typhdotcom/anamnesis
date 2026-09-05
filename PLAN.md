@@ -662,12 +662,13 @@ Section numbers in the first column are PROPOSAL sections.
 | Obligation | Source result and its hypotheses | Status | Milestone |
 | --- | --- | --- | --- |
 | Density operator type `D(H)`: `PosSemidef` and `trace = 1`, unnormalized trace with `Tr(I) = dim H` (4) | No source states this; `Matrix.PosSemidef` and `Matrix.trace_one` give `trace 1 = Fintype.card n`, matching the convention | LOCAL | N1 |
-| Partial traces `Tr_A`, `Tr_B`, `Tr_C` on `Matrix (a × b × c)`, their computation laws, trace preservation, naturality `Tr_A ∘ (id_A ⊗ R) = R ∘ Tr_A` (4, 5) | HJPW section III writes `T = id_AB ⊗ Tr`; no formal source, and mathlib has no partial trace | LOCAL | N1 |
+| Partial traces `Tr_A`, `Tr_B`, `Tr_C` on `Matrix (a × b × c)`, their computation laws, trace preservation (4, 5) | HJPW section III writes `T = id_AB ⊗ Tr`; no formal source, and mathlib has no partial trace | LOCAL | N1 |
+| Channel naturality `Tr_A ∘ (id_A ⊗ R) = R ∘ Tr_A` (4, 5) | Same: used silently by HJPW section III and by route (b) step 1, stated nowhere. It is a statement about `ampliate`, which C11 places in `Channel.lean`, so it lands with the channel layer rather than with the partial traces | LOCAL | N2 |
 | Overlap agreement set `P` as a pullback of the two maps into `D(H_B)` (4) | Amalgam `Function.Pullback`, `mk`, `comm` | AVAILABLE (Amalgam) | N1 |
 | `Completion(d)` identified with the generic comparison fiber, both marginal equations visible (4) | Amalgam `Function.Pullback.lift`, `fiberLiftEquiv`, `nonempty_fiber_lift_iff`, `subsingleton_fiber_lift_iff` | AVAILABLE (Amalgam) plus LOCAL glue | N1 |
 | Tensor associators, swaps, identity extension, fixed order `A,B,C` (4, 8) | `Matrix.kronecker`, `mul_kronecker_mul`, `kronecker_assoc`, `trace_kronecker`, `kroneckerMap_reindex` | AVAILABLE in part, plus LOCAL | N1, N2 |
-| `Markov rho` defined operationally by an existential CPTP `R : B(H_B) → B(H_BC)` with `rho = (id_A ⊗ R)(rho_AB)` (5) | HJPW eq (11); DGMM Definition 2; DGM Definition 4.1. All three use the same operational definition with no hypotheses | LOCAL (definition) | N2 |
-| The `R(rho_B) = rho_BC` law (5) | DGM section 4, the sentence after Definition 4.1, stated without proof | LOCAL | N2 |
+| `Markov rho` defined operationally by an existential CPTP `R : B(H_B) → B(H_BC)` with `rho = (id_A ⊗ R)(rho_AB)` (5) | HJPW eq (11); DGMM Definition 2; DGM Definition 4.1. All three use the same operational definition with no hypotheses | LOCAL (definition) | N3 |
+| The `R(rho_B) = rho_BC` law (5) | DGM section 4, the sentence after Definition 4.1, stated without proof | LOCAL | N3 |
 | von Neumann entropy `S(rho) = -∑ λ_i log λ_i`, natural logs, `0 log 0 = 0` (5) | HJPW section I. mathlib has no von Neumann entropy; ingredients are `Matrix.IsHermitian.eigenvalues`, `Real.negMulLog`, `trace_eq_sum_eigenvalues` | LOCAL | N3 |
 | Umegaki relative entropy on pairs with support inclusion, `+∞` otherwise (3, 5) | HJPW section III; DGM Definition B.1, identical. mathlib has only the classical measure-theoretic `klDiv` | LOCAL | N3 |
 | `0 ≤ cmi rho`, strong subadditivity (5) | Lieb–Ruskai 1973, HJPW eq (1); derived in HJPW section III from Uhlmann eq (7); derived in DGM Corollary B.1 from Theorem B.1 with `rho_2 = rho_AB ⊗ I_C/d_C`, `phi = Tr_A`. No formal source | LOCAL-HEAVY | N3 |
@@ -689,7 +690,7 @@ Section numbers in the first column are PROPOSAL sections.
 | Trace identity `Tr(R_d^0 X) = Tr(P_B X)`, so `R_d^0` is not trace preserving on the full algebra (6) | Absent from every source; both papers assert CPTP outright | LOCAL | N2 |
 | Full extension `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is CPTP, agrees with `R_d^0` on `P_B X P_B`, `R_d(gamma_B) = tau_BC`, `(id_A ⊗ R_d)(sigma_AB) = r_d` (6) | Absent from every source | LOCAL | N2 |
 | Unconditional laws for `r_d`: positive semidefinite, `Tr r_d = 1`, `Tr_A r_d = tau_BC` (6) | DGMM Theorem 2 items (i), (ii), eq (21) | LOCAL | N2 |
-| Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`". The converse is in no source: `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so the hypothesis gives only `Tr_C(Theta Theta† - Theta† Theta) = 0`, strictly weaker than normality | LOCAL-HEAVY for the forward direction | N3 |
+| Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`", the reverse direction here, which is algebraic. The forward direction `Tr_C r_d = sigma_AB → normal` is in no source. `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so its hypothesis yields `Tr_C(Theta Theta† - Theta† Theta) = 0`. For an arbitrary operator that partial-trace equation does not imply normality; the statement required here is not about arbitrary operators but about the constrained `Theta_d` of an overlap-agreeing datum, where the theorem asserts the two conditions are equivalent. The forward direction is obtained through route (c), canonical recovery in both tensor orders, so it is exactly as heavy as that route | LOCAL-HEAVY for the forward direction | N3 |
 | Classical gluing `p_*`, normalization, both marginals, conditional independence, uniqueness including zero mass (7) | HJPW Theorem 1 and eq (3), stated for `P_B(b) ≠ 0` and proved in three lines | LOCAL | N1 |
 | Diagonal embedding of distributions, `S(rho_P) = H(P)`, marginals to marginals (7) | HJPW section I, `rho_P = ∑ P(x)|x⟩⟨x|`, `Tr_Y rho_P = rho_{P|X}` | LOCAL | N1, N4 |
 | Classical conditional independence ↔ operational Markovness of the diagonal embedding (7) | HJPW Theorem 1 gives the classical half only; the bridge to the quantum operational definition is stated nowhere | LOCAL | N3, N4 |
@@ -1118,7 +1119,7 @@ theorem markov_marginal_law {ρ : Density (ιA × ιB × ιC)}
 /-- von Neumann entropy, spectral, natural logarithm, `0 log 0 = 0`. -/
 noncomputable def vonNeumannEntropy (ρ : Density ι) : ℝ
 
-/-- Entropy is nonnegative, and vanishes exactly on pure states. -/
+/-- Entropy is nonnegative. -/
 theorem vonNeumannEntropy_nonneg (ρ : Density ι) : 0 ≤ vonNeumannEntropy ρ
 
 /-- Conditional mutual information of the actual marginals of `ρ`. -/
@@ -1396,10 +1397,11 @@ theorem recover_selects_indep : recover (compare correlatedState) = indepState
 
 This section records the N0 arithmetic check of the W-state certificate, the
 strict-control examples, and the singular-support branch of the Petz recovery
-map. The matrix identities use exact sympy rationals and radicals. The current
-script also includes one numerical sign diagnostic, `sp.N(cmi) > 0`, for the
-W-state entropy; its claim that every check is exact is too broad. The exact
-W-state nonnormality certificate does not depend on that diagnostic.
+map. Every check is exact: the script computes with sympy rationals and
+radicals and compares simplified expressions, never a floating-point tolerance
+and never a numerical sign decision. The W-state entropy sign is settled by the
+rational identity `exp(3 I(A:C|B)) = 27/4`, so the comparison performed is
+`27/4 > 1`. Decimals appear only beside a closed form, as a reading aid.
 
 Reproduce with
 
@@ -1408,7 +1410,7 @@ uv run scripts/witnesses.py
 ```
 
 from the repository root. The script prints one `PASS`/`FAIL` line per named
-check and exits nonzero if any check fails. It reports 93 of 93 checks passing.
+check and exits nonzero if any check fails. It reports 94 of 94 checks passing.
 
 ### Conventions used by the script
 
@@ -1463,14 +1465,18 @@ They do not prove any theorem. In particular:
 - Emptiness of the ordinary completion fiber for the Bell datum is not computed
   anywhere below. It is the pure-marginal extension lemma. No arithmetic on
   `Theta` can establish it.
-- Positivity of `I(A:C | B)` for `rho_W` is checked numerically for that one state. It does
-  not exclude some other Markov completion of the same marginal datum; only the
-  criterion does that.
+- Positivity of `I(A:C | B)` for `rho_W` is computed exactly, for that one
+  state. It does not exclude some other Markov completion of the same marginal
+  datum; only the criterion does that.
 - The complete positivity of `R_d^0` and `R_d`, and their CPTP status, are
   required by the proposal and remain to be proved in Lean. The script checks
   their trace behaviour and the specific action laws, not complete positivity.
+- Operational Markovness of any state below is likewise not computed. Where a
+  subsection says a state is Markov, that is the mathematics the Lean
+  obligations must supply; the script checks the normality equation and the
+  action laws that the criterion connects to it.
 
-### 1. The W state: a joint state with no Markov completion
+### 1. The W state: an exhibited joint state whose datum fails the test
 
 `|W> = (|001> + |010> + |100>)/sqrt(3)`, `rho_W = |W><W|`.
 
@@ -1551,9 +1557,19 @@ I(A:C|B)  = log 3 - (2/3) log 2 = 0.63651416829481281845...
 
 The three marginal entropies coincide because `sigma_AB`, `tau_BC` and `gamma_B`
 all have spectrum `{2/3, 1/3}`, with `sigma_AB` and `tau_BC` carrying two extra
-zero eigenvalues, which contribute nothing. Positivity of the conditional mutual
-information is therefore strict, consistent with the failing normality test, and
-it is not by itself a proof that no Markov completion of this datum exists.
+zero eigenvalues, which contribute nothing.
+
+The sign is decided exactly, without evaluating either logarithm. Multiplying
+the closed form by 3 and exponentiating,
+
+```text
+exp(3 I(A:C|B)) = exp(3 log 3 - 2 log 2) = 27/4
+```
+
+and `27/4 > 1` is a comparison of rationals, so `I(A:C|B) > 0` because `exp` is
+strictly increasing. Strict positivity is consistent with the failing normality
+test, and it is not by itself a proof that no Markov completion of this datum
+exists.
 
 ### 2. Bell pairs: overlap agreement without a joint state
 
@@ -1727,9 +1743,11 @@ a density operator satisfying `Tr_C r_d = sigma_AB`, `Tr_A r_d = tau_BC`,
 `R_d(gamma_B) = tau_BC`, and `(id_A ⊗ R_d)(sigma_AB) = r_d`. On the kernel
 direction, `R_d^0(|2><2|) = 0` and `R_d(|2><2|) = tau_BC`.
 
-The example was constructed rather than found by search: `r_d` is a product
-across the `BC` cut, hence Markov with recovery map `X ↦ X ⊗ rho_C`, so the
-criterion predicts a passing test and the script confirms it exactly. A genuinely
+The example was constructed rather than found by search: `r_d = sigma_AB ⊗ rho_C`
+is a product across the `AB | C` cut, so `X ↦ X ⊗ rho_C` is a recovery map of the
+operational form and the criterion predicts a passing test. The script confirms
+the normality equation and the action laws exactly; that this datum is Markov is
+the mathematics behind the prediction, not an output of the script. A genuinely
 non-product Markov witness with singular `gamma_B` would need the
 Hayden-Jozsa-Petz-Winter block structure with a nontrivial right factor, which
 needs `dim B >= 4` plus a kernel direction; that was not attempted here because
@@ -1745,8 +1763,9 @@ Anamnesis N0 - exact witness calculations
 All arithmetic is exact; no numerical tolerance is used.
 
 ========================================================================
-Check 1 - W state: joint state exists, no Markov completion
+Check 1 - W state: an exhibited joint state whose datum fails the test
 ========================================================================
+  . rho_W is an ordinary completion of its own marginals. That no Markov completion of those marginals exists is the criterion, not a result of this arithmetic.
   [PASS] rho_W is a density operator
   [PASS] Tr_C rho_W equals the proposal's matrix
   [PASS] Tr_A rho_W equals the proposal's matrix
@@ -1774,7 +1793,9 @@ Check 1 - W state: joint state exists, no Markov completion
   I(A:C|B) decimal = 0.63651416829481281845
   [PASS] S(rho_W) = 0 (pure state)
   [PASS] I(A:C|B) = log 3 - (2/3) log 2
-  [PASS] I(A:C|B) > 0
+  exp(3 I(A:C|B)) = 27/4
+  [PASS] exp(3 I(A:C|B)) = 27/4 exactly
+  [PASS] I(A:C|B) > 0, since exp is strictly increasing and 27/4 > 1
 
 ========================================================================
 Check 2 - Bell pairs: overlap agreement without any joint state
@@ -1864,7 +1885,7 @@ Check 5 - classical p_* specialization with a zero-mass b
 ========================================================================
 Check 6 (reconnaissance) - non-diagonal singular datum that passes
 ========================================================================
-  . sigma_AB is pure and entangled with a rank-2 marginal inside a three-dimensional B, so gamma_B is singular and the extended marginals do not commute. The joint state is a product across the BC cut, hence Markov, so the test should pass.
+  . sigma_AB is pure and entangled with a rank-2 marginal inside a three-dimensional B, so gamma_B is singular and the extended marginals do not commute. The joint state sigma_AB (x) rho_C is a product across the AB | C cut, so the criterion predicts a passing normality test. Markovness itself is a Lean obligation, not a conclusion of the checks below.
   [PASS] sigma_AB is a pure density operator
   [PASS] sigma_AB is a rank-one projector
   [PASS] tau_BC is a density operator
@@ -1885,7 +1906,7 @@ Check 6 (reconnaissance) - non-diagonal singular datum that passes
 ========================================================================
 Summary
 ========================================================================
-  93/93 checks passed
+  94/94 checks passed
   All checks passed.
 ```
 

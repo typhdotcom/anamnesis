@@ -7,9 +7,18 @@
 """Exact witness calculations for the Anamnesis N0 milestone.
 
 Every quantity here is computed in exact arithmetic (sympy rationals and
-radicals). No floating-point tolerance is used anywhere: each check is an
-exact equality of simplified expressions. Decimals are printed only as a
-reading aid alongside the closed form.
+radicals). No floating-point tolerance is used anywhere and no check is
+decided numerically: each one is an exact comparison of simplified
+expressions, either an equality or a comparison of two rationals. Decimals
+are printed only as a reading aid alongside the closed form.
+
+What the checks are. They are matrix and scalar identities about the
+concrete data below: overlap agreement, square roots, the normality equation
+for ``Theta``, the marginals of ``r_d``, the trace of ``R_d^0`` and ``R_d``,
+and their action on named inputs. Complete positivity, CPTP status, and
+operational Markovness are nowhere established here; they are Lean
+obligations, and the notes below say so where the surrounding mathematics
+would otherwise suggest them.
 
 Conventions, following PROPOSAL.md sections 4-7:
 
@@ -367,7 +376,14 @@ R = sp.Rational
 
 
 def check_w_state(rep: Report) -> None:
-    rep.section("Check 1 - W state: joint state exists, no Markov completion")
+    rep.section(
+        "Check 1 - W state: an exhibited joint state whose datum fails the test"
+    )
+    rep.note(
+        "rho_W is an ordinary completion of its own marginals. That no Markov "
+        "completion of those marginals exists is the criterion, not a result "
+        "of this arithmetic."
+    )
     dA = dB = dC = 2
     w = (ket(8, 0b001) + ket(8, 0b010) + ket(8, 0b100)) / sp.sqrt(3)
     rho_w = projector(w)
@@ -434,7 +450,13 @@ def check_w_state(rep: Report) -> None:
         "I(A:C|B) = log 3 - (2/3) log 2",
         eq(cmi, sp.log(3) - R(2, 3) * sp.log(2)),
     )
-    rep.check("I(A:C|B) > 0", sp.N(cmi) > 0)
+    exp3 = simp(sp.exp(3 * cmi))
+    rep.value("exp(3 I(A:C|B))", exp3)
+    rep.check("exp(3 I(A:C|B)) = 27/4 exactly", eq(exp3, R(27, 4)))
+    rep.check(
+        "I(A:C|B) > 0, since exp is strictly increasing and 27/4 > 1",
+        bool(R(27, 4) > 1),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -734,8 +756,10 @@ def check_nondiagonal_singular(rep: Report) -> None:
     rep.note(
         "sigma_AB is pure and entangled with a rank-2 marginal inside a "
         "three-dimensional B, so gamma_B is singular and the extended "
-        "marginals do not commute. The joint state is a product across the "
-        "BC cut, hence Markov, so the test should pass."
+        "marginals do not commute. The joint state sigma_AB (x) rho_C is a "
+        "product across the AB | C cut, so the criterion predicts a passing "
+        "normality test. Markovness itself is a Lean obligation, not a "
+        "conclusion of the checks below."
     )
     dA, dB, dC = 2, 3, 2
     psi = sp.sqrt(R(2, 3)) * ket(dA * dB, 0 * dB + 0) + sp.sqrt(R(1, 3)) * ket(
