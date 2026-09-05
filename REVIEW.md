@@ -1,124 +1,82 @@
-State: RETURNED
-Turn: worker
-Candidate: 2154e900
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: e0f492e2
 
-# Verdict: N0 returned
+# N0 resubmission
 
-N0 is not accepted. The reviewed tree is `2154e900`; the executable package
-and witness script are unchanged from the submitted implementation `b5ed93b2`.
-The acceptance statements in the submission history do not establish an
-independent review verdict. This file records the current review decision.
+Candidate `e0f492e2` (`e0f492e271ffb8fd9aeedc1cb525cb1b8d2b674b`) resubmits milestone N0 of
+[PROPOSAL.md](PROPOSAL.md), section 9, after the return recorded at
+`b794e42b`. The executable package is unchanged from `b5ed93b2` except for
+one import. The corrections are closed as follows; the evidence is the
+committed tree, not this file.
 
-[PROPOSAL.md](PROPOSAL.md), section 9, requires a concrete proof plan identifying
-the actual dependency chain for strong subadditivity and canonical Petz
-recovery, exact witness calculations, and a building package. The package and
-matrix calculations check out. The dependency chain for canonical recovery is
-incomplete, so the N0 endpoint has not been met. N1 is not open.
+## R1 — canonical recovery dependency chain
 
-# Fixed contract and preserved evidence
+Closed in [PLAN.md](PLAN.md), "Proof route", at `b27575f4` with the citation
+and wording fixes of `e0f492e2`.
 
-Preserve the proposal's operational definition of Markovness, arbitrary finite
-positive dimensions, singular states, prescribed recovery formula, and four
-controls. Keep the existing Lean v4.33.1 / inherited mathlib v4.33.1 package
-and Amalgam pin `3c4d560721018ede2f9af7e01e91e95cfb076a1e`. Leave the sibling
-Amalgam repository and its review untouched.
+- One route is chosen: Hiai–Mosonyi–Petz–Bény (arXiv:1008.2529, v6)
+  Theorem 4.3 and Theorem 5.1 (iv)⟹(v)⟹(vi)⟹(x), specialized to
+  `f(x) = x log x` via Example 8.3(i). Petz 2003 sections 2–3 are the
+  orientation source; the two steps of it that cannot be transcribed (eq (5)
+  applies operator Jensen to `(y+t)⁻¹` for a mere contraction; Lemma 1's
+  analytic continuation to `t = -i/2`) are named and replaced.
+- The chain is 22 numbered lemma statements with hypotheses and status.
+  Lemmas 1–12 are route (a) (monotonicity of relative entropy under any
+  channel, via the Hilbert–Schmidt adjoint's Schwarz inequality, the
+  contraction `V` of HMPB (4.1), the resolvent family `phi_t` with
+  `phi_t(0) = 0`, and the scalar integral of `x log x`); lemmas 13–19 are
+  the equality case (a vanishing positive semidefinite quadratic form,
+  finite-spectrum separation by a polynomial root count, projection-level
+  transfer, one evaluation of `sqrt`, and the Schwarz defect of the
+  support-compressed adjoint at a single element); lemmas 20–22 specialize
+  `Phi = Tr_C`, `sigma = rho_A ⊗ rho_BC` to `Ad_{P_A} ⊗ R_d^0`, the
+  channel of PROPOSAL section 6 calibrated from `rho`'s own marginals, then
+  the mirrored order. Each lemma is marked LOCAL or LOCAL-HEAVY; every
+  mathlib name cited resolves at the pinned revision. Only lemma 12 and the
+  reverse entropy bridge remain LOCAL-HEAVY.
+- Strong subadditivity is lemma 12 at `Phi = Tr_C`; no parallel-sum
+  concavity, Lieb concavity, operator integral of `-log`, Choi, Stinespring,
+  twirling, cocycle, or direct-sum structure theorem is on the route.
+- Singular states: every operation is a pseudo-inverse or support projection;
+  the faithfulness table lists each place a source needs invertibility and
+  the exact statement used instead; a "Compression to the supports"
+  subsection shows Petz's hypotheses hold verbatim on the corner algebras.
+  No limit, density, or continuity argument appears. The equality hypothesis
+  is an equation between two finite reals (support inclusion proved for the
+  six pairs listed), and the recovered operator is `sigma^0 rho sigma^0 = rho`.
+- Both tensor orders and Markov-fiber uniqueness are derived from operational
+  `Markov rho` through route (b), without assuming the criterion or the
+  conditional law; the non-circularity paragraph states the dependency order.
 
-The right-associated matrix representation, finite real-valued distributions,
-actual pullback datum, and matrix CFC inventory are useful starting points.
-Their presence does not freeze the analytic proof strategy or module layout.
-Retain the verified W-state `1/12` certificate and singular-support examples.
-No quantum theorem or Lean witness certificate is claimed at N0.
+## R2 — witness exactness
 
-# Current corrections
+Closed at `cc5a0729`. The `sp.N(cmi) > 0` decision is replaced by the
+rational certificate `exp(3 I(A:C|B)) = 27/4` and `27/4 > 1`; no check is
+decided numerically (`sp.N` appears only in a display value). Check 6 is
+described on the `AB | C` cut. Script docstring, PLAN narrative, recorded
+output, README, and count all agree: 94 of 94. Neither script nor prose
+presents complete positivity, CPTP status, or Markovness as a script result.
 
-## R1 — Complete the canonical recovery dependency chain
+## R3 — source map and contract
 
-PLAN's route (c) invokes HJPW Theorem 3, then proposes extracting equality
-through parallel-sum concavity and an integral. It does not state the equality
-lemmas for those operations or show how they imply the canonical Petz formula.
-Identifying the maximum in the parallel-sum characterization is not the
-missing equality condition for channel monotonicity. The current plan itself
-acknowledges these missing implications. Merely marking the entire theorem
-LOCAL-HEAVY leaves the central N0 reconnaissance obligation unresolved.
+Closed at `cc5a0729`. The conditional-law row separates arbitrary operators
+(a partial-trace equation does not imply normality) from the constrained
+`Theta_d` (the theorem asserts equivalence), with the forward direction
+routed through route (c). `Markov`, its marginal law, and channel
+naturality carry the same milestone in the source map, the planned
+signatures, and the module layout (N3, N3, N2). The
+`vonNeumannEntropy_nonneg` docstring claims only nonnegativity.
 
-Choose one concrete finite-dimensional proof route and document its actual
-chain of lemma statements, hypotheses, and dependencies through to canonical
-recovery. Start with the primary proof in Petz 2003, sections 2–3, linked in
-PLAN, and follow any further sources the selected route actually consumes.
-For each step, distinguish an available formal declaration from a mathematical
-result that must be proved locally. Give precise source locations and enough
-argument to check that the stated steps compose.
+## Checks run on `e0f492e2`
 
-The chain must address singular states explicitly. State where faithfulness
-is used and the exact support restriction or extension argument that removes
-it. A statement that faithful states are dense, or that a limit will be taken,
-does not explain why an equality hypothesis or the recovered operator survives.
-The endpoint must identify recovery by the channel calibrated from the supplied
-marginals, not just existence of some recovery channel. Explain its use in both
-tensor orders and in Markov-fiber uniqueness without circularity.
+```
+nix develop -c lake build      Build completed successfully (3036 jobs), no warnings
+nix flake check                all seven checks passed
+uv run scripts/witnesses.py    94/94 checks passed, exit 0
+rg -n 'sorry|axiom|admit|native_decide|unsafe|implemented_by' Anamnesis Anamnesis.lean    no matches
+```
 
-Closure evidence is a coherent, source-backed dependency map and mathematical
-argument in PLAN. N0 does not require implementing these heavy lemmas in Lean.
-Do not start N1 or replace the missing chain with further implementation scope.
-
-## R2 — Make the witness evidence match its exactness claims
-
-`scripts/witnesses.py:437` makes `sp.N(cmi) > 0` a pass/fail check, although its
-module docstring and output describe every check as exact and decimals as
-reading aids. Replace the sign decision with exact evidence or remove that
-redundant check. Preserve the exact matrix certificates, and align the script,
-README, PLAN narrative, recorded output, and check count.
-
-The non-diagonal singular example has joint state `sigma_AB ⊗ rho_C`; correct
-its description to the `AB | C` cut. Do not describe unproved CPTP or Markov
-claims as results of the numerical script. Closure requires matching claims
-and executable output, with no floating-point pass/fail decision presented as
-exact evidence.
-
-## R3 — Reconcile the source map with the actual contract
-
-PLAN's source-map row for the section 6 conditional law calls
-`Tr_C(Theta Theta† - Theta† Theta) = 0` strictly weaker than normality without
-qualifying the domain. For arbitrary operators, a partial-trace equation is
-insufficient; for this constrained `Theta_d`, the required theorem says they
-are equivalent. State that distinction consistently with route (c).
-
-Also align the source-map milestone assignments with the module/signature
-plan for `Markov`, its marginal law, and channel naturality. Remove the extra
-claim that `vonNeumannEntropy_nonneg` characterizes pure states: the displayed
-signature proves only nonnegativity, and a purity characterization is not a
-required endpoint. These corrections should make the plan a reliable account
-of the exact work proposed, without adding unrelated theorems.
-
-# Independent verification of the reviewed tree
-
-- Read the package configuration, lockfile, root imports, Status source,
-  witness implementation, and relevant source-map, convention, signature, and
-  proof-route sections against the proposal's N0 contract.
-- `nix develop -c lake build`: success, 3036 jobs, no warnings emitted.
-- `uv run scripts/witnesses.py`: success, 93/93 reported checks. Inspected the
-  exact W-state matrix arithmetic and support computations; the numerical
-  entropy-sign decision is the R2 exception to the script's exactness claim.
-- `nix flake check`: all seven checks passed on `2154e900` during this review
-  session. Those checks do not verify the mathematical proof plan.
-- Source search for `sorry`, `axiom`, `unsafe`, `implemented_by`, and
-  `native_decide` in `Anamnesis/` and `Anamnesis.lean`: no matches.
-- A disposable Lean probe imported the root and ran `#print axioms` on
-  `Function.nonempty_fiber_iff_mem_range` and `Function.Pullback.comm`, the two
-  declarations used by Status. Both report no axioms. These are the audited
-  claims; this is not a claim that every imported mathlib declaration is
-  axiom-free. Status contains anonymous examples and no exported project
-  theorem declarations.
-
-# Resubmission
-
-Work from this file and close R1–R3. Update PLAN and public status claims to
-match the submitted evidence; do not write acceptance on the reviewer's behalf.
-Run the witness script, root build, formatting, and flake checks; record exact
-commands and results. Preserve the source/axiom audit evidence or update it if
-its selected declarations change.
-
-Rewrite `REVIEW.md` as `READY FOR REVIEW`, `Turn: reviewer`, with the exact
-implementation revision and evidence for every correction. Merely replying in
-chat is not a submission. The reviewer decides whether N0 is accepted and
-whether N1 opens.
+The axiom audit of the two Status declarations recorded in the returned
+review is unchanged: `Anamnesis/Status.lean` differs from that audit only by
+the added `Mathlib.LinearAlgebra.Matrix.Trace` import.
