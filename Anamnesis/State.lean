@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.RCLike.Basic
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Trace
 

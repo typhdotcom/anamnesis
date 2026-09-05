@@ -1780,6 +1780,10 @@ every index below is bound by one of these blocks or by the signature itself.
 
 ### Comparison and the completion fiber (N1)
 
+Implemented in `Anamnesis/Comparison.lean`; `completion_equiv` is the implemented
+name of the fiber identification, and `compare_eq_lift` is the implemented form
+of the `Function.Pullback.lift` identity, holding by `rfl`.
+
 ```lean
 /-- Overlap-agreeing observation data: an `AB` state, a `BC` state, and the equation
 saying their `B` marginals coincide. This is the set `P` of the proposal. -/
@@ -1798,17 +1802,16 @@ def Completion (d : Datum ιA ιB ιC) : Type :=
 
 /-- The completion fiber is Amalgam's comparison fiber for the span of the two
 marginalization maps, and the identification exhibits both marginal equations. -/
-def completion_equiv_fiber (d : Datum ιA ιB ιC) :
+def completion_equiv (d : Datum ιA ιB ιC) :
     Completion d ≃
       {ρ : Density (ιA × ιB × ιC) //
         marginalAB ρ = d.sigma ∧ marginalBC ρ = d.tau}
 
 /-- `compare` is the Amalgam comparison map of the commuting square of marginalizations,
 so its fibers are exactly `Function.Pullback.lift`'s fibers. -/
-theorem compare_eq_pullback_lift :
-    ∃ (h : ∀ ρ : Density (ιA × ιB × ιC),
-        traceLeftDensity (marginalAB ρ) = traceRightDensity (marginalBC ρ)),
-      Function.Pullback.lift marginalAB marginalBC h = compare
+theorem compare_eq_lift :
+    (compare : Density (ιA × ιB × ιC) → Datum ιA ιB ιC) =
+      Function.Pullback.lift marginalAB marginalBC marginalB_eq
 ```
 
 `Datum.sigma`, `Datum.tau`, and `Datum.overlap` below are readable aliases for
@@ -1985,30 +1988,36 @@ theorem entropy_eq_recover_iff (d : Datum ιA ιB ιC) (h : IsStarNormal (Theta 
 
 ### Classical calibration (N1, with the diagonal connection completed in N4)
 
+The N1 signatures below are implemented in `Anamnesis/Classical.lean`, and
+`diagonalEmbed` in `Anamnesis/Diagonal.lean`. `Dist.marginLeft` sums out the left
+factor, matching `traceLeft` under C3, so the common `B` marginal of a datum is
+`d.pAB.marginLeft = d.pBC.marginRight`.
+
 ```lean
-/-- Conditional-independent gluing, with the zero-mass branch explicit. -/
-def glue (pAB : Dist (ιA × ιB)) (pBC : Dist (ιB × ιC))
-    (h : marginRight pAB = marginLeft pBC) : Dist (ιA × ιB × ιC)
+/-- Conditional-independent gluing on the pullback datum, with the zero-mass branch
+explicit. -/
+def glue (d : ClassicalDatum ιA ιB ιC) : Dist (ιA × ιB × ιC)
 
-theorem glue_apply (pAB pBC h) (a b c) :
-    (glue pAB pBC h).val (a, b, c)
-      = if marginRight pAB |>.val b = 0 then 0
-        else pAB.val (a, b) * pBC.val (b, c) / (marginRight pAB).val b
+theorem glue_apply (d : ClassicalDatum ιA ιB ιC) (a b c) :
+    (glue d).val (a, b, c)
+      = if 0 < d.pAB.marginLeft.val b then
+          d.pAB.val (a, b) * d.pBC.val (b, c) / d.pAB.marginLeft.val b
+        else 0
 
-theorem glue_marginAB (pAB pBC h) : marginAB (glue pAB pBC h) = pAB
-theorem glue_marginBC (pAB pBC h) : marginBC (glue pAB pBC h) = pBC
+theorem glue_marginAB (d : ClassicalDatum ιA ιB ιC) : (glue d).marginAB = d.pAB
+theorem glue_marginBC (d : ClassicalDatum ιA ιB ιC) : (glue d).marginBC = d.pBC
 
 /-- Conditional independence, stated through the actual marginals of `p`. -/
 def CondIndep (p : Dist (ιA × ιB × ιC)) : Prop :=
-  ∀ a b c, p.val (a, b, c) * (marginB p).val b
-    = (marginAB p).val (a, b) * (marginBC p).val (b, c)
+  ∀ a b c, p.val (a, b, c) * p.marginB.val b
+    = p.marginAB.val (a, b) * p.marginBC.val (b, c)
 
-theorem glue_condIndep (pAB pBC h) : CondIndep (glue pAB pBC h)
+theorem glue_condIndep (d : ClassicalDatum ιA ιB ιC) : CondIndep (glue d)
 
 /-- Uniqueness among conditionally independent completions, including zero mass. -/
 theorem condIndep_unique {p : Dist (ιA × ιB × ιC)} (hp : CondIndep p)
-    (pAB pBC h) (h₁ : marginAB p = pAB) (h₂ : marginBC p = pBC) :
-    p = glue pAB pBC h
+    (d : ClassicalDatum ιA ιB ιC) (h₁ : p.marginAB = d.pAB) (h₂ : p.marginBC = d.pBC) :
+    p = glue d
 
 /-- The classical comparison is surjective. Injectivity is a separate question. -/
 theorem classical_compare_surjective :
@@ -2018,16 +2027,16 @@ theorem classical_compare_surjective :
 def diagonalEmbed (p : Dist ι) : Density ι
 
 /-- The quantum reconstruction specializes to the classical formula. -/
-theorem recover_diagonal (pAB pBC h) :
-    recover (diagonalDatum pAB pBC h) = diagonalEmbed (glue pAB pBC h)
+theorem recover_diagonal (d : ClassicalDatum ιA ιB ιC) :
+    recover (diagonalDatum d) = diagonalEmbed (glue d)
 
 /-- Classical conditional independence is operational Markovness of the embedding. -/
 theorem condIndep_iff_markov_diagonal (p : Dist (ιA × ιB × ιC)) :
     CondIndep p ↔ Markov (diagonalEmbed p)
 
 /-- Diagonal data always pass the algebraic test. -/
-theorem isStarNormal_theta_diagonal (pAB pBC h) :
-    IsStarNormal (Theta (diagonalDatum pAB pBC h))
+theorem isStarNormal_theta_diagonal (d : ClassicalDatum ιA ιB ιC) :
+    IsStarNormal (Theta (diagonalDatum d))
 ```
 
 ### Transport (N4)
@@ -2653,12 +2662,12 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 
 | Module | Contents | Milestone |
 | --- | --- | --- |
-| `Anamnesis/Quantum/Matrix.lean` | Scoped-instance preamble, `sqrt`, reindex helpers, trace under an `Equiv` | N1 |
-| `Anamnesis/Quantum/Trace.lean` | `traceLeft`, `traceRight`, and the C3 laws | N1 |
-| `Anamnesis/State.lean` | `Density`, eigenvalue bounds, `diagonalEmbed` | N1 |
-| `Anamnesis/Marginal.lean` | `traceA`, `traceC`, `marginalAB/BC/B`, `extA/extB/extC` | N1 |
-| `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, `completion_equiv_fiber` | N1 |
+| `Anamnesis/State.lean` | `Density`, eigenvalue bounds | N1 |
+| `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight` and the C3 laws, `trace_submatrix_equiv`, `traceA`, `traceC`, `marginalAB/BC/B`, `extA/extB/extC` | N1 |
+| `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, `completion_equiv` | N1 |
 | `Anamnesis/Classical.lean` | `Dist`, `glue`, `CondIndep`, uniqueness | N1 |
+| `Anamnesis/Diagonal.lean` | `diagonalEmbed`, `diagonalDatum`, and the marginal and comparison transport laws | N1 |
+| `Anamnesis/Quantum/Matrix.lean` | Scoped-instance preamble, `sqrt`, reindex helpers | N2 |
 | `Anamnesis/Channel.lean` | `ampliate`, `IsCompletelyPositive`, `IsChannel`, Kraus criterion | N2 |
 | `Anamnesis/Channel/CStarBridge.lean` | Bridge to `CompletelyPositiveMap`; leaf module | N2 |
 | `Anamnesis/Support.lean` | `invSqrt`, `supportProj`, support containments | N2 |
@@ -2666,7 +2675,8 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 | `Anamnesis/Entropy.lean` | `vonNeumannEntropy`, `cmi`, subadditivity, strong subadditivity | N3 |
 | `Anamnesis/Markov.lean` | `Markov`, `markov_marginal_law`, entropy bridge | N3 |
 | `Anamnesis/Completion.lean` | Conditional law, uniqueness, `markovEquiv`, entropy gap | N3 |
-| `Anamnesis/Models/*.lean` | Classical independent/correlated control and quantum controls | N1 classical, N2 Bell, N3 W, N4 completion |
+| `Anamnesis/Models/FairBits.lean` | The classical independent/correlated control and its diagonal transport | N1 |
+| `Anamnesis/Models/*.lean` | The remaining quantum controls | N2 Bell, N3 W, N4 completion |
 | `Anamnesis/Transport.lean` | C10 | N4 |
 | `Anamnesis/Status.lean` | Typed `example` manifest, imitating `Amalgam/Status.lean` | Every milestone |
 
@@ -2686,9 +2696,9 @@ Hilbert–Schmidt vector norm, as specified under Representation.
 
 | Obligation group | Modules | Milestone |
 | --- | --- | --- |
-| Density operators, partial traces, marginals, the comparison and its fiber | `Quantum/Matrix`, `Quantum/Trace`, `State`, `Marginal`, `Comparison` | N1 |
-| Classical gluing, conditional independence, uniqueness, surjectivity | `Classical` | N1 |
-| Diagonal embedding and marginal laws; independent/correlated classical control | `State`, `Classical`, `Models`, `Status` | N1 |
+| Density operators, partial traces, marginals, the comparison and its fiber | `State`, `Marginal`, `Comparison` | N1, implemented |
+| Classical gluing, conditional independence, uniqueness, surjectivity | `Classical` | N1, implemented |
+| Diagonal embedding and marginal laws; independent/correlated classical control | `Diagonal`, `Models/FairBits`, `Status` | N1, implemented |
 | Channels, complete positivity, the Kraus criterion | `Channel`, `Channel/CStarBridge` | N2 |
 | Support projections, containments, the pseudo-inverse square root | `Support` | N2 |
 | `Theta`, `r_d`, the Petz candidate and its full extension, unconditional laws | `Recovery` | N2 |
