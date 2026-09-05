@@ -1,5 +1,7 @@
 import Amalgam.Core.Comparison
 import Anamnesis.Marginal
+import Anamnesis.State
+import Mathlib.Data.Set.Prod
 
 /-!
 # The marginal comparison and its completion fiber

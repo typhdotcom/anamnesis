@@ -1,5 +1,13 @@
+import Amalgam.Core.Comparison
 import Anamnesis.Classical
 import Anamnesis.Comparison
+import Anamnesis.Marginal
+import Anamnesis.State
+import Mathlib.Analysis.Complex.Order
+import Mathlib.Data.Complex.BigOperators
+import Mathlib.Data.Matrix.Diagonal
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Diagonal observations: classical distributions as states

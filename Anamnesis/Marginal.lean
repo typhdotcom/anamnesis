@@ -1,5 +1,15 @@
 import Anamnesis.State
+import Mathlib.Algebra.Star.BigOperators
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Matrix.Basic
+import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.Defs
+import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Partial traces and the tripartite marginals

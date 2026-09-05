@@ -1,4 +1,10 @@
+import Amalgam.Core.Comparison
+import Anamnesis.Classical
+import Anamnesis.Comparison
 import Anamnesis.Diagonal
+import Anamnesis.Marginal
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.NormNum.Core
 
 /-!
 # The fair-bit control: equal observations, distinct joints

@@ -2662,8 +2662,10 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 
 | Module | Contents | Milestone |
 | --- | --- | --- |
-| `Anamnesis/State.lean` | `Density`, eigenvalue bounds | N1 |
-| `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight` and the C3 laws, `trace_submatrix_equiv`, `traceA`, `traceC`, `marginalAB/BC/B`, `extA/extB/extC` | N1 |
+| `Anamnesis/State.lean` | `Density` | N1 |
+| `Anamnesis/State.lean` | `Density.eigenvalues` and the eigenvalue bounds of C4 | N3 |
+| `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight` and the C3 laws, `trace_submatrix_equiv`, `traceA`, `traceC`, `marginalAB/BC/B` | N1 |
+| `Anamnesis/Marginal.lean` | `extA/extB/extC` | N2 |
 | `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, `completion_equiv` | N1 |
 | `Anamnesis/Classical.lean` | `Dist`, `glue`, `CondIndep`, uniqueness | N1 |
 | `Anamnesis/Diagonal.lean` | `diagonalEmbed`, `diagonalDatum`, and the marginal and comparison transport laws | N1 |

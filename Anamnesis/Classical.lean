@@ -3,6 +3,7 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Real.Basic
+import Mathlib.Data.Set.Prod
 
 /-!
 # Classical distributions, gluing, and conditional independence

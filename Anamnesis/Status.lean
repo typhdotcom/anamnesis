@@ -9,6 +9,8 @@ import Anamnesis.State
 import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Set.Prod
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -142,6 +144,11 @@ example [Fintype m] (X : Matrix m m ℂ) (Y : Matrix n n ℂ) :
 example [Fintype n] [DecidableEq n] (X : Matrix m m ℂ) :
     traceRight (X ⊗ₖ (1 : Matrix n n ℂ)) = (Fintype.card n : ℂ) • X :=
   traceRight_kronecker_one X
+
+/-- Identity extension on the left is scaling by the dimension of the discarded factor. -/
+example [Fintype m] [DecidableEq m] (Y : Matrix n n ℂ) :
+    traceLeft ((1 : Matrix m m ℂ) ⊗ₖ Y) = (Fintype.card m : ℂ) • Y :=
+  traceLeft_one_kronecker Y
 
 /-- The right partial trace is adjoint to right identity extension for the trace pairing. -/
 example [Fintype m] [Fintype n] [DecidableEq n] (M : Matrix (m × n) (m × n) ℂ)
@@ -338,6 +345,19 @@ example (d : ClassicalDatum ιA ιB ιC) (a : ιA) (b : ιB) (c : ιC) :
       else 0 :=
   glue_apply d a b c
 
+/-- The same formula with the branch taken on vanishing rather than positive overlap mass. -/
+example (d : ClassicalDatum ιA ιB ιC) (a : ιA) (b : ιB) (c : ιC) :
+    (glue d).val (a, b, c) =
+      if d.pAB.marginLeft.val b = 0 then 0
+      else d.pAB.val (a, b) * d.pBC.val (b, c) / d.pAB.marginLeft.val b :=
+  glue_apply' d a b c
+
+/-- The gluing formula where the overlap has positive mass. -/
+example {d : ClassicalDatum ιA ιB ιC} {b : ιB} (hb : 0 < d.pAB.marginLeft.val b) (a : ιA)
+    (c : ιC) :
+    (glue d).val (a, b, c) = d.pAB.val (a, b) * d.pBC.val (b, c) / d.pAB.marginLeft.val b :=
+  glue_apply_of_pos hb a c
+
 /-- The gluing vanishes at a zero-mass overlap value. -/
 example {d : ClassicalDatum ιA ιB ιC} {b : ιB} (hb : d.pAB.marginLeft.val b = 0) (a : ιA)
     (c : ιC) : (glue d).val (a, b, c) = 0 :=
@@ -351,6 +371,10 @@ example (d : ClassicalDatum ιA ιB ιC) : (glue d).marginAB = d.pAB :=
 example (d : ClassicalDatum ιA ιB ιC) : (glue d).marginBC = d.pBC :=
   glue_marginBC d
 
+/-- Gluing is a section of the classical comparison. -/
+example (d : ClassicalDatum ιA ιB ιC) : classicalCompare (glue d) = d :=
+  classicalCompare_glue d
+
 /-- Conditional independence is stated through the actual marginals, in product form. -/
 example (p : Dist (ιA × ιB × ιC)) :
     CondIndep p ↔
@@ -361,6 +385,10 @@ example (p : Dist (ιA × ιB × ιC)) :
 /-- The gluing is conditionally independent. -/
 example (d : ClassicalDatum ιA ιB ιC) : CondIndep (glue d) :=
   glue_condIndep d
+
+/-- A conditionally independent distribution is the gluing of its own observations. -/
+example {p : Dist (ιA × ιB × ιC)} (hp : CondIndep p) : p = glue (classicalCompare p) :=
+  glue_compare_of_condIndep hp
 
 /-- Uniqueness among conditionally independent completions, including the zero-mass case. -/
 example {p : Dist (ιA × ιB × ιC)} (hp : CondIndep p) (d : ClassicalDatum ιA ιB ιC)
@@ -382,6 +410,10 @@ example (d : ClassicalDatum ιA ιB ιC) :
     ClassicalCompletion d ≃
       {p : Dist (ιA × ιB × ιC) // p.marginAB = d.pAB ∧ p.marginBC = d.pBC} :=
   classicalCompletionEquiv d
+
+/-- Every classical datum has a completion. -/
+example (d : ClassicalDatum ιA ιB ιC) : Nonempty (ClassicalCompletion d) :=
+  nonempty_classicalCompletion d
 
 /-- Conditionally independent completions of a classical datum are unique. -/
 example (d : ClassicalDatum ιA ιB ιC) :
@@ -405,6 +437,14 @@ example (p : Dist ι) (i j : ι) :
 /-- The diagonal embedding is injective. -/
 example : Function.Injective (diagonalEmbed (ι := ι)) :=
   diagonalEmbed_injective
+
+/-- Two distributions embed as the same state exactly when they are equal. -/
+example {p q : Dist ι} : diagonalEmbed p = diagonalEmbed q ↔ p = q :=
+  diagonalEmbed_inj
+
+/-- Distinct distributions embed as distinct states, in the form the controls use. -/
+example {p q : Dist ι} : diagonalEmbed p ≠ diagonalEmbed q ↔ p ≠ q :=
+  diagonalEmbed_ne_iff
 
 variable {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
@@ -450,6 +490,16 @@ example {p q : Dist (ιA × ιB × ιC)} :
     Anamnesis.compare (diagonalEmbed p) = Anamnesis.compare (diagonalEmbed q) ↔
       classicalCompare p = classicalCompare q :=
   compare_diagonalEmbed_eq_iff
+
+/-- A classical completion gives a completion of the embedded datum. -/
+example {p : Dist (ιA × ιB × ιC)} {d : ClassicalDatum ιA ιB ιC} (h : classicalCompare p = d) :
+    Completion (diagonalDatum d) :=
+  completion_of_classical h
+
+/-- Its underlying joint state is the diagonal state of the classical completion. -/
+example {p : Dist (ιA × ιB × ιC)} {d : ClassicalDatum ιA ιB ιC} (h : classicalCompare p = d) :
+    (completion_of_classical h : Density (ιA × ιB × ιC)) = diagonalEmbed p :=
+  completion_of_classical_coe h
 
 /-- Every embedded classical datum has a completion. -/
 example (d : ClassicalDatum ιA ιB ιC) : Nonempty (Completion (diagonalDatum d)) :=
