@@ -7,21 +7,52 @@ states. Its central question is:
 > characterize exactly when they admit a Markov completion, construct that
 > completion, and prove its uniqueness within the Markov class.
 
-The answer must distinguish overlap agreement, existence of a joint state, and
-exact recovery through the overlap. At this revision the repository holds the
-proof plan, the exact witness arithmetic, and a Lake package proving the
-marginal comparison, its completion fiber, the finite classical reconstruction
-theorem, the diagonal connection between them, the support-correct recovery
-operation with its unconditional laws and its full recovery channel, the
-pure-marginal extension theorem, the Bell obstruction, the classical fair-bit
-control, and the singular-support boundary certificate. It also proves
-operational Markovness and its marginal law, spectral von Neumann entropy and
-conditional mutual information, monotonicity of Umegaki relative entropy under
-every channel with its canonical Petz equality case, strong subadditivity, the
-equivalence `Markov ρ ↔ cmi ρ = 0`, the conditional `AB` marginal law and the
-normality criterion for a Markov completion with both round trips, the entropy
-gap over the completion fiber, and the W-state separation. These results include
-singular states and marginals; none requires them to have full support.
+The answer distinguishes three things that are easy to conflate: overlap
+agreement, existence of a joint state, and exact recovery through the overlap.
+
+The comparison is `Anamnesis.compare`, which sends a joint state on
+`ιA × ιB × ιC` to the pair of its actual `AB` and `BC` marginals together with
+the equation saying their `B` marginals agree. That pair is `Anamnesis.Datum`,
+and `Anamnesis.Completion d` is the fiber of the comparison over a datum `d`.
+Overlap agreement is membership in `Datum`; existence of a joint state is
+nonemptiness of `Completion d`, and the Bell datum shows the first does not
+imply the second.
+
+The reconstruction is `Anamnesis.recover`, the state
+`Θ_d Θ_d^†` of the operator `Anamnesis.Theta`. Its `BC` marginal law holds for
+every datum. The criterion `Anamnesis.marginalAB_recover_iff_isStarNormal` says
+that it also carries the supplied `AB` observation exactly when `Theta d` is
+normal, and `Anamnesis.markovCompletion_nonempty_iff_isStarNormal` says the same
+test decides whether a Markov completion exists at all.
+`Anamnesis.MarkovCompletion d` is unconditionally a subsingleton, so
+`Anamnesis.markovEquiv` is an equivalence between Markov joint states and data
+passing the test, with the actual comparison forward, the actual reconstruction
+back, and both round trips proved: `Anamnesis.compare_recover` and
+`Anamnesis.recover_compare`. For a datum passing the test,
+`Anamnesis.entropy_gap` measures every element of the ordinary fiber against the
+reconstruction by its conditional mutual information, which makes the
+reconstruction the unique maximum-entropy element of that fiber.
+
+Four controls separate the claimed distinctions, and
+[the table below](#the-four-controls) names their certificates.
+
+Two conventions are stated here because they change what the theorems mean.
+The production `Theta`, `recover`, `petzCandidate`, and `petzChannel` include
+singular overlaps: they are defined, and their laws proved, with no
+invertibility, faithfulness, or full-support hypothesis on the datum. The
+pseudo-inverse square root is the spectral `λ ↦ 1/√λ` on the positive part and
+zero on the kernel, and the supplement that extends the support formula to a
+channel on the whole input algebra is calibrated from the supplied `d.tau`.
+Separately, `Anamnesis.relEntropy` is a
+total trace expression, real for every pair of matrices; it is finite Umegaki
+relative entropy only on positive semidefinite pairs with `Anamnesis.SuppLE`,
+and the monotonicity and canonical-recovery theorems carry those hypotheses
+explicitly.
+
+The second convention is coordinates. Operators are matrices over finite index
+types, in the fixed right-associated tensor order `ιA × (ιB × ιC)`, and the
+transport laws below prove that the exported notions do not depend on that
+choice.
 
 ## Where things are
 
@@ -35,6 +66,7 @@ singular states and marginals; none requires them to have full support.
 | `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, and the fiber identification |
 | `Anamnesis/Classical.lean` | `Dist`, `glue`, `CondIndep`, and the classical reconstruction theorem |
 | `Anamnesis/Diagonal.lean` | `diagonalEmbed` and its commutation with every marginal and with `compare` |
+| `Anamnesis/Diagonal/Recovery.lean` | The diagonal specialization: `recover`, the normality test, Markovness, and Shannon entropy on embedded distributions |
 | `Anamnesis/Quantum/Matrix.lean` | `sqrt`, the positive semidefinite square root |
 | `Anamnesis/Support.lean` | `supportProj`, `invSqrt`, the overlap state `gamma`, and the support containments |
 | `Anamnesis/Extension.lean` | `extA`, `extB`, `extC` and their partial-trace and trace-pairing laws |
@@ -55,8 +87,11 @@ singular states and marginals; none requires them to have full support.
 | `Anamnesis/Petz/Marginal.lean` | The Petz map of the two tripartite partial traces, in both orders |
 | `Anamnesis/Bridge.lean` | Strong subadditivity and `Markov ρ ↔ cmi ρ = 0` |
 | `Anamnesis/Completion.lean` | The conditional law, `MarkovCompletion`, `markovEquiv`, and the entropy gap |
+| `Anamnesis/Transport/Unitary.lean` | `conjLocal`, `conjDatum`, and invariance of the comparison, criterion, reconstruction and fibers under local unitaries |
+| `Anamnesis/Transport/Reindex.lean` | `reindexLocal`, `reindexDatum`, and the same laws for relabelling of the three index types |
 | `Anamnesis/Models/FairBits.lean` | The independent/correlated control with a constant `B` in a two-element index |
 | `Anamnesis/Models/FairBitsRecovery.lean` | The singular-support boundary certificate on the fair-bit datum |
+| `Anamnesis/Models/FairBitsMarkov.lean` | Controls 3 and 4: reconstruction on the rank-deficient overlap, and selection of the Markov joint state |
 | `Anamnesis/Models/Bell.lean` | The Bell datum: overlap agreement with an empty completion fiber |
 | `Anamnesis/Models/WState.lean` | The W datum: the exact `1/4` and `1/6` entries and failure of normality |
 | `Anamnesis/Models/WStateFiber.lean` | The W separation: a nonempty completion fiber and an empty Markov fiber |
@@ -955,12 +990,231 @@ Nonempty (Completion wDatum) ∧ IsEmpty (MarkovCompletion wDatum)
 `Anamnesis.Models.cmi_wState_ne_zero` are the same failure seen at the W state
 itself.
 
+## The diagonal specialization
+
+On diagonal data the quantum theory reduces to the classical one, at arbitrary
+finite indices and with the zero-mass branch included. The overlap state of an
+embedded classical datum is diagonal, by `Anamnesis.gamma_diagonalDatum`, and so
+is the recovery operator, by `Anamnesis.Theta_diagonalDatum`, whose entry at
+`(a, b, c)` is
+
+```text
+√(p_BC(b,c)) · (if 0 < p_B(b) then (√(p_B(b)))⁻¹ else 0) · √(p_AB(a,b))
+```
+
+the gluing formula before squaring, with the same branch on vanishing overlap
+mass that `glue_apply` takes.
+
+Four theorems close the specialization.
+`Anamnesis.recover_diagonalDatum` says the quantum reconstruction is the
+embedded classical gluing,
+
+```lean
+recover (diagonalDatum d) = diagonalEmbed (glue d)
+```
+
+for every classical datum, so the singular branch of `invSqrt` reproduces the
+zero-mass branch of `glue` rather than losing mass.
+`Anamnesis.isStarNormal_Theta_diagonalDatum` says every embedded classical datum
+passes the normality test, since a diagonal matrix commutes with its conjugate
+transpose. `Anamnesis.condIndep_iff_markov_diagonalEmbed` is the bridge between
+the classical and the operational predicate,
+
+```lean
+CondIndep p ↔ Markov (diagonalEmbed p)
+```
+
+for every joint distribution, with the actual marginals on both sides and no
+full-support hypothesis; the forward direction runs through
+`Anamnesis.markov_diagonalEmbed_glue` and `glue_compare_of_condIndep`, and the
+reverse through `Markov.recover_compare`,
+`Anamnesis.recover_compare_diagonalEmbed` and injectivity of the embedding.
+`Anamnesis.vonNeumannEntropy_diagonalEmbed` is the scalar calibration
+
+```lean
+vonNeumannEntropy (diagonalEmbed p) = ∑ i, Real.negMulLog (p.val i)
+```
+
+which identifies the spectral definition with finite Shannon entropy, zeros
+included: `Real.negMulLog_zero` is the same `0 log 0 = 0` convention on both
+sides, and no positivity hypothesis on the entries is used.
+`Anamnesis.cmi_diagonalEmbed_eq_zero_iff` records the consequence that
+conditional mutual information of a diagonal state vanishes exactly on
+conditionally independent distributions.
+
+## Transport under local unitaries
+
+`Anamnesis.conjDensity U ρ` is `U ρ U*` for `U : Matrix.unitaryGroup ι ℂ`, a
+state again with no hypothesis beyond unitarity, and
+`Anamnesis.conjDensityEquiv` is the resulting equivalence of `Density ι` with
+itself. `Anamnesis.pairUnitary` is the Kronecker product of two unitaries as a
+unitary, `Anamnesis.localUnitary U V W` is `U ⊗ (V ⊗ W)` on the joint index by
+`localUnitary_coe`, and `Anamnesis.conjLocal U V W` is conjugation of a joint
+state by it. `Anamnesis.conjDatum U V W` is the matching action on data, sending
+`σ` to `(U ⊗ V) σ (U ⊗ V)*` and `τ` to `(V ⊗ W) τ (V ⊗ W)*`; it is Amalgam's
+`Function.Pullback.congr` of the three conjugations, by
+`Anamnesis.conjDatum_eq_congr`, so the overlap equation is transported rather
+than reproved.
+
+The marginal squares commute. `Anamnesis.traceLeftDensity_conjDensity` and
+`traceRightDensity_conjDensity` are the binary statements, and
+`Anamnesis.marginalAB_conjLocal`, `marginalBC_conjLocal` and
+`marginalB_conjLocal` the tripartite ones. The comparison square is
+`Anamnesis.compare_conjLocal`,
+
+```lean
+compare (conjLocal U V W ρ) = conjDatum U V W (compare ρ)
+```
+
+obtained from Amalgam's `Function.Pullback.congr_lift`.
+
+`Anamnesis.Theta_conjDatum` says the recovery operator transforms by the same
+joint conjugation,
+`Theta (conjDatum U V W d) = (U ⊗ V ⊗ W) (Theta d) (U ⊗ V ⊗ W)*`, which needs
+`sqrt` and `invSqrt` to commute with unitary conjugation
+(`Anamnesis.sqrt_conj`, `Anamnesis.invSqrt_conj`, `Anamnesis.supportProj_conj`,
+all through `Anamnesis.cfc_unitary_conj`). Hence
+`Anamnesis.isStarNormal_Theta_conjDatum_iff` is the invariance of the test in
+both directions,
+
+```lean
+IsStarNormal (Theta (conjDatum U V W d)) ↔ IsStarNormal (Theta d)
+```
+
+and `Anamnesis.recover_conjDatum` says
+`recover (conjDatum U V W d) = conjLocal U V W (recover d)` for every datum,
+including data failing the test.
+
+The invariants follow. `Anamnesis.vonNeumannEntropy_conjDensity` is entropy
+invariance, proved through `Anamnesis.charpoly_conj` and
+`Matrix.IsHermitian.roots_charpoly_eq_eigenvalues` rather than by exhibiting an
+eigenvector correspondence. `Anamnesis.cmi_conjLocal` applies it at the four
+states of the definition, and `Anamnesis.markov_conjLocal_iff` is invariance of
+the operational predicate, through the entropic bridge.
+
+The fibers transport. `Anamnesis.completionCongr U V W d` is Amalgam's
+`Function.Pullback.fiberLiftCongr`, an equivalence
+`Completion d ≃ Completion (conjDatum U V W d)` whose action on underlying
+states is `conjLocal U V W`, by `completionCongr_apply_coe`, which holds by
+`rfl`. `Anamnesis.markovCompletionCongr` restricts it to the Markov subfibers,
+and `Anamnesis.markovEquiv_conjLocal` is naturality of the closing equivalence:
+transporting a Markov state and then comparing gives the transported datum.
+`Anamnesis.conjLocal_conjLocal_inv` and `Anamnesis.conjDatum_conjDatum_inv`
+supply the inverse action from the group inverse in `Matrix.unitaryGroup`.
+
+## Transport under relabelling
+
+`Anamnesis.reindexDensity e ρ` moves the entry at `(i, j)` to `(e i, e j)` along
+an equivalence `e : ι ≃ κ` of finite index types, with
+`Anamnesis.reindexDensityEquiv` the resulting equivalence of state types.
+`Anamnesis.localEquiv eA eB eC` is `Equiv.prodCongr eA (Equiv.prodCongr eB eC)`
+on the joint index, `Anamnesis.reindexLocal` the induced action on joint states,
+and `Anamnesis.reindexDatum` the action on data, again Amalgam's
+`Function.Pullback.congr`.
+
+The same six squares commute:
+`Anamnesis.traceLeftDensity_reindexDensity` and
+`traceRightDensity_reindexDensity`, then
+`Anamnesis.marginalAB_reindexLocal`, `marginalBC_reindexLocal`,
+`marginalB_reindexLocal`, and the comparison square
+`Anamnesis.compare_reindexLocal`,
+
+```lean
+compare (reindexLocal eA eB eC ρ) = reindexDatum eA eB eC (compare ρ)
+```
+
+`Anamnesis.gamma_reindexDatum` and `Anamnesis.Theta_reindexDatum` carry the
+overlap state and the recovery operator through the relabelling, the second by
+`sqrt_submatrix_equiv` and `Anamnesis.invSqrt_reindex_of_eq` together with the
+reindexing laws `Anamnesis.reindex_extA`, `reindex_extB` and `reindex_extC` of
+the three identity extensions. `Anamnesis.isStarNormal_Theta_reindexDatum_iff`
+is invariance of the test in both directions, and
+`Anamnesis.recover_reindexDatum` says
+`recover (reindexDatum eA eB eC d) = reindexLocal eA eB eC (recover d)` for
+every datum. `Anamnesis.vonNeumannEntropy_reindexDensity`,
+`Anamnesis.cmi_reindexLocal` and `Anamnesis.markov_reindexLocal_iff` are the
+three invariants, and `Anamnesis.completionReindex`,
+`Anamnesis.markovCompletionReindex` and `Anamnesis.markovEquiv_reindexLocal` the
+fiber transport, the Markov-fiber restriction, and naturality of the closing
+equivalence. `Anamnesis.reindexDatum_symm_reindexDatum` supplies the inverse
+action along `e.symm`.
+
+Together these two sections say why matrices over finite index types cover the
+Hilbert-space statement of the problem. A finite-dimensional complex Hilbert
+space admits an orthonormal basis, and a choice of one identifies its operators
+with matrices over a finite index type; any two orthonormal bases of the same
+space are related by a unitary, and any two index types used to enumerate one
+basis are related by an equivalence. The laws above show that every notion this
+development exports is unchanged by both moves in both directions: the datum and
+the comparison, the normality criterion, the reconstruction, operational
+Markovness, conditional mutual information, and the two completion fibers with
+the equivalence between Markov states and admissible data. So the exported
+statements are statements about the operators, not about the coordinates chosen
+to write them. The subsystem decomposition itself is fixed throughout: nothing
+here claims invariance under a change of which tensor factors are called `A`,
+`B` and `C`.
+
+## The fair-bit controls
+
+The fair-bit datum carries both remaining controls. Its overlap is
+rank-deficient, `Anamnesis.Models.gamma_fairDatum` being `diag (1, 0)`, so the
+constant value of `B` sits inside a two-element index and the support branch is
+exercised rather than avoided.
+
+Control 3 is reconstruction on that datum.
+`Anamnesis.Models.recover_fairDatum` exhibits the recovered state as the
+diagonal independent joint, `recover fairDatum = diagonalEmbed indep`;
+`Anamnesis.Models.isStarNormal_Theta_fairDatum` says the datum passes the test
+even though `Anamnesis.Models.gamma_fairDatum_not_posDef` says its overlap is
+not positive definite. Both actual marginal laws hold, by
+`Anamnesis.Models.marginalAB_recover_fairDatum` and
+`marginalBC_recover_fairDatum`; the recovered state is operationally Markov, by
+`Anamnesis.Models.markov_recover_fairDatum`; and it is the only Markov
+completion, by `Anamnesis.Models.fair_markovCompletion_unique`, which supplies a
+`Unique (MarkovCompletion fairDatum)`. `Anamnesis.Models.fair_control` conjoins
+the seven.
+
+The support branch stays visible in that account.
+`Anamnesis.Models.fair_support_branch` conjoins the four facts that make the
+supplement load-bearing on this very datum: `outsideInput` is nonzero, has unit
+trace, is annihilated by the support formula
+(`Models.petzCandidate_outsideInput`), and is sent to the supplied `τ` by the
+full channel (`Models.petzChannel_outsideInput`).
+
+Control 4 is the selection statement. The independent joint is Markov, by
+`Anamnesis.Models.markov_diagonalEmbed_indep` through the diagonal bridge and
+`condIndep_indep`; the correlated joint is not, by
+`Anamnesis.Models.not_markov_diagonalEmbed_corr`, with
+`Anamnesis.Models.cmi_diagonalEmbed_corr_ne_zero` the same failure in entropic
+form. The two supply the same observations, by
+`Models.compare_diagonal_indep_eq_corr`, and are distinct states, by
+`Models.diagonalEmbed_indep_ne_corr`. Reconstruction from the correlated joint's
+own observations returns the independent one, by
+`Anamnesis.Models.recover_compare_diagonalEmbed_corr`, and
+`Anamnesis.Models.fair_selection` conjoins the five. A unique Markov completion
+is therefore not a claim to have identified the joint state that produced the
+observations.
+
+## The four controls
+
+Each row is a compiled certificate through the production comparison and
+recovery API.
+
+| Control | Certificate |
+| --- | --- |
+| Overlap agreement without a joint state | `Models.bellDatum` is a term of the production `Datum` type, so the overlap equation holds, and `Models.bell_completion_isEmpty` is `IsEmpty (Completion bellDatum)`, restated as `Models.not_surjective_compare` |
+| Joint state without a Markov completion | `Models.w_separation` is `Nonempty (Completion wDatum) ∧ IsEmpty (MarkovCompletion wDatum)`, from `Models.compare_wState` and the exact `1/4` and `1/6` entries of `Models.Theta_mul_conjTranspose_wDatum_001` and `Models.conjTranspose_mul_Theta_wDatum_001` |
+| Markov completion and exact reconstruction | `Models.fair_control` conjoins normality, the rank-deficient overlap, `recover fairDatum = diagonalEmbed indep`, both marginal laws, `Markov (recover fairDatum)`, and `Unique (MarkovCompletion fairDatum)`; `Models.fair_support_branch` keeps the support branch visible |
+| Markov completion does not determine the actual joint state | `Models.fair_selection` conjoins distinctness of the two joints, equality of their comparison data, Markovness of the independent one, non-Markovness of the correlated one, and `recover (compare (diagonalEmbed corr)) = diagonalEmbed indep` |
+
 ## What is not claimed
 
-The fair-bit control establishes exactly this: two distinct joint states with the
-same observation datum, one of which is classically conditionally independent and
-one of which is not. It does not say that either is a Markov state, or that any
-reconstruction selects one of them.
+The scope is finite and exact. Approximate or noisy recovery, dynamics, a
+classification of arbitrary quantum marginal fibers, complexity bounds,
+uniqueness of a recovery channel, a general decision procedure for quantum
+marginal problems, and a theory of subjects are outside the declared question
+rather than debt left behind by it. Nothing below is weakened to make room for
+them.
 
 `marginalAB (recover d) = d.sigma` is a conditional law, equivalent to normality
 of `Theta d`, and holds for no other data. Where the test fails, `recover d` is
@@ -979,12 +1233,15 @@ interpretation requires positive semidefinite arguments and `SuppLE ρ σ`.
 The monotonicity and canonical recovery theorems have those hypotheses;
 the more general algebraic identities do not extend that interpretation.
 
-The equivalence between classical conditional independence and Markovness of the
-diagonal embedding, the specialization of `recover` to the classical gluing, the
-local-unitary and reindexing transport laws, and the two remaining controls of
-the proposal are later obligations. No algorithm for maximizing entropy over
-quantum marginal constraints is supplied, and no general quantum marginal
-decision procedure is claimed.
+The transport laws are stated for local unitaries and for relabelling of the
+three index types. They do not classify states up to a change of the subsystem
+decomposition, and no such classification is attempted.
+
+The four controls are exact theorems about the named data. They do not claim
+minimality of dimension, and the exploratory script that located them certifies
+arithmetic only. No algorithm for maximizing entropy over quantum marginal
+constraints is supplied, and no general quantum marginal decision procedure is
+claimed.
 
 ## Dependencies
 
@@ -1030,13 +1287,18 @@ running the flake checks.
 ## Status
 
 `Anamnesis/Status.lean` restates every load-bearing mathematical claim above as
-an `example` with an explicit type, 368 of them at this revision, at the
-generality this README advertises: arbitrary finite index types for the generic
-statements, and the concrete `Bool` and `Fin 2` indices for the controls. Its
-section headings match the headings above.
-The manifest checks its stated types against the implementation, so API changes
-that invalidate those examples break compilation. Correspondence with prose
-still requires review. It also certifies that the pinned Amalgam fiber
+an `example` with an explicit type, 441 of them at this revision, at the
+generality this README advertises:
+arbitrary finite index types for the generic statements, and the concrete `Bool`
+and `Fin 2` indices for the controls. Its section headings follow the headings
+above.
+
+What the manifest checks is exactly this: Lean elaborates each stated type
+against the implementation, so an API change that invalidates an example breaks
+the build. Lean does not read the prose. Whether each example is the claim the
+surrounding sentence makes, and whether the examples cover every load-bearing
+sentence, are review questions and are settled by inspection, not by the
+compiler. It also certifies that the pinned Amalgam fiber
 and pullback API is reachable, and that the seven mathlib modules named as
 dependency reconnaissance exist at the pinned revision, through its imports of
 positive semidefiniteness, the matrix spectrum, the Hermitian functional
@@ -1044,4 +1306,7 @@ calculus, Kronecker products, the matrix trace, completely positive maps, and
 probability mass functions.
 
 The manifest is imported only by the root `Anamnesis` aggregator, so a full build
-checks it. It grows as results are proved.
+checks it.
+
+The scope declared in [PROPOSAL.md](PROPOSAL.md) section 12 is submitted for
+review; the project reviewer owns that verdict.

@@ -441,15 +441,38 @@ supplied data.
 ### C10 — Transport
 
 Local unitary conjugation by `U ⊗ₖ (V ⊗ₖ W)` for `U ∈ unitaryGroup ιA ℂ` and so
-on, with the corresponding binary conjugations on `ιA × ιB` and `ιB × ιC`. The
-invariance statements to prove: conjugation sends `Density` to `Density`; it
-commutes with each partial trace up to the corresponding smaller conjugation; it
-commutes with `compare`; it preserves `IsStarNormal (Theta d)`; it intertwines
-`recover` on both sides; and it preserves `vonNeumannEntropy` and `cmi`. The
-comparison-level statement is an instance of
-`Function.Pullback.fiberLiftCongr`, so the fiber transport is Amalgam's, not new.
+on, with the corresponding binary conjugations on `ιA × ιB` and `ιB × ιC`.
 Reindexing along an `Equiv` of index types is treated the same way and is what
 shows the matrix representation covers the stated Hilbert-space generality.
+
+Implemented in `Anamnesis/Transport/Unitary.lean` and
+`Anamnesis/Transport/Reindex.lean`, at arbitrary finite index types and, for the
+relabelling half, between two independent triples of index types. Both modules
+carry the same nine statements, and the second column names the relabelling
+form.
+
+| Statement | Local unitary | Relabelling |
+| --- | --- | --- |
+| The action sends `Density` to `Density` | `conjDensity`, `conjDensityEquiv`, `conjLocal` | `reindexDensity`, `reindexDensityEquiv`, `reindexLocal` |
+| It commutes with each partial trace up to the smaller action | `traceLeftDensity_conjDensity`, `traceRightDensity_conjDensity`, `marginalAB_conjLocal`, `marginalBC_conjLocal`, `marginalB_conjLocal` | `traceLeftDensity_reindexDensity`, `traceRightDensity_reindexDensity`, `marginalAB_reindexLocal`, `marginalBC_reindexLocal`, `marginalB_reindexLocal` |
+| It acts on data as `Function.Pullback.congr` | `conjDatum`, `conjDatum_eq_congr` | `reindexDatum` |
+| It commutes with `compare`, by `Function.Pullback.congr_lift` | `compare_conjLocal` | `compare_reindexLocal` |
+| `Theta` transforms by the same joint action | `Theta_conjDatum` | `Theta_reindexDatum` |
+| The normality test is invariant in both directions | `isStarNormal_Theta_conjDatum_iff` | `isStarNormal_Theta_reindexDatum_iff` |
+| `recover` intertwines the two actions, for every datum | `recover_conjDatum` | `recover_reindexDatum` |
+| `vonNeumannEntropy`, `cmi` and `Markov` are invariant | `vonNeumannEntropy_conjDensity`, `cmi_conjLocal`, `markov_conjLocal_iff` | `vonNeumannEntropy_reindexDensity`, `cmi_reindexLocal`, `markov_reindexLocal_iff` |
+| Fibers transport by `Function.Pullback.fiberLiftCongr`, restrict to Markov fibers, and respect `markovEquiv` | `completionCongr`, `markovCompletionCongr`, `markovEquiv_conjLocal` | `completionReindex`, `markovCompletionReindex`, `markovEquiv_reindexLocal` |
+
+The fiber transport is Amalgam's, not new: `completionCongr` and
+`completionReindex` are applications of `Function.Pullback.fiberLiftCongr`, and
+their action on underlying states is `conjLocal` and `reindexLocal` by `rfl`.
+Entropy invariance under a unitary is proved through the characteristic
+polynomial, `charpoly_conj` from `Matrix.charpoly_units_conj` and then
+`Matrix.IsHermitian.roots_charpoly_eq_eigenvalues`; no eigenvector
+correspondence is constructed. Its relabelling form reuses the N3 lemma
+`vonNeumannEntropy_submatrix_equiv`, which follows the same route through
+`Matrix.charpoly_reindex`. Invariance of `Markov` goes through
+`markov_iff_cmi_eq_zero` rather than by transporting a witnessing channel.
 
 ## API inventory
 
@@ -723,48 +746,96 @@ divergence on operators.
 
 ## Source-to-obligation map
 
-Section numbers in the first column are PROPOSAL sections.
+This is the durable closure map. Every required item of PROPOSAL sections 4–8
+has a row, with the section 2 Descent recognition added at the end; the five
+completion conditions of PROPOSAL section 12 are collected in the subsection
+after the table. Section numbers in the first column are PROPOSAL sections. The third column names the compiled declarations and the
+module that carries them, all under the `Anamnesis` namespace, with `Models.` on
+the witness-specific ones. The fourth column names the section of
+`Anamnesis/Status.lean` whose typed examples mirror the row. The last column
+carries the API status of the [status legend](#status-legend), the milestone
+that closed the row, and one of three classifications:
 
-| Obligation | Source result and its hypotheses | Status | Milestone |
-| --- | --- | --- | --- |
-| Density operator type `D(H)`: `PosSemidef` and `trace = 1`, unnormalized trace with `Tr(I) = dim H` (4) | No source states this; `Matrix.PosSemidef` and `Matrix.trace_one` give `trace 1 = Fintype.card n`, matching the convention | LOCAL | N1 |
-| Partial traces `Tr_A`, `Tr_B`, `Tr_C` on `Matrix (a × b × c)`, their computation laws, trace preservation (4, 5) | HJPW section III writes `T = id_AB ⊗ Tr`; no formal source, and mathlib has no partial trace | LOCAL | N1 |
-| Channel naturality `Tr_A ∘ (id_A ⊗ R) = R ∘ Tr_A` (4, 5) | Same: used silently by HJPW section III and by route (b) step 1, stated nowhere. It is a statement about `ampliate`, which C11 places in `Channel.lean`, so it lands with the channel layer rather than with the partial traces. It is stated for the binary ancilla, `traceLeft (ampliate ιE Φ M) = Φ (traceLeft M)`, and its consumer is the marginal law, so it sits in `Markov.lean` | LOCAL, implemented as `traceLeft_ampliate` | N3 |
-| Overlap agreement set `P` as a pullback of the two maps into `D(H_B)` (4) | Amalgam `Function.Pullback`, `mk`, `comm` | AVAILABLE (Amalgam) | N1 |
-| `Completion(d)` identified with the generic comparison fiber, both marginal equations visible (4) | Amalgam `Function.Pullback.lift`, `fiberLiftEquiv`, `nonempty_fiber_lift_iff`, `subsingleton_fiber_lift_iff` | AVAILABLE (Amalgam) plus LOCAL glue | N1 |
-| Tensor associators, swaps, identity extension, fixed order `A,B,C` (4, 8) | `Matrix.kronecker`, `mul_kronecker_mul`, `kronecker_assoc`, `trace_kronecker`, `kroneckerMap_reindex` | AVAILABLE in part, plus LOCAL | N1, N2 |
-| `Markov rho` defined operationally by an existential CPTP `R : B(H_B) → B(H_BC)` with `rho = (id_A ⊗ R)(rho_AB)` (5) | HJPW eq (11); DGMM Definition 2; DGM Definition 4.1. All three use the same operational definition with no hypotheses | LOCAL, implemented as `Markov` | N3 |
-| The `R(rho_B) = rho_BC` law (5) | DGM section 4, the sentence after Definition 4.1, stated without proof | LOCAL, implemented as `markov_marginal_law` | N3 |
-| von Neumann entropy `S(rho) = -∑ λ_i log λ_i`, natural logs, `0 log 0 = 0` (5) | HJPW section I. mathlib has no von Neumann entropy; ingredients are `Matrix.IsHermitian.eigenvalues`, `Real.negMulLog`, `trace_eq_sum_eigenvalues` | LOCAL, implemented as `vonNeumannEntropy`, with `vonNeumannEntropy_nonneg` and `vonNeumannEntropy_eq_neg_trace` | N3 |
-| Finite-valued Umegaki relative entropy on pairs with support inclusion (3, 5) | HJPW section III; DGM Definition B.1. Their general definitions use `+∞` outside this domain; the chosen local interface restricts to the finite domain. mathlib has only the classical measure-theoretic `klDiv` | LOCAL, implemented as `relEntropy`, with `SuppLE` the inclusion and `relEntropy_eq_sum` the trace-log meaning | N3 |
-| `0 ≤ cmi rho`, strong subadditivity (5) | Lieb–Ruskai 1973, HJPW eq (1); no formal source. Obtained here as the row below at `Phi = Tr_C`, `rho = rho_ABC`, `sigma = rho_A ⊗ rho_BC`, plus HJPW eqs (4), (5), (6). It is not a separate theorem and needs no separate infrastructure: no Lieb concavity, no parallel-sum concavity, no operator integral | LOCAL, implemented as `cmi_nonneg` | N3 |
-| Monotonicity of relative entropy under a CPTP map (5, prerequisite) | HMPB Theorem 4.3 at `f(x) = x log x`, with the representing measure supplied by HMPB Example 8.3(i). Hypotheses: `Phi` trace preserving with `Phi^*` a Schwarz map, and `supp rho ⊆ supp sigma`; no invertibility. Its inputs are the scalar integral representation of `x log x`, the contraction `V` of HMPB eq (4.1), and operator convexity of `phi_t`. HJPW eq (7) and DGM Theorem B.1 state the same result without proof | LOCAL-HEAVY, implemented as `relEntropy_map_le` | N3 |
-| Entropy bridge forward, `Markov rho → cmi rho = 0` (5) | HJPW section V, eq (11) with eqs (4), (5), (6), (7); DGMM Proposition 2, citing HJPW; DGM Lemma 4.1 (1 ⇔ 2), which assumes `rho_ABC` invertible | LOCAL-HEAVY, implemented as `Markov.cmi_eq_zero` | N3 |
-| Entropy bridge reverse, `cmi rho = 0 → Markov rho` (5) | HMPB Theorem 5.1, the chain (iv) ⟹ (v) ⟹ (vi) ⟹ (x). Hypotheses: `supp rho ⊆ supp sigma` and `Tr Phi(sigma) = Tr sigma`; no invertibility. Its support condition (5.4) is met outright, because the representing measure of `x log x` is Lebesgue measure on `(0, ∞)` by HMPB Example 8.3(i). HJPW Theorem 3 states the same conclusion and attributes it to Petz 1986/1988 without proof; its eq (8) is likewise asserted only on the support of `T sigma` | LOCAL-HEAVY, implemented as `markov_of_cmi_eq_zero`, with `markov_iff_cmi_eq_zero` the biconditional | N3 |
-| Canonical Petz recovery: the recovering channel is the one built from `rho`'s own marginals (3, 5, 6) | HMPB Theorem 5.1 condition (x), `Phi^*_sigma(Phi rho) = rho` for the Petz map of HMPB eq (3.2), specialized by route (c) lemma 20: at `Phi = Tr_C` and `sigma = rho_A ⊗ rho_BC` that map factorizes as `Ad_{P_A} ⊗ R_d^0`, with `R_d^0` the PROPOSAL section 6 formula built from `rho_B` and `rho_BC`. Same statement as HJPW eqs (8), (10), (11), `R̂(X) = rho_BC^{1/2}((rho_B^{-1/2} X rho_B^{-1/2}) ⊗ I_C) rho_BC^{1/2}`; DGMM eq (10); DGM Lemma 4.1 item 3, the last two under invertibility | LOCAL, implemented as `petzMap_apply_eq_of_relEntropy_eq` with the specialization `petzMap_traceC_apply_marginalAB` | N3 |
-| `Theta_d`, `r_d`, and the spectral `gamma_B^{-1/2}` (5) | DGMM Theorem 2 (`Theta_ABC = rho_BC^{1/2} rho_B^{-1/2} rho_AB^{1/2}`), eq (19) `rho = Theta Theta†`; DGM Lemma 4.2. Both write `rho_B^{-1/2}` as an inverse, not as a support-restricted spectral function | LOCAL | N2 |
-| Criterion, reverse: `Theta_d` normal → a Markov completion exists (5) | DGMM Theorem 2 (⇐), items (i)–(iii), eqs (19)–(22). Uses `rho_B^{-1/2} rho_B rho_B^{-1/2} = I` (eq 21), an invertibility step, and cites CPTP-ness of the Petz map to Sutter rather than proving it | LOCAL, implemented as `markov_recover` and the reverse half of `markovCompletion_nonempty_iff_isStarNormal` | N3 |
-| Criterion, forward: a Markov completion exists → `Theta_d` normal (5) | Not DGMM Theorem 2 (⇒). Route (c) lemmas 21 and 22: `Markov rho` gives `cmi rho = 0` by route (b), and canonical recovery applied in the orders `A—B—C` and `C—B—A` gives `rho = Theta_d Theta_d*` and `rho = Theta_d* Theta_d`. DGMM's own proof runs through HJPW Theorem 6 and Koashi–Imoto and its eq (17) drops a factor, the direct sum carrying `p_j^{1/2}` rather than `p_j`; it is not used | LOCAL, implemented as `isStarNormal_Theta_compare_of_cmi_eq_zero`, from `recover_compare_of_cmi_eq_zero` and `conjTranspose_mul_Theta_compare_of_cmi_eq_zero` | N3 |
-| The completion is `r_d` and is unique among Markov completions (5) | Asserted by DGMM Theorem 2 and DGM Lemma 4.2; neither paper proves uniqueness in the Markov class. Proved here as a corollary of canonical recovery: every Markov `rho` with `compare rho = d` equals `Theta_d Theta_d* = r_d` by route (c) lemma 21, and `r_d` is a function of `d` alone | LOCAL, implemented as `markovCompletion_val_eq_recover` and `markovCompletion_subsingleton` | N3 |
-| Round trips `compare (recover d) = d` and `recover (compare rho) = rho` for Markov `rho` (5) | Not stated in any source in this form; follows from the criterion plus the marginal laws | LOCAL, implemented as `compare_recover` and `recover_compare`, packaged by `markovEquiv` | N3 |
-| Markov fiber is always a subsingleton, nonempty exactly under the test (5) | Not in the sources; the Amalgam fiber vocabulary applies. Subsingleton-ness is the row above and is unconditional. Nonemptiness under the test is DGMM Theorem 2 (⇐) corrected for singular `gamma_B`: `r_d` is a completion by the conditional law and `R_d` is CPTP, both LOCAL. Failure of the test asserts nothing about `Completion d` | LOCAL, implemented as `markovCompletion_subsingleton` and `markovCompletion_nonempty_iff_isStarNormal`, with `exists_markov_completion_iff` the pointwise form | N3 |
-| Entropy-gap law `S(r_d) - S(rho) = cmi rho` for every `rho` in `Completion(d)` (5) | Implicit in DGMM section 3 and DGM Lemma 4.2; the identity is algebra once the marginals of `r_d` are known and `cmi (r_d) = 0` | LOCAL, implemented as `entropy_gap`, from `cmi_recover` | N3 |
-| Maximum entropy in the fiber, `S(rho) ≤ S(r_d)` with equality iff `rho = r_d` (5) | DGMM Theorem 1; DGM Lemma 4.2, first sentence. Neither proves the equality case | LOCAL, implemented as `entropy_le_recover` and `entropy_eq_recover_iff` | N3 |
-| Support containments `sigma_AB = (I_A ⊗ P_B) sigma_AB (I_A ⊗ P_B)`, `tau_BC = (P_B ⊗ I_C) tau_BC (P_B ⊗ I_C)`, and their square-root forms (6) | Not stated in any source; both papers work under invertibility | LOCAL | N2 |
-| `gamma_B^{-1/2} gamma_B gamma_B^{-1/2} = P_B` (6) | Contradicts DGMM eq (21), which uses `= I` | LOCAL | N2 |
-| Complete positivity of `R_d^0` (6) | DGMM section 3 cites Sutter; DGM's Lemma 4.1 proof says complete positivity "comes for free from the Hermitianicity" of the square roots, which is not a proof | LOCAL | N2 |
-| Trace identity `Tr(R_d^0 X) = Tr(P_B X)`, so `R_d^0` is not trace preserving on the full algebra (6) | Absent from every source; both papers assert CPTP outright | LOCAL | N2 |
-| Full extension `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is CPTP, agrees with `R_d^0` on `P_B X P_B`, `R_d(gamma_B) = tau_BC`, `(id_A ⊗ R_d)(sigma_AB) = r_d` (6) | HMPB Theorem 5.1, proof of (x)⟹(i), supplies the general trace supplement. Specialize its chosen output state to `tau_BC` and prove the displayed action laws | LOCAL | N2 |
-| Unconditional laws for `r_d`: positive semidefinite, `Tr r_d = 1`, `Tr_A r_d = tau_BC` (6) | DGMM Theorem 2 items (i), (ii), eq (21) | LOCAL | N2 |
-| Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`", the reverse direction here, which is algebraic. The forward direction `Tr_C r_d = sigma_AB → normal` is in no source. `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so its hypothesis yields `Tr_C(Theta Theta† - Theta† Theta) = 0`. For an arbitrary operator that partial-trace equation does not imply normality; the statement required here is not about arbitrary operators but about the constrained `Theta_d` of an overlap-agreeing datum, where the theorem asserts the two conditions are equivalent. The forward direction is obtained through route (c), canonical recovery in both tensor orders, so it is exactly as heavy as that route. Concretely: `Tr_C r_d = sigma_AB` together with the unconditional `Tr_A r_d = tau_BC` makes `r_d` a completion of `d`, and `r_d = (id_A ⊗ R_d)(Tr_C r_d)` with `R_d` CPTP makes it operationally Markov, so route (c) lemmas 21 and 22 apply to `rho := r_d` | LOCAL-HEAVY for the forward direction, implemented as `marginalAB_recover_iff_isStarNormal` | N3 |
-| Classical gluing `p_*`, normalization, both marginals, conditional independence, uniqueness including zero mass (7) | HJPW Theorem 1 and eq (3), stated for `P_B(b) ≠ 0` and proved in three lines | LOCAL | N1 |
-| Diagonal embedding of distributions, `S(rho_P) = H(P)`, marginals to marginals (7) | HJPW section I, `rho_P = ∑ P(x)|x⟩⟨x|`, `Tr_Y rho_P = rho_{P|X}` | LOCAL | N1, N4 |
-| Classical conditional independence ↔ operational Markovness of the diagonal embedding (7) | HJPW Theorem 1 gives the classical half only; the bridge to the quantum operational definition is stated nowhere | LOCAL | N4 |
-| Pure-marginal extension lemma: any extension of a pure `AB` state is that state tensored with a state on `C` (7) | Absent from all three sources | LOCAL | N2 |
-| Bell obstruction: two Bell marginals agree on a maximally mixed `B` yet `Completion` is empty (7) | Absent; follows from the extension lemma | LOCAL | N2 |
-| W-state certificate: the `001` diagonal entry of `Theta Theta*` is `1/4` and that of `Theta* Theta` is `1/6` (7) | PROPOSAL section 7's own calculation; DGMM Corollary 1 only reports a numerical search for such an example | LOCAL, implemented as `Models.Theta_mul_conjTranspose_wDatum_001` and `Models.conjTranspose_mul_Theta_wDatum_001`, with `Models.w_separation` the consequence | N0 arithmetic, N3 in Lean |
-| Fourth control: constant `B`, two fair bits, one Markov and one non-Markov state with equal marginals (7) | Absent from the sources | LOCAL | N4 |
-| Transport and local-unitary invariance of comparison, criterion, reconstruction (8) | Absent; `Matrix.IsHermitian.eigenvectorUnitary` and `Matrix.IsUnit.posSemidef_star_left_conjugate_iff` (`LinearAlgebra/Matrix/PosDef.lean:392`) are the relevant mathlib tools | LOCAL | N4 |
+- **endpoint** — an exported statement the public account rests on.
+- **intermediate** — proved and consumed by an endpoint above it, not part of
+  the public interface.
+- **reconnaissance** — infrastructure or a dependency survey that the proposal
+  asks for but no theorem consumes.
+
+| Obligation | Source result and its hypotheses | Compiled declarations and module | Status section | Kind |
+| --- | --- | --- | --- | --- |
+| Density operator type `D(H)`: `PosSemidef` and `trace = 1`, unnormalized trace with `Tr(I) = dim H` (4) | No source states this; `Matrix.PosSemidef` and `Matrix.trace_one` give `trace 1 = Fintype.card n`, matching the convention | `Density`, `Density.isHermitian`, `Density.val_injective`, `Density.ext`, `Density.uniform`, `Density.instIsEmpty` — `State.lean` | Density operators and partial traces | LOCAL implemented, N1, endpoint |
+| Arbitrary finite index types, singular states, pure states and rank-deficient marginals included; one-dimensional factors allowed (4) | PROPOSAL section 4's own generality requirement; the sources work under invertibility | No invertibility, faithfulness or full-support hypothesis occurs in any generic statement; `[Nonempty]` is required only by `Density.uniform`, and `Density.instIsEmpty` covers the empty index — all modules | Every section | LOCAL implemented, N1–N4, endpoint |
+| Partial traces `Tr_A`, `Tr_B`, `Tr_C` on `Matrix (a × b × c)`, their computation laws, trace preservation (4, 5) | HJPW section III writes `T = id_AB ⊗ Tr`; no formal source, and mathlib has no partial trace | `traceRight`, `traceLeft`, `traceRight_apply`, `traceLeft_apply`, `trace_traceRight`, `trace_traceLeft`, `traceRight_posSemidef`, `traceLeft_posSemidef`, `traceRightDensity`, `traceLeftDensity`, `traceA`, `traceC`, `traceC_apply`, `marginalAB`, `marginalBC`, `marginalB` — `Marginal.lean` | Density operators and partial traces | LOCAL implemented, N1, endpoint |
+| The two routes to the `B` marginal agree, the commutation datum of the square (4) | Implicit in HJPW section III | `traceLeft_traceC`, `marginalB_eq`, `marginalB_eq_traceRightDensity_marginalBC` — `Marginal.lean` | Density operators and partial traces | LOCAL implemented, N1, endpoint |
+| Channel naturality `Tr_A ∘ (id_A ⊗ R) = R ∘ Tr_A` (4, 5) | Same: used silently by HJPW section III and by route (b) step 1, stated nowhere. It is a statement about `ampliate`, which C11 places in `Channel.lean`, so it lands with the channel layer rather than with the partial traces. It is stated for the binary ancilla, `traceLeft (ampliate ιE Φ M) = Φ (traceLeft M)`, and its consumer is the marginal law, so it sits in `Markov.lean` | `traceLeft_ampliate` — `Markov.lean` | Operational Markovness | LOCAL implemented, N3, intermediate |
+| Channels are complex-linear on the full operator algebras; complete positivity means positivity after tensoring with the identity on every finite ancilla (4) | HJPW section II and DGM Definition 4.1 both use the operator-algebra definition; mathlib's `CompletelyPositiveMap` quantifies over `Fin k` | `ampliate`, `ampliate_apply`, `IsCompletelyPositive`, `IsCompletelyPositive.ampliate_posSemidef`, `IsCompletelyPositive.posSemidef`, `IsChannel`, `IsChannel.comp`, `isCompletelyPositive_of_kraus` — `Channel.lean` | Complete positivity and channels | LOCAL implemented, N2, endpoint |
+| Overlap agreement set `P` as a pullback of the two maps into `D(H_B)` (4) | Amalgam `Function.Pullback`, `mk`, `comm` | `Datum`, `Datum.sigma`, `Datum.tau`, `Datum.overlap`, `Datum.ext'` — `Comparison.lean`, over Amalgam's `Function.Pullback` | The comparison and the completion fiber; Amalgam comparison | AVAILABLE (Amalgam) with LOCAL aliases, N1, endpoint |
+| The comparison `Φ(ρ) = (Tr_C ρ, Tr_A ρ)` into `P` (4) | DGMM section 2; stated as a pair of marginals, not as a lift | `compare`, `compare_eq_lift` (by `rfl`), `sigma_compare`, `tau_compare`, `compare_eq_iff` — `Comparison.lean` | The comparison and the completion fiber | LOCAL implemented, N1, endpoint |
+| `Completion(d)` identified with the generic comparison fiber, both marginal equations visible (4) | Amalgam `Function.Pullback.lift`, `fiberLiftEquiv`, `nonempty_fiber_lift_iff`, `subsingleton_fiber_lift_iff` | `Completion`, `completion_equiv`, `completion_equiv_apply_coe`, `completion_equiv_symm_apply_coe`, `nonempty_completion_iff`, `subsingleton_completion_iff`, `nonempty_unique_completion_iff`, `surjective_compare_iff`, `injective_compare_iff` — `Comparison.lean` | The comparison and the completion fiber; Amalgam fibers | AVAILABLE (Amalgam) plus LOCAL glue, N1, endpoint |
+| Tensor associators, swaps, identity extension, fixed order `A,B,C`, explicit computation laws (4, 8) | `Matrix.kronecker`, `mul_kronecker_mul`, `kronecker_assoc`, `trace_kronecker`, `kroneckerMap_reindex` | `extA`, `extB`, `extC` (all three by `rfl`), `extA_mul`, `extB_mul`, `extC_mul`, `extA_conjTranspose`, `extB_eq_extA`, `extB_eq_extC`, `traceA_extA_mul_mul_extA`, `traceC_extC_mul_mul_extC`, `traceA_extC`, `traceC_extA`, `trace_extA_mul`, `trace_extC_mul` — `Extension.lean`; `trace_submatrix_equiv` — `Marginal.lean` | Identity extensions | AVAILABLE in part, plus LOCAL implemented, N1–N2, endpoint |
+| `Markov rho` defined operationally by an existential CPTP `R : B(H_B) → B(H_BC)` with `rho = (id_A ⊗ R)(rho_AB)` (5) | HJPW eq (11); DGMM Definition 2; DGM Definition 4.1. All three use the same operational definition with no hypotheses | `Markov` — `Markov.lean` | Operational Markovness | LOCAL implemented, N3, endpoint |
+| The `R(rho_B) = rho_BC` law (5) | DGM section 4, the sentence after Definition 4.1, stated without proof | `markov_marginal_law` — `Markov.lean` | Operational Markovness | LOCAL implemented, N3, endpoint |
+| The partial traces are channels, so the entropy route may apply monotonicity to them (5, prerequisite) | Standard, absent from mathlib | `traceRightₗ`, `traceLeftₗ`, `traceAₗ`, `traceCₗ`, `isChannel_traceRightₗ`, `isChannel_traceLeftₗ`, `isChannel_traceAₗ`, `isChannel_traceCₗ`, `IsChannel.ampliate`, `ampliate_kronecker`, `ampliate_ampliate` — `Marginal.lean`, `Markov.lean` | Operational Markovness | LOCAL implemented, N3, intermediate |
+| von Neumann entropy `S(rho) = -∑ λ_i log λ_i`, natural logs, `0 log 0 = 0` (5) | HJPW section I. mathlib has no von Neumann entropy; ingredients are `Matrix.IsHermitian.eigenvalues`, `Real.negMulLog`, `trace_eq_sum_eigenvalues` | `vonNeumannEntropy`, `vonNeumannEntropy_nonneg`, `vonNeumannEntropy_eq_neg_trace`, `matLog`, `Density.eigenvalues_nonneg`, `Density.sum_eigenvalues`, `Density.eigenvalues_le_one`, `vonNeumannEntropy_of_isPure`, `vonNeumannEntropy_submatrix_equiv` — `Entropy.lean` | Entropy | LOCAL implemented, N3, endpoint |
+| Conditional mutual information `I(A:C \| B) = S(AB) + S(BC) - S(B) - S(ρ)` through the actual marginals (5) | HJPW eq (1); the Descent recognition below is the same expression as a lattice defect | `cmi` — `Entropy.lean` | Entropy | LOCAL implemented, N3, endpoint |
+| Finite-valued Umegaki relative entropy on pairs with support inclusion (3, 5) | HJPW section III; DGM Definition B.1. Their general definitions use `+∞` outside this domain; the chosen local interface restricts to the finite domain. mathlib has only the classical measure-theoretic `klDiv` | `relEntropy`, `relEntropy_eq_sum`, `overlapWeight`, `sum_overlapWeight_left`, `sum_overlapWeight_right`, `trace_cfc_mul_cfc`, `overlapWeight_eq_zero` — `Entropy.lean`; `SuppLE`, `suppLE_iff_mul_supportProj`, `SuppLE.supportProj_mul`, `SuppLE.supportProj_le`, `SuppLE.exists_le_smul`, `SuppLE.map`, `suppLE_kronecker_marginals` — `Spectral.lean` | Entropy; Support inclusion | LOCAL implemented, N3, endpoint |
+| `0 ≤ cmi rho`, strong subadditivity (5) | Lieb–Ruskai 1973, HJPW eq (1); no formal source. Obtained here as the row below at `Phi = Tr_C`, `rho = rho_ABC`, `sigma = rho_A ⊗ rho_BC`, plus HJPW eqs (4), (5), (6). It is not a separate theorem and needs no separate infrastructure: no Lieb concavity, no parallel-sum concavity, no operator integral | `cmi_nonneg` — `Bridge.lean`, from `cmi_eq_relEntropy_sub`, `relEntropy_marginal_kronecker`, `matLog_kronecker` — `Entropy/Product.lean` | Strong subadditivity and the entropic bridge | LOCAL implemented, N3, endpoint |
+| Monotonicity of relative entropy under a CPTP map (5, prerequisite) | HMPB Theorem 4.3 at `f(x) = x log x`, with the representing measure supplied by HMPB Example 8.3(i). Hypotheses: `Phi` trace preserving with `Phi^*` a Schwarz map, and `supp rho ⊆ supp sigma`; no invertibility. Its inputs are the scalar integral representation of `x log x`, the contraction `V` of HMPB eq (4.1), and operator convexity of `phi_t`. HJPW eq (7) and DGM Theorem B.1 state the same result without proof | `relEntropy_map_le`, `relEntropy_eq_integral` — `Petz/Monotone.lean`; `integral_logKernel`, `sum_mul_log_eq_integral` — `Entropy/Integral.lean`; `Delta`, `contraction`, `contraction_contractive`, `posSemidef_Delta_sub_conj`, `resolventForm_map_le` — `Petz/Modular.lean`; `posSemidef_resolvent_jensen`, `posSemidef_inv_sub_inv`, `exists_not_posSemidef_resolvent_jensen_of_no_defect` — `Petz/Resolvent.lean`; `hsAdjoint`, `kadison_schwarz`, `IsChannel.hsAdjoint_schwarz` — `Adjoint.lean` | Monotonicity of relative entropy and canonical recovery; Adjoints, Schwarz maps, and the Petz map | LOCAL-HEAVY implemented, N3, endpoint |
+| Entropy bridge forward, `Markov rho → cmi rho = 0` (5) | HJPW section V, eq (11) with eqs (4), (5), (6), (7); DGMM Proposition 2, citing HJPW; DGM Lemma 4.1 (1 ⇔ 2), which assumes `rho_ABC` invertible | `Markov.cmi_eq_zero` — `Bridge.lean` | Strong subadditivity and the entropic bridge | LOCAL-HEAVY implemented, N3, endpoint |
+| Entropy bridge reverse, `cmi rho = 0 → Markov rho` (5) | HMPB Theorem 5.1, the chain (iv) ⟹ (v) ⟹ (vi) ⟹ (x). Hypotheses: `supp rho ⊆ supp sigma` and `Tr Phi(sigma) = Tr sigma`; no invertibility. Its support condition (5.4) is met outright, because the representing measure of `x log x` is Lebesgue measure on `(0, ∞)` by HMPB Example 8.3(i). HJPW Theorem 3 states the same conclusion and attributes it to Petz 1986/1988 without proof; its eq (8) is likewise asserted only on the support of `T sigma` | `markov_of_cmi_eq_zero`, `markov_iff_cmi_eq_zero` — `Bridge.lean`; `petzMap_apply_eq_of_relEntropy_eq`, `resolventForm_eq_of_relEntropy_eq` — `Petz/Monotone.lean`; `resolvent_transfer_of_eq`, `eq_zero_of_forall_sum_inv_add_smul`, `compressed_adjoint_multiplicative`, `petzMap_apply_eq_of_resolvent` — `Petz/Transfer.lean` | Strong subadditivity and the entropic bridge; Monotonicity of relative entropy and canonical recovery | LOCAL-HEAVY implemented, N3, endpoint |
+| Canonical Petz recovery: the recovering channel is the one built from `rho`'s own marginals (3, 5, 6) | HMPB Theorem 5.1 condition (x), `Phi^*_sigma(Phi rho) = rho` for the Petz map of HMPB eq (3.2), specialized by route (c) lemma 20: at `Phi = Tr_C` and `sigma = rho_A ⊗ rho_BC` that map factorizes as `Ad_{P_A} ⊗ R_d^0`, with `R_d^0` the PROPOSAL section 6 formula built from `rho_B` and `rho_BC`. Same statement as HJPW eqs (8), (10), (11), `R̂(X) = rho_BC^{1/2}((rho_B^{-1/2} X rho_B^{-1/2}) ⊗ I_C) rho_BC^{1/2}`; DGMM eq (10); DGM Lemma 4.1 item 3, the last two under invertibility | `petzMap`, `petzMap_apply`, `petzMap_map_self`, `petzMap_isCompletelyPositive` — `Adjoint.lean`; `petzMap_apply_eq_of_relEntropy_eq` — `Petz/Monotone.lean`; `hsAdjoint_traceCₗ_apply`, `hsAdjoint_traceAₗ_apply`, `petzMap_traceC_apply_marginalAB`, `petzMap_traceA_apply_marginalBC`, `extC_supportProj_containment`, `extA_supportProj_containment` — `Petz/Marginal.lean` | Adjoints, Schwarz maps, and the Petz map; The partial-trace specialization | LOCAL implemented, N3, endpoint |
+| `Theta_d`, `r_d`, and the spectral `gamma_B^{-1/2}` (5) | DGMM Theorem 2 (`Theta_ABC = rho_BC^{1/2} rho_B^{-1/2} rho_AB^{1/2}`), eq (19) `rho = Theta Theta†`; DGM Lemma 4.2. Both write `rho_B^{-1/2}` as an inverse, not as a support-restricted spectral function | `Theta` (by `rfl`), `recover`, `recover_val` — `Recovery.lean`; `sqrt`, `sqrt_mul_self`, `sqrt_eq_iff`, `sqrt_diagonal` — `Quantum/Matrix.lean`; `invSqrt`, `supportProj`, `gamma`, `gammaIsHermitian`, `gamma_eq_traceRight_tau`, `gamma_eq_traceLeft_sigma` — `Support.lean` | The recovery operation; Square roots; The support projection and the pseudo-inverse square root | LOCAL implemented, N2, endpoint |
+| Criterion, reverse: `Theta_d` normal → a Markov completion exists (5) | DGMM Theorem 2 (⇐), items (i)–(iii), eqs (19)–(22). Uses `rho_B^{-1/2} rho_B rho_B^{-1/2} = I` (eq 21), an invertibility step, and cites CPTP-ness of the Petz map to Sutter rather than proving it | `markov_recover`, `markovCompletion_nonempty_iff_isStarNormal` (mpr) — `Completion.lean`; `markov_recover_of_marginalAB` — `Markov.lean` | The Markov completion criterion | LOCAL implemented, N3, endpoint |
+| Criterion, forward: a Markov completion exists → `Theta_d` normal (5) | Not DGMM Theorem 2 (⇒). Route (c) lemmas 21 and 22: `Markov rho` gives `cmi rho = 0` by route (b), and canonical recovery applied in the orders `A—B—C` and `C—B—A` gives `rho = Theta_d Theta_d*` and `rho = Theta_d* Theta_d`. DGMM's own proof runs through HJPW Theorem 6 and Koashi–Imoto and its eq (17) drops a factor, the direct sum carrying `p_j^{1/2}` rather than `p_j`; it is not used | `isStarNormal_Theta_compare_of_cmi_eq_zero`, `recover_compare_of_cmi_eq_zero`, `conjTranspose_mul_Theta_compare_of_cmi_eq_zero` — `Bridge.lean` | Strong subadditivity and the entropic bridge; The Markov completion criterion | LOCAL implemented, N3, endpoint |
+| The completion is `r_d` and is unique among Markov completions (5) | Asserted by DGMM Theorem 2 and DGM Lemma 4.2; neither paper proves uniqueness in the Markov class. Proved here as a corollary of canonical recovery: every Markov `rho` with `compare rho = d` equals `Theta_d Theta_d* = r_d` by route (c) lemma 21, and `r_d` is a function of `d` alone | `markovCompletion_val_eq_recover`, `markovCompletion_subsingleton` — `Completion.lean` | The Markov completion criterion | LOCAL implemented, N3, endpoint |
+| Round trips `compare (recover d) = d` and `recover (compare rho) = rho` for Markov `rho`, packaged as an equivalence whose forward map is the comparison and whose inverse is the reconstruction (5) | Not stated in any source in this form; follows from the criterion plus the marginal laws | `compare_recover`, `recover_compare`, `markovEquiv`, `markovEquiv_apply_coe` (by `rfl`), `markovEquiv_symm_apply_coe` (by `rfl`) — `Completion.lean` | The Markov completion criterion | LOCAL implemented, N3, endpoint |
+| Markov fiber is always a subsingleton, nonempty exactly under the test (5) | Not in the sources; the Amalgam fiber vocabulary applies. Subsingleton-ness is the row above and is unconditional. Nonemptiness under the test is DGMM Theorem 2 (⇐) corrected for singular `gamma_B`: `r_d` is a completion by the conditional law and `R_d` is CPTP, both LOCAL. Failure of the test asserts nothing about `Completion d` | `MarkovCompletion`, `markovCompletion_subsingleton`, `markovCompletion_nonempty_iff_isStarNormal`, `nonempty_unique_markovCompletion_iff`, `exists_markov_completion_iff` — `Completion.lean` | The Markov completion criterion | LOCAL implemented, N3, endpoint |
+| Entropy-gap law `S(r_d) - S(rho) = cmi rho` for every `rho` in `Completion(d)` (5) | Implicit in DGMM section 3 and DGM Lemma 4.2; the identity is algebra once the marginals of `r_d` are known and `cmi (r_d) = 0` | `entropy_gap`, `cmi_recover` — `Completion.lean` | The entropy gap | LOCAL implemented, N3, endpoint |
+| Maximum entropy in the fiber, `S(rho) ≤ S(r_d)` with equality iff `rho = r_d` (5) | DGMM Theorem 1; DGM Lemma 4.2, first sentence. Neither proves the equality case | `entropy_le_recover`, `entropy_eq_recover_iff` — `Completion.lean` | The entropy gap | LOCAL implemented, N3, endpoint |
+| The support-defined Petz expression `R_d^0` (6) | HJPW eqs (8), (10); DGMM eq (10), under invertibility | `petzCandidate`, `petzCandidate_apply` — `Recovery.lean`; `conjMap`, `kroneckerOneMap`, `traceSupplement` with their ampliations — `Channel.lean` | The recovery operation; Complete positivity and channels | LOCAL implemented, N2, endpoint |
+| Support containments `sigma_AB = (I_A ⊗ P_B) sigma_AB (I_A ⊗ P_B)`, `tau_BC = (P_B ⊗ I_C) tau_BC (P_B ⊗ I_C)`, and their square-root forms (6) | Not stated in any source; both papers work under invertibility | `posSemidef_eq_conj_of_trace`, `supportProj_containment_left`, `supportProj_containment_right`, `sqrt_containment_left`, `sqrt_containment_right`, `sigma_support`, `tau_support`, `sqrt_sigma_support`, `sqrt_tau_support` — `Support.lean` | Support containments forced by the marginal equations | LOCAL implemented, N2, endpoint |
+| `gamma_B^{-1/2} gamma_B gamma_B^{-1/2} = P_B` (6) | Contradicts DGMM eq (21), which uses `= I` | `invSqrt_mul_self_mul_invSqrt`, `invSqrt_gamma_invSqrt`, `sqrt_mul_invSqrt`, `invSqrt_mul_sqrt`, `supportProj_mul_self`, `supportProj_mul`, `mul_supportProj`, `eq_supportProj_of`, `eq_invSqrt_of` — `Support.lean` | The support projection and the pseudo-inverse square root | LOCAL implemented, N2, endpoint |
+| Complete positivity of `R_d^0` (6) | DGMM section 3 cites Sutter; DGM's Lemma 4.1 proof says complete positivity "comes for free from the Hermitianicity" of the square roots, which is not a proof | `petzCandidate_isCompletelyPositive` — `Recovery.lean`, composing `isCompletelyPositive_conjMap`, `isCompletelyPositive_kroneckerOneMap` and `IsCompletelyPositive.comp` — `Channel.lean` | The recovery operation | LOCAL implemented, N2, endpoint |
+| Trace identity `Tr(R_d^0 X) = Tr(P_B X)`, so `R_d^0` is not trace preserving on the full algebra (6) | Absent from every source; both papers assert CPTP outright | `trace_petzCandidate` — `Recovery.lean` | The recovery operation | LOCAL implemented, N2, endpoint |
+| Full extension `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is CPTP, agrees with `R_d^0` on `P_B X P_B`, `R_d(gamma_B) = tau_BC`, `(id_A ⊗ R_d)(sigma_AB) = (id_A ⊗ R_d^0)(sigma_AB) = r_d` (6) | HMPB Theorem 5.1, proof of (x)⟹(i), supplies the general trace supplement. Specialize its chosen output state to `tau_BC` and prove the displayed action laws | `petzChannel`, `petzChannel_apply`, `petzChannel_isChannel`, `petzChannel_eq_candidate_of_support`, `petzChannel_gamma`, `petzCandidate_gamma`, `ampliate_petzCandidate_sigma`, `ampliate_petzChannel_sigma`, `recover_eq_channel_apply`, `one_sub_supportProj_posSemidef` — `Recovery.lean` | The recovery operation | LOCAL implemented, N2, endpoint |
+| Unconditional laws for `r_d`: positive semidefinite, `Tr r_d = 1`, `Tr_A r_d = tau_BC` (6) | DGMM Theorem 2 items (i), (ii), eq (21) | `recover_posSemidef`, `recover_trace`, `marginalBC_recover`, `traceA_Theta_mul_conjTranspose`, `traceC_conjTranspose_mul_Theta`, `Theta_conjTranspose`, `Theta_mul_conjTranspose`, `conjTranspose_mul_Theta` — `Recovery.lean` | The recovery operation | LOCAL implemented, N2, endpoint |
+| Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`", the reverse direction here, which is algebraic. The forward direction `Tr_C r_d = sigma_AB → normal` is in no source. `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so its hypothesis yields `Tr_C(Theta Theta† - Theta† Theta) = 0`. For an arbitrary operator that partial-trace equation does not imply normality; the statement required here is not about arbitrary operators but about the constrained `Theta_d` of an overlap-agreeing datum, where the theorem asserts the two conditions are equivalent. The forward direction is obtained through route (c), canonical recovery in both tensor orders, so it is exactly as heavy as that route | `marginalAB_recover_iff_isStarNormal` — `Completion.lean` | The Markov completion criterion | LOCAL-HEAVY implemented for the forward direction, N3, endpoint |
+| The recovery map is calibrated from the supplied `tau_BC` and `gamma_B`, and recovery does not infer `tau_BC` from `sigma_AB` (6) | HJPW section IV; the calibration is implicit in every source formula | `petzChannel_apply` displays the supplement as `Tr((1 - P_B) X) • d.tau.val`; `petzChannel_gamma` and `petzCandidate_gamma` are `R_d(γ) = R_d^0(γ) = τ` — `Recovery.lean` | The recovery operation | LOCAL implemented, N2, endpoint |
+| Classical gluing `p_*`, normalization, both marginals, conditional independence, uniqueness including zero mass (7) | HJPW Theorem 1 and eq (3), stated for `P_B(b) ≠ 0` and proved in three lines | `Dist`, `Dist.marginLeft`, `Dist.marginRight`, `Dist.marginAB`, `Dist.marginBC`, `Dist.marginB`, `Dist.marginB_eq`, `glue`, `glue_apply`, `glue_apply'`, `glue_apply_of_pos`, `glue_apply_of_eq_zero`, `glue_marginAB`, `glue_marginBC`, `CondIndep`, `glue_condIndep`, `glue_compare_of_condIndep`, `condIndep_unique`, `eq_of_condIndep`, `existsUnique_condIndep_completion`, `Dist.eq_zero_of_marginLeft_eq_zero`, `Dist.eq_zero_of_marginRight_eq_zero`, `Dist.eq_zero_of_marginB_eq_zero` — `Classical.lean` | Classical distributions, gluing, and conditional independence | LOCAL implemented, N1, endpoint |
+| The classical comparison is surjective; injectivity is a separate question (7) | HJPW Theorem 1 gives surjectivity; injectivity is refuted by control 4 | `ClassicalDatum`, `classicalCompare`, `classicalCompare_glue`, `classical_compare_surjective`, `ClassicalCompletion`, `classicalCompletionEquiv`, `nonempty_classicalCompletion`, `subsingleton_condIndep_classicalCompletion` — `Classical.lean`; `Models.not_injective_classicalCompare` — `Models/FairBits.lean` | Classical distributions, gluing, and conditional independence; The fair-bit control | LOCAL implemented, N1, endpoint |
+| Diagonal embedding in one fixed product basis, marginals to marginals, comparison to comparison (7) | HJPW section I, `rho_P = ∑ P(x)` times the projection onto `x`, and `Tr_Y rho_P` is the embedding of the marginal of `P` on `X` | `diagonalEmbed`, `diagonalEmbed_val`, `diagonalEmbed_injective`, `diagonalEmbed_ne_iff`, `traceLeftDensity_diagonalEmbed`, `traceRightDensity_diagonalEmbed`, `marginalAB_diagonalEmbed`, `marginalBC_diagonalEmbed`, `marginalB_diagonalEmbed`, `diagonalDatum`, `diagonalDatum_injective`, `compare_diagonalEmbed`, `compare_diagonalEmbed_eq_iff`, `completion_of_classical`, `nonempty_completion_diagonalDatum` — `Diagonal.lean` | Diagonal observations | LOCAL implemented, N1, endpoint |
+| The quantum construction specializes to the classical formula, including the zero-mass branch, and diagonal data always pass the test (7) | HJPW Theorem 1 together with section I; no source proves the specialization of the support-corrected `Theta` | `recover_diagonalDatum`, `isStarNormal_Theta_diagonalDatum`, `gamma_diagonalDatum`, `Theta_diagonalDatum`, `markov_diagonalEmbed_glue`, `recover_compare_diagonalEmbed` — `Diagonal/Recovery.lean` | The diagonal specialization | LOCAL implemented, N4, endpoint |
+| Classical conditional independence ↔ operational Markovness of the diagonal embedding (7) | HJPW Theorem 1 gives the classical half only; the bridge to the quantum operational definition is stated nowhere | `condIndep_iff_markov_diagonalEmbed`, `cmi_diagonalEmbed_eq_zero_iff` — `Diagonal/Recovery.lean` | The diagonal specialization | LOCAL implemented, N4, endpoint |
+| Spectral entropy of a diagonal state is finite Shannon entropy, `S(rho_P) = H(P)`, zeros included (7) | HJPW section I; `Real.negMulLog_zero` supplies the convention | `vonNeumannEntropy_diagonalEmbed` — `Diagonal/Recovery.lean`, through `vonNeumannEntropy_eq_neg_trace` and `matLog_diagonal` | The diagonal specialization | LOCAL implemented, N4, endpoint |
+| Pure-marginal extension lemma: any extension of a pure `AB` state is that state tensored with a state on `C` (7) | Absent from all three sources | `IsPure`, `IsPure.exists_unit_vector`, `IsPure.mul_self`, `Density.ofVector`, `isPure_ofVector`, `pure_extension_factors`, `marginalBC_of_pure_extension`, `traceA_reindex_kronecker` — `Pure.lean` | Purity and the pure-marginal extension theorem | LOCAL implemented, N2, endpoint |
+| Control 1, overlap agreement without a joint state: two Bell marginals agree on a maximally mixed `B` yet `Completion` is empty (7) | Absent; follows from the extension lemma. PROPOSAL section 7 forbids a monogamy slogan in its place | `Models.bellState`, `Models.bellState_val_apply`, `Models.isPure_bellState`, `Models.traceLeft_bellState`, `Models.traceRight_bellState`, `Models.bellDatum`, `Models.bellDatum_sigma`, `Models.bellDatum_tau`, `Models.bellDatum_overlap`, `Models.not_exists_bell_joint`, `Models.bell_completion_isEmpty`, `Models.not_surjective_compare`, `Models.not_forall_overlap_completable` — `Models/Bell.lean` | The Bell obstruction | LOCAL implemented, N2, endpoint |
+| Control 2, a joint state without a Markov completion: the `001` diagonal entry of `Theta Theta*` is `1/4` and that of `Theta* Theta` is `1/6` (7) | PROPOSAL section 7's own calculation; DGMM Corollary 1 only reports a numerical search for such an example | `Models.wState`, `Models.isPure_wState`, `Models.wMarginal`, `Models.marginalAB_wState`, `Models.marginalBC_wState`, `Models.wDatum`, `Models.compare_wState`, `Models.nonempty_completion_wDatum`, `Models.gamma_wDatum`, `Models.sqrt_wMarginal`, `Models.invSqrt_gamma_wDatum`, `Models.Theta_mul_conjTranspose_wDatum_001`, `Models.conjTranspose_mul_Theta_wDatum_001`, `Models.not_isStarNormal_Theta_wDatum`, `Models.w_control` — `Models/WState.lean`; `Models.w_markovCompletion_isEmpty`, `Models.w_separation`, `Models.not_markov_wState`, `Models.cmi_wState_ne_zero` — `Models/WStateFiber.lean` | The W-state separation | LOCAL implemented, N0 arithmetic and N3 in Lean, endpoint |
+| Control 3, Markov completion and exact reconstruction, on a rank-deficient overlap realized inside a two-dimensional `B` (7) | Absent from the sources | `Models.fair_control`, `Models.recover_fairDatum`, `Models.isStarNormal_Theta_fairDatum`, `Models.marginalAB_recover_fairDatum`, `Models.marginalBC_recover_fairDatum`, `Models.markov_recover_fairDatum`, `Models.fair_markovCompletion_unique`, `Models.fair_support_branch` — `Models/FairBitsMarkov.lean`; `Models.fairDatum`, `Models.fairDatum_eq` — `Models/FairBits.lean` | The fair-bit controls | LOCAL implemented, N4, endpoint |
+| Control 4, a unique Markov completion does not determine the actual joint state: two distinct diagonal joints with equal comparison data, one Markov and one not, with reconstruction selecting the former (7) | Absent from the sources | `Models.fair_selection`, `Models.markov_diagonalEmbed_indep`, `Models.not_markov_diagonalEmbed_corr`, `Models.cmi_diagonalEmbed_corr_ne_zero`, `Models.recover_compare_diagonalEmbed_corr` — `Models/FairBitsMarkov.lean`; `Models.compare_diagonal_indep_eq_corr`, `Models.diagonalEmbed_indep_ne_corr`, `Models.not_injective_compare`, `Models.not_subsingleton_completion_fairDatum` — `Models/FairBits.lean` | The fair-bit controls; The fair-bit control | LOCAL implemented, N4, endpoint |
+| The rank-deficient overlap and the support branch of the recovery channel are exercised, not avoided (7) | PROPOSAL section 7's explicit requirement to realize the constant `B` value inside a two-dimensional space | `Models.indep`, `Models.corr`, `Models.marginB_indep_true`, `Models.marginB_indep_false`, `Models.marginB_corr_true`, `Models.condIndep_indep`, `Models.not_condIndep_corr`, `Models.glue_compare_indep` — `Models/FairBits.lean`; `Models.gamma_fairDatum`, `Models.supportProj_fairDatum`, `Models.gamma_fairDatum_not_posDef`, `Models.outsideInput`, `Models.outsideInput_ne_zero`, `Models.trace_outsideInput`, `Models.supportProj_mul_outsideInput`, `Models.petzCandidate_outsideInput`, `Models.petzChannel_outsideInput` — `Models/FairBitsRecovery.lean` | The fair-bit control; The singular-support boundary certificate | LOCAL implemented, N1–N2, endpoint |
+| Numerical experiments may locate examples, but the distinguishing statements must be exact Lean theorems (7) | PROPOSAL section 7's own instruction | `scripts/witnesses.py`, exact sympy rational and radical arithmetic, 94 named checks; it certifies matrix and scalar identities only, and complete positivity, CPTP status and Markovness are Lean obligations | — | reconnaissance, N0 |
+| Baseline Lean/mathlib pair taken from the accepted Amalgam snapshot, with a reproducible package source and revision (8) | PROPOSAL section 8; Amalgam's own dependency metadata | `lakefile.toml` requires Amalgam by git at the pinned revision and inherits mathlib from it; `lean-toolchain` names `leanprover/lean4:v4.33.1`. Tabulated under [Pinned revisions](#pinned-revisions) | — | AVAILABLE, N0, reconnaissance |
+| Dependency reconnaissance over the pinned mathlib, by declaration as well as filename (8) | PROPOSAL section 8 names seven mathlib files as pointers, not as a claim of coverage | The seven named modules are checked to exist at the pinned revision by the imports of `Status.lean`; the survey of what is present and absent is the [API inventory](#api-inventory) and [Confirmed absent from the pinned mathlib](#confirmed-absent-from-the-pinned-mathlib) above | — | reconnaissance, N0 |
+| Reuse the mathlib CP-map interface where it fits, or prove the complete-positivity meaning of a finite-matrix channel representation and supply the bridge (8) | mathlib's `CompletelyPositiveMap`; the positivity bridge it needs is absent, see the table above | `cstarMatrixStarAlgEquiv`, `compStarAlgEquiv`, `cstarMatrix_nonneg_iff_posSemidef`, `IsCompletelyPositive.toCompletelyPositiveMap`, `IsCompletelyPositive.toCompletelyPositiveMap_apply` — `Channel/CStarBridge.lean`, a leaf module imported only by `Status.lean`, so no norm is fixed on matrices on the proof route | Complete positivity and channels | LOCAL implemented, N2, reconnaissance |
+| Module boundaries follow the proofs that consume them; generic mathematics keeps generic names and witness-specific calculations live in `Models` (8) | PROPOSAL section 8's shape suggestion, which it says is not binding | The realized layout is [C11](#c11--naming-and-module-layout); every `Models/*` module is witness-specific and no generic module imports one | — | LOCAL implemented, every milestone, reconnaissance |
+| Transport: local unitary changes of basis preserve the comparison, the criterion, and reconstruction (8) | Absent; `Matrix.IsHermitian.eigenvectorUnitary` and `Matrix.IsUnit.posSemidef_star_left_conjugate_iff` (`LinearAlgebra/Matrix/PosDef.lean:392`) are the relevant mathlib tools | `conjDensity`, `conjDensityEquiv`, `pairUnitary`, `localUnitary`, `conjLocal`, `conjDatum`, `conjDatum_eq_congr`, `traceLeftDensity_conjDensity`, `traceRightDensity_conjDensity`, `marginalAB_conjLocal`, `marginalBC_conjLocal`, `marginalB_conjLocal`, `compare_conjLocal`, `Theta_conjDatum`, `isStarNormal_Theta_conjDatum_iff`, `recover_conjDatum`, `vonNeumannEntropy_conjDensity`, `cmi_conjLocal`, `markov_conjLocal_iff`, `completionCongr`, `markovCompletionCongr`, `markovEquiv_conjLocal`, `conjLocal_conjLocal_inv`, `conjDatum_conjDatum_inv`, with `cfc_unitary_conj`, `sqrt_conj`, `invSqrt_conj`, `supportProj_conj`, `charpoly_conj` as its spectral inputs — `Transport/Unitary.lean` | Transport under local unitaries | LOCAL implemented, N4, endpoint |
+| Finite index types cover the stated Hilbert-space generality: relabelling preserves comparison, recovery, the criterion and Markovness in both directions (8) | Absent; `Matrix.charpoly_reindex`, `Matrix.posSemidef_submatrix_equiv`, `Matrix.submatrix_mul_equiv` and `Equiv.prodCongr` are the mathlib tools | `reindexDensity`, `reindexDensityEquiv`, `localEquiv`, `reindexLocal`, `reindexDatum`, `traceLeftDensity_reindexDensity`, `traceRightDensity_reindexDensity`, `marginalAB_reindexLocal`, `marginalBC_reindexLocal`, `marginalB_reindexLocal`, `compare_reindexLocal`, `gamma_reindexDatum`, `Theta_reindexDatum`, `isStarNormal_Theta_reindexDatum_iff`, `recover_reindexDatum`, `vonNeumannEntropy_reindexDensity`, `cmi_reindexLocal`, `markov_reindexLocal_iff`, `completionReindex`, `markovCompletionReindex`, `markovEquiv_reindexLocal`, `reindexDatum_symm_reindexDatum` — `Transport/Reindex.lean`; the spectral reindexing inputs `supportProj_submatrix_equiv`, `invSqrt_submatrix_equiv`, `cfc_submatrix_equiv`, `relEntropy_submatrix_equiv` — `Spectral.lean`, `Entropy/Product.lean` | Transport under relabelling | LOCAL implemented, N4, endpoint |
+| The Descent recognition: `cmi` is the lattice defect of the marginal entropies on the square with bottom `B`, sides `AB` and `BC`, and top `ABC` (2) | `Descent.defect K a b = K a + K b - K (a ⊓ b) - K (a ⊔ b)` in `/home/typh/dev/descent/Descent/Core/Defect.lean` | Recorded in [Descent recognition](#descent-recognition) below. `cmi` is defined directly; no dependency on Descent is added, since none is consumed | Entropy | reconnaissance, N0 |
+
+### Closure of PROPOSAL section 12
+
+The declared scope is complete when the five conditions below hold. Each names
+the compiled declarations that discharge it; all are implemented, and none is
+carried by prose alone.
+
+| Condition | Compiled evidence |
+| --- | --- |
+| 1. The physical comparison and its fibers are identified through real partial traces, with the classical specialization checked | `compare = Function.Pullback.lift marginalAB marginalBC marginalB_eq` by `compare_eq_lift`, with `traceA` and `traceC` the actual partial traces; `completion_equiv` exhibits both marginal equations; `nonempty_completion_iff` and `subsingleton_completion_iff` are the pointwise criteria. The classical specialization is `compare_diagonalEmbed`, `recover_diagonalDatum`, `isStarNormal_Theta_diagonalDatum`, `condIndep_iff_markov_diagonalEmbed` and `vonNeumannEntropy_diagonalEmbed` |
+| 2. The exact Markov completion criterion holds for arbitrary finite dimensions, including singular states, with an actual CPTP recovery operation and both round trips | `marginalAB_recover_iff_isStarNormal`, `markovCompletion_nonempty_iff_isStarNormal` and `exists_markov_completion_iff` at arbitrary `Fintype`/`DecidableEq` indices with no invertibility hypothesis; `petzChannel_isChannel` is the CPTP operation and `recover_eq_channel_apply` its action; `compare_recover`, `recover_compare` and `markovEquiv` are the round trips. Singularity is not an edge case: `invSqrt_gamma_invSqrt` returns `P_B` rather than `1`, and `sigma_support` and `tau_support` are what replace the sources' invertibility step |
+| 3. Markovness has its proved conditional-mutual-information meaning, and completion uniqueness and the entropy-gap law are established | `markov_iff_cmi_eq_zero`, from `cmi_nonneg`, `Markov.cmi_eq_zero` and `markov_of_cmi_eq_zero`, which rest on `relEntropy_map_le` and `petzMap_apply_eq_of_relEntropy_eq`; `markovCompletion_subsingleton` and `markovCompletion_val_eq_recover`; `entropy_gap`, `entropy_le_recover` and `entropy_eq_recover_iff` |
+| 4. The four controls separate every claimed distinction through the same API | `Models.bell_completion_isEmpty`, `Models.w_separation`, `Models.fair_control` with `Models.fair_support_branch`, and `Models.fair_selection`. All four are stated with the production `Datum`, `compare`, `Theta`, `recover`, `Completion` and `MarkovCompletion`, and none introduces a parallel definition |
+| 5. The support and transport conventions, public claims, dependencies, and proof assumptions pass the closure audit | The support convention is the `invSqrt`/`supportProj` layer of `Support.lean` with `petzChannel`'s supplement calibrated from `d.tau`; the transport convention is C10, implemented in `Transport/Unitary.lean` and `Transport/Reindex.lean`. Public claims are mirrored as typed examples in `Status.lean`; dependencies are pinned in `lakefile.toml` and `lean-toolchain`; the axiom audit and the import audit are recorded in `REVIEW.md` for the submitted candidate |
 
 ## Proof route
 
@@ -2187,6 +2258,19 @@ The N1 signatures below are implemented in `Anamnesis/Classical.lean`, and
 factor, matching `traceLeft` under C3, so the common `B` marginal of a datum is
 `d.pAB.marginLeft = d.pBC.marginRight`.
 
+The four N4 signatures at the end of the block are implemented in
+`Anamnesis/Diagonal/Recovery.lean`, at arbitrary finite index types, with three
+names differing from the plan: `recover_diagonalDatum` for `recover_diagonal`,
+`condIndep_iff_markov_diagonalEmbed` for `condIndep_iff_markov_diagonal`, and
+`isStarNormal_Theta_diagonalDatum` for `isStarNormal_theta_diagonal`. The scalar
+entropy calibration `vonNeumannEntropy_diagonalEmbed`, listed in the
+source-to-obligation map rather than in the original block, is stated below with
+the others. The module also exports `gamma_diagonalDatum` and
+`Theta_diagonalDatum`, which compute the overlap state and the recovery operator
+of an embedded datum as diagonal matrices, and three consequences:
+`markov_diagonalEmbed_glue`, `recover_compare_diagonalEmbed`, and
+`cmi_diagonalEmbed_eq_zero_iff`.
+
 ```lean
 /-- Conditional-independent gluing on the pullback datum, with the zero-mass branch
 explicit. -/
@@ -2220,20 +2304,39 @@ theorem classical_compare_surjective :
 /-- One fixed product basis for all diagonal embeddings. -/
 def diagonalEmbed (p : Dist ι) : Density ι
 
-/-- The quantum reconstruction specializes to the classical formula. -/
+/-- The quantum reconstruction specializes to the classical formula, including the
+zero-mass branch. Implemented as `recover_diagonalDatum`. -/
 theorem recover_diagonal (d : ClassicalDatum ιA ιB ιC) :
     recover (diagonalDatum d) = diagonalEmbed (glue d)
 
-/-- Classical conditional independence is operational Markovness of the embedding. -/
+/-- Classical conditional independence is operational Markovness of the embedding.
+Implemented as `condIndep_iff_markov_diagonalEmbed`. -/
 theorem condIndep_iff_markov_diagonal (p : Dist (ιA × ιB × ιC)) :
     CondIndep p ↔ Markov (diagonalEmbed p)
 
-/-- Diagonal data always pass the algebraic test. -/
+/-- Diagonal data always pass the algebraic test. Implemented as
+`isStarNormal_Theta_diagonalDatum`. -/
 theorem isStarNormal_theta_diagonal (d : ClassicalDatum ιA ιB ιC) :
     IsStarNormal (Theta (diagonalDatum d))
+
+/-- The spectral entropy of a diagonal state is finite Shannon entropy, zeros included.
+Implemented as `vonNeumannEntropy_diagonalEmbed`. -/
+theorem vonNeumannEntropy_diagonalEmbed (p : Dist ι) :
+    vonNeumannEntropy (diagonalEmbed p) = ∑ i, Real.negMulLog (p.val i)
 ```
 
 ### Transport (N4)
+
+Implemented in `Anamnesis/Transport/Unitary.lean` and
+`Anamnesis/Transport/Reindex.lean`; C10 tabulates the full pair of interfaces.
+Two names differ from the block below, both because the implemented statement is
+a biconditional and the name says so: `isStarNormal_Theta_conjDatum_iff` for
+`isStarNormal_theta_conjDatum` and `markov_conjLocal_iff` for
+`markov_conjLocal`. The relabelling half is stated for a joint relabelling
+`reindexLocal eA eB eC`, built from `reindexDensity` on a single index and
+`localEquiv`, so the implemented comparison square is `compare_reindexLocal`
+rather than the `compare_reindex` written below. Neither module assumes
+`Nonempty` on any index.
 
 ```lean
 /-- Local unitary conjugation on the tripartite space. -/
@@ -2241,18 +2344,39 @@ def conjLocal (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ
     (W : Matrix.unitaryGroup ιC ℂ) (ρ : Density (ιA × ιB × ιC)) :
     Density (ιA × ιB × ιC)
 
+/-- Local unitary conjugation of a datum, as `Function.Pullback.congr`. -/
+def conjDatum (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) : Datum ιA ιB ιC
+
 theorem compare_conjLocal (U V W) (ρ) :
     compare (conjLocal U V W ρ) = conjDatum U V W (compare ρ)
 
+theorem Theta_conjDatum (U V W) (d : Datum ιA ιB ιC) :
+    Theta (conjDatum U V W d)
+      = (localUnitary U V W : Matrix _ _ ℂ) * Theta d * star (localUnitary U V W)
+
+/-- Implemented as `isStarNormal_Theta_conjDatum_iff`. -/
 theorem isStarNormal_theta_conjDatum (U V W) (d : Datum ιA ιB ιC) :
     IsStarNormal (Theta (conjDatum U V W d)) ↔ IsStarNormal (Theta d)
 
 theorem recover_conjDatum (U V W) (d : Datum ιA ιB ιC) :
     recover (conjDatum U V W d) = conjLocal U V W (recover d)
 
+/-- Implemented as `markov_conjLocal_iff`. -/
 theorem markov_conjLocal (U V W) (ρ) : Markov (conjLocal U V W ρ) ↔ Markov ρ
 
 theorem cmi_conjLocal (U V W) (ρ) : cmi (conjLocal U V W ρ) = cmi ρ
+
+theorem vonNeumannEntropy_conjDensity (U : Matrix.unitaryGroup ι ℂ) (ρ : Density ι) :
+    vonNeumannEntropy (conjDensity U ρ) = vonNeumannEntropy ρ
+
+/-- Fiber transport, its Markov restriction, and naturality of the closing equivalence. -/
+def completionCongr (U V W) (d : Datum ιA ιB ιC) :
+    Completion d ≃ Completion (conjDatum U V W d)
+def markovCompletionCongr (U V W) (d : Datum ιA ιB ιC) :
+    MarkovCompletion d ≃ MarkovCompletion (conjDatum U V W d)
+theorem markovEquiv_conjLocal (U V W) (ρ : {ρ : Density (ιA × ιB × ιC) // Markov ρ}) :
+    (markovEquiv ⟨conjLocal U V W ρ.val, _⟩).val = conjDatum U V W (markovEquiv ρ).val
 
 variable {ιA' ιB' ιC' : Type}
   [Fintype ιA'] [DecidableEq ιA'] [Nonempty ιA']
@@ -2260,7 +2384,8 @@ variable {ιA' ιB' ιC' : Type}
   [Fintype ιC'] [DecidableEq ιC'] [Nonempty ιC']
 
 /-- Relabelling the coordinates changes nothing, so the matrix representation covers the
-stated Hilbert-space generality. -/
+stated Hilbert-space generality. Implemented as `compare_reindexLocal`, with
+`reindexLocal eA eB eC = reindexDensity (localEquiv eA eB eC)`. -/
 theorem compare_reindex (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (ρ) :
     compare (reindexDensity eA eB eC ρ) = reindexDatum eA eB eC (compare ρ)
 ```
@@ -2282,13 +2407,40 @@ separate lemmas `Theta_mul_conjTranspose_wDatum_001` and
 index. `w_control` and `w_markovCompletion_isEmpty` carry the signatures shown,
 and `w_separation` conjoins the two halves of the separation.
 `not_markov_wState` and `cmi_wState_ne_zero` record the same failure at the W
-state itself. Controls 3 and 4 are unimplemented.
-`Anamnesis/Models/FairBitsRecovery.lean` supplies the
-singular-support boundary certificate that control 3 will extend:
-`gamma_fairDatum_not_posDef` on the existing fair-bit datum, together with
-`petzCandidate_outsideInput` and `petzChannel_outsideInput`, which separate the
-support formula from the full channel on a nonzero unit-trace input outside
-`P_B`.
+state itself.
+
+Controls 3 and 4 are implemented in `Anamnesis/Models/FairBitsMarkov.lean` on
+the existing fair-bit datum rather than on a fresh family, since its constant
+`B` already sits inside the two-element index `Bool` and its overlap
+`gamma_fairDatum = diag (1, 0)` is already rank-deficient. Every name in the two
+blocks below therefore differs from the plan, and the index type is `Bool`
+rather than `Fin 2`:
+
+| Planned | Implemented |
+| --- | --- |
+| `rankDeficientDatum` | `Models.fairDatum`, from `Anamnesis/Models/FairBits.lean` |
+| `rankDeficient_normal` | `Models.isStarNormal_Theta_fairDatum` |
+| `rankDeficient_gamma_not_posDef` | `Models.gamma_fairDatum_not_posDef`, from `Anamnesis/Models/FairBitsRecovery.lean` |
+| `rankDeficient_recover_marginals` | `Models.marginalAB_recover_fairDatum` and `Models.marginalBC_recover_fairDatum` |
+| `rankDeficient_markov` | `Models.markov_recover_fairDatum` |
+| `rankDeficient_unique` | `Models.fair_markovCompletion_unique` |
+| `indepState`, `correlatedState` | `diagonalEmbed Models.indep`, `diagonalEmbed Models.corr` |
+| `indep_ne_correlated` | `Models.diagonalEmbed_indep_ne_corr` |
+| `same_datum` | `Models.compare_diagonal_indep_eq_corr` |
+| `indep_markov` | `Models.markov_diagonalEmbed_indep` |
+| `correlated_not_markov` | `Models.not_markov_diagonalEmbed_corr` |
+| `recover_selects_indep` | `Models.recover_compare_diagonalEmbed_corr` |
+
+`Models.recover_fairDatum` exhibits the recovered state as `diagonalEmbed indep`
+and `Models.fair_control` conjoins the seven statements of control 3;
+`Models.fair_selection` conjoins the five of control 4;
+`Models.cmi_diagonalEmbed_corr_ne_zero` records the entropic form of
+non-Markovness. `Models.fair_support_branch` keeps the support branch of the
+recovery channel visible in the control itself, conjoining
+`outsideInput_ne_zero`, `trace_outsideInput`, `petzCandidate_outsideInput` and
+`petzChannel_outsideInput` from `Anamnesis/Models/FairBitsRecovery.lean`, which
+separate the support formula from the full channel on a nonzero unit-trace input
+outside `P_B`.
 
 ```lean
 /-- Any extension of a pure `AB` state is that state tensored with a state on `C`. -/
@@ -2879,12 +3031,13 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 
 | Module | Contents | Milestone |
 | --- | --- | --- |
-| `Anamnesis/State.lean` | `Density` | N1 |
-| `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight` and the C3 laws, `trace_submatrix_equiv`, `traceA`, `traceC`, `marginalAB/BC/B` | N1 |
+| `Anamnesis/State.lean` | `Density` | N1, implemented |
+| `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight` and the C3 laws, `trace_submatrix_equiv`, `traceA`, `traceC`, `marginalAB/BC/B` | N1, implemented |
 | `Anamnesis/Extension.lean` | `extA/extB/extC`, their algebra laws, partial traces and trace pairings | N2, implemented |
-| `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, `completion_equiv` | N1 |
-| `Anamnesis/Classical.lean` | `Dist`, `glue`, `CondIndep`, uniqueness | N1 |
-| `Anamnesis/Diagonal.lean` | `diagonalEmbed`, `diagonalDatum`, and the marginal and comparison transport laws | N1 |
+| `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, `completion_equiv` | N1, implemented |
+| `Anamnesis/Classical.lean` | `Dist`, `glue`, `CondIndep`, uniqueness | N1, implemented |
+| `Anamnesis/Diagonal.lean` | `diagonalEmbed`, `diagonalDatum`, and the marginal and comparison transport laws | N1, implemented |
+| `Anamnesis/Diagonal/Recovery.lean` | `recover_diagonalDatum`, `isStarNormal_Theta_diagonalDatum`, `condIndep_iff_markov_diagonalEmbed`, `vonNeumannEntropy_diagonalEmbed` | N4, implemented |
 | `Anamnesis/Quantum/Matrix.lean` | Scoped-instance preamble, `sqrt`, reindex helpers | N2, implemented |
 | `Anamnesis/Channel.lean` | `ampliate`, `IsCompletelyPositive`, `IsChannel`, Kraus criterion, `conjMap`, `kroneckerOneMap`, `traceSupplement` | N2, implemented |
 | `Anamnesis/Channel/CStarBridge.lean` | Bridge to `CompletelyPositiveMap`; leaf module | N2, implemented |
@@ -2904,14 +3057,15 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 | `Anamnesis/Petz/Marginal.lean` | The adjoints of the tripartite partial traces and the two Petz-map specializations | N3, implemented |
 | `Anamnesis/Bridge.lean` | `cmi_nonneg`, the entropy bridge, canonical recovery in both orders | N3, implemented |
 | `Anamnesis/Completion.lean` | Conditional law, Markov fiber, `markovEquiv`, entropy gap | N3, implemented |
-| `Anamnesis/Models/FairBits.lean` | The classical independent/correlated control and its diagonal transport | N1 |
+| `Anamnesis/Models/FairBits.lean` | The classical independent/correlated control and its diagonal transport | N1, implemented |
 | `Anamnesis/Models/Bell.lean` | The Bell datum and its empty completion fiber | N2, implemented |
 | `Anamnesis/Models/FairBitsRecovery.lean` | The singular-support boundary certificate | N2, implemented |
 | `Anamnesis/Models/WState.lean` | The W datum, the exact `001` entries, failure of normality | N3, implemented |
 | `Anamnesis/Models/WStateFiber.lean` | The empty Markov subfiber and the W separation | N3, implemented |
-| `Anamnesis/Models/*.lean` | The remaining quantum controls | N4 completion |
-| `Anamnesis/Transport.lean` | C10 | N4 |
-| `Anamnesis/Status.lean` | Typed `example` manifest, imitating `Amalgam/Status.lean` | Every milestone |
+| `Anamnesis/Models/FairBitsMarkov.lean` | Controls 3 and 4 on the fair-bit datum: `fair_control`, `fair_support_branch`, `fair_selection` | N4, implemented |
+| `Anamnesis/Transport/Unitary.lean` | C10 under local unitaries: `conjDensity`, `conjLocal`, `conjDatum`, the marginal and comparison squares, `Theta_conjDatum`, `recover_conjDatum`, the invariants, `completionCongr` | N4, implemented |
+| `Anamnesis/Transport/Reindex.lean` | C10 under relabelling: `reindexDensity`, `reindexLocal`, `reindexDatum`, the same squares and invariants, `completionReindex` | N4, implemented |
+| `Anamnesis/Status.lean` | Typed `example` manifest, imitating `Amalgam/Status.lean` | Every milestone, implemented |
 
 The planned contents of `Anamnesis/Completion.lean` are split across two modules.
 `Bridge.lean` carries strong subadditivity, the entropy bridge and canonical
@@ -2951,7 +3105,9 @@ Hilbert–Schmidt vector norm, as specified under Representation.
 | Strong subadditivity and the entropy bridge | `Bridge` | N3, implemented |
 | The conditional law, the criterion, both round trips, Markov-fiber uniqueness, the entropy gap | `Completion` | N3, implemented |
 | W-state certificate and separation through the production API | `Models/WState`, `Models/WStateFiber` | N3, implemented |
-| Transport, diagonal recovery and Markov specialization, remaining controls | `Transport`, `Classical`, `Models`, `Status` | N4 |
+| Diagonal recovery, the Markov specialization and the Shannon calibration | `Diagonal/Recovery` | N4, implemented |
+| Controls 3 and 4 on the rank-deficient overlap | `Models/FairBitsMarkov` | N4, implemented |
+| Transport under local unitaries and under relabelling | `Transport/Unitary`, `Transport/Reindex` | N4, implemented |
 
 ## Risks and open questions
 
