@@ -1072,8 +1072,8 @@ obtained from Amalgam's `Function.Pullback.congr_lift`.
 joint conjugation,
 `Theta (conjDatum U V W d) = (U ⊗ V ⊗ W) (Theta d) (U ⊗ V ⊗ W)*`, which needs
 `sqrt` and `invSqrt` to commute with unitary conjugation
-(`Anamnesis.sqrt_conj`, `Anamnesis.invSqrt_conj`, `Anamnesis.supportProj_conj`,
-all through `Anamnesis.cfc_unitary_conj`). Hence
+(`Anamnesis.sqrt_conj` and `Anamnesis.invSqrt_conj`, both through
+`Anamnesis.cfc_unitary_conj`). Hence
 `Anamnesis.isStarNormal_Theta_conjDatum_iff` is the invariance of the test in
 both directions,
 

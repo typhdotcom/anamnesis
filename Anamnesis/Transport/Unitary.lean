@@ -676,10 +676,4 @@ theorem markovEquiv_conjLocal (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unit
 
 end Fiber
 
-
-
-
-
-
-
 end Anamnesis
