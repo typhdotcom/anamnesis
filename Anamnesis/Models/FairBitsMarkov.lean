@@ -1,4 +1,3 @@
-import Anamnesis.Classical
 import Anamnesis.Comparison
 import Anamnesis.Completion
 import Anamnesis.Diagonal
@@ -9,7 +8,6 @@ import Anamnesis.Markov
 import Anamnesis.Models.FairBits
 import Anamnesis.Models.FairBitsRecovery
 import Anamnesis.Recovery
-import Anamnesis.State
 import Anamnesis.Support
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Trace
