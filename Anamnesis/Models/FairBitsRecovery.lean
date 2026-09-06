@@ -3,7 +3,6 @@ import Anamnesis.Comparison
 import Anamnesis.Diagonal
 import Anamnesis.Models.FairBits
 import Anamnesis.Recovery
-import Anamnesis.State
 import Anamnesis.Support
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Matrix.Diagonal
