@@ -9,7 +9,7 @@ namespace `Anamnesis`. It specifies work to implement and prove. No Anamnesis
 theorem is claimed here.
 
 Built status: N0 accepted at `e0f492e2`; N1 accepted at `9a2fa60f`;
-N2 accepted at `f08521fa`; N3 open. The proof plan is
+N2 accepted at `f08521fa`; N3 submitted for review. The proof plan is
 [PLAN.md](PLAN.md); the coordination artifact is `REVIEW.md`.
 
 The central question is:

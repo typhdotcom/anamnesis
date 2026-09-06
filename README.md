@@ -14,8 +14,14 @@ marginal comparison, its completion fiber, the finite classical reconstruction
 theorem, the diagonal connection between them, the support-correct recovery
 operation with its unconditional laws and its full recovery channel, the
 pure-marginal extension theorem, the Bell obstruction, the classical fair-bit
-control, and the singular-support boundary certificate. Nothing about
-Markovness or entropy is proved yet.
+control, and the singular-support boundary certificate. It also proves
+operational Markovness and its marginal law, spectral von Neumann entropy and
+conditional mutual information, monotonicity of Umegaki relative entropy under
+every channel with its canonical Petz equality case, strong subadditivity, the
+equivalence `Markov ρ ↔ cmi ρ = 0`, the conditional `AB` marginal law and the
+normality criterion for a Markov completion with both round trips, the entropy
+gap over the completion fiber, and the W-state separation. No invertibility,
+faithfulness, or full-support hypothesis is used anywhere.
 
 ## Where things are
 
@@ -36,9 +42,24 @@ Markovness or entropy is proved yet.
 | `Anamnesis/Channel/CStarBridge.lean` | The one-directional bridge to mathlib's `CompletelyPositiveMap`, a leaf module |
 | `Anamnesis/Recovery.lean` | `Theta`, `recover`, `petzCandidate`, `petzChannel`, and the unconditional laws |
 | `Anamnesis/Pure.lean` | `IsPure` and the pure-marginal extension theorem |
+| `Anamnesis/Spectral.lean` | `SuppLE`, the Kronecker and reindexing laws of the spectral operators, and the functional calculus through a given unitary |
+| `Anamnesis/Adjoint.lean` | `hsInner`, `hsAdjoint`, Kadison–Schwarz, and the Petz map `petzMap` |
+| `Anamnesis/Entropy.lean` | `matLog`, `vonNeumannEntropy`, `relEntropy`, `cmi`, and the spectral weights |
+| `Anamnesis/Entropy/Integral.lean` | The scalar integral of `x log x` and the resolvent sums it splits into |
+| `Anamnesis/Entropy/Product.lean` | `matLog` of a Kronecker product and `cmi` as a monotonicity gap |
+| `Anamnesis/Markov.lean` | `Markov`, its marginal law, and the partial traces as channels |
+| `Anamnesis/Petz/Resolvent.lean` | The two resolvent operator inequalities and the necessity of the defect term |
+| `Anamnesis/Petz/Modular.lean` | `Delta`, `contraction`, and monotonicity of the resolvent form |
+| `Anamnesis/Petz/Transfer.lean` | Spectral separation, projection transfer, and the Petz fixed point |
+| `Anamnesis/Petz/Monotone.lean` | `relEntropy_map_le` and `petzMap_apply_eq_of_relEntropy_eq` |
+| `Anamnesis/Petz/Marginal.lean` | The Petz map of the two tripartite partial traces, in both orders |
+| `Anamnesis/Bridge.lean` | Strong subadditivity and `Markov ρ ↔ cmi ρ = 0` |
+| `Anamnesis/Completion.lean` | The conditional law, `MarkovCompletion`, `markovEquiv`, and the entropy gap |
 | `Anamnesis/Models/FairBits.lean` | The independent/correlated control with a constant `B` in a two-element index |
 | `Anamnesis/Models/FairBitsRecovery.lean` | The singular-support boundary certificate on the fair-bit datum |
 | `Anamnesis/Models/Bell.lean` | The Bell datum: overlap agreement with an empty completion fiber |
+| `Anamnesis/Models/WState.lean` | The W datum: the exact `1/4` and `1/6` entries and failure of normality |
+| `Anamnesis/Models/WStateFiber.lean` | The W separation: a nonempty completion fiber and an empty Markov fiber |
 | `Anamnesis/Status.lean` | Typed manifest mirroring every load-bearing claim below |
 | `scripts/witnesses.py` | Exact sympy arithmetic for the W-state certificate and the singular-support branch |
 
@@ -531,6 +552,409 @@ as `IsEmpty (Completion bellDatum)`, and
 surjectivity of `compare` at `Fin 2` and as the failure of overlap agreement to
 supply a joint state. No monogamy slogan is invoked.
 
+## Operational Markovness
+
+`Anamnesis.Markov ρ` says that some channel rebuilds `ρ` from its own `AB`
+observation:
+
+```lean
+∃ R : Matrix ιB ιB ℂ →ₗ[ℂ] Matrix (ιB × ιC) (ιB × ιC) ℂ,
+  IsChannel R ∧ ampliate ιA R (marginalAB ρ).val = ρ.val
+```
+
+The channel is existentially quantified and is not part of the data, and the
+predicate carries no algebraic test. `Anamnesis.markov_marginal_law` is the law,
+not a field: any `R` with `ampliate ιA R (marginalAB ρ).val = ρ.val` satisfies
+`R (marginalB ρ).val = (marginalBC ρ).val`. It follows from
+`Anamnesis.traceLeft_ampliate`, the naturality square
+`Tr_E ∘ (id_E ⊗ Φ) = Φ ∘ Tr_E`. `Anamnesis.markov_recover_of_marginalAB` says a
+datum whose reconstruction carries the supplied `AB` observation reconstructs to
+a Markov state, witnessed by the full recovery channel `petzChannel d` of the
+previous section.
+
+The channel bookkeeping the entropy route consumes is proved here.
+`Anamnesis.ampliate_kronecker` computes an ampliation on a product,
+`Anamnesis.ampliate_ampliate` identifies a twice-ampliated map with a single
+ampliation by the product ancilla, and
+`Anamnesis.IsCompletelyPositive.ampliate` and `Anamnesis.IsChannel.ampliate`
+carry complete positivity and the channel property along an ampliation by an
+arbitrary finite ancilla.
+
+The partial traces are channels. `Anamnesis.isChannel_traceRightₗ` and
+`Anamnesis.isChannel_traceLeftₗ` are the binary statements, and
+`Anamnesis.isChannel_traceAₗ` and `Anamnesis.isChannel_traceCₗ` the tripartite
+ones, for the bundled `ℂ`-linear maps `Anamnesis.traceAₗ` and
+`Anamnesis.traceCₗ`, which compute as `traceA` and `traceC` by
+`traceAₗ_apply` and `traceCₗ_apply`. Complete positivity is proved by exhibiting
+each ampliation as a partial trace of a reindexed matrix, not through a Kraus
+decomposition.
+
+## Entropy
+
+`Anamnesis.vonNeumannEntropy` is spectral, with eigenvalues counted with
+multiplicity, natural logarithms, and the convention `0 log 0 = 0`:
+
+```lean
+vonNeumannEntropy ρ = ∑ i, Real.negMulLog (ρ.isHermitian.eigenvalues i)
+```
+
+The convention is mathlib's `Real.negMulLog_zero` and needs no side agreement.
+The eigenvalue bounds are `Anamnesis.Density.eigenvalues_nonneg` from positive
+semidefiniteness, `Anamnesis.Density.sum_eigenvalues` from unit trace, and
+`Anamnesis.Density.eigenvalues_le_one` from the two together; they give
+`Anamnesis.vonNeumannEntropy_nonneg`. `Anamnesis.matLog` is the continuous
+functional calculus of `Real.log`, so `log 0 = 0`, and
+`Anamnesis.vonNeumannEntropy_eq_neg_trace` is the trace form
+`S(ρ) = -Tr (ρ log ρ)`. A pure state has zero entropy, by
+`Anamnesis.vonNeumannEntropy_of_isPure`, and entropy is a spectral invariant,
+by `Anamnesis.vonNeumannEntropy_submatrix_equiv`, so reindexing the matrix
+changes nothing.
+
+`Anamnesis.cmi` is conditional mutual information, built from the four actual
+marginals of the state:
+
+```lean
+cmi ρ = vonNeumannEntropy (marginalAB ρ) + vonNeumannEntropy (marginalBC ρ)
+  - vonNeumannEntropy (marginalB ρ) - vonNeumannEntropy ρ
+```
+
+`Anamnesis.relEntropy ρ σ` is Umegaki relative entropy
+`(ρ * (matLog ρ - matLog σ)).trace.re`, a real number for every pair of
+matrices. It is finite-valued by construction, with no `EReal` or `ℝ≥0∞`
+encoding, and it is meaningful only on pairs with support inclusion: every
+application below discharges `SuppLE` explicitly, and `relEntropy_self` records
+that it vanishes on the diagonal.
+
+The spectral pairing formula is proved through the transition weights
+`Anamnesis.overlapWeight hρ hσ i j = |⟨u_i, v_j⟩|²` between the two eigenbases.
+They are doubly stochastic, by `Anamnesis.sum_overlapWeight_left` and
+`Anamnesis.sum_overlapWeight_right`; they diagonalize every trace pairing of two
+functional calculi, by `Anamnesis.trace_cfc_mul_cfc`; and they vanish across a
+support inclusion, by `Anamnesis.overlapWeight_eq_zero`, which needs
+`ρ * supportProj hσ = ρ`. The consequence is
+`Anamnesis.relEntropy_eq_sum`, for positive semidefinite `ρ` and `σ`:
+
+```lean
+relEntropy ρ σ = ∑ i, ∑ j, overlapWeight hρ hσ i j
+  * (hρ.eigenvalues i * (Real.log (hρ.eigenvalues i) - Real.log (hσ.eigenvalues j)))
+```
+
+The identity itself is unconditional; support inclusion is what makes the
+right-hand side the intended finite quantity, since it kills exactly the terms
+where the second logarithm would be a logarithm of zero.
+
+## Support inclusion
+
+`Anamnesis.SuppLE ρ σ` is `supp ρ ⊆ supp σ` written as kernel inclusion, with no
+reference to a subspace:
+
+```lean
+SuppLE ρ σ = ∀ v, σ *ᵥ v = 0 → ρ *ᵥ v = 0
+```
+
+For Hermitian `σ` it is the algebraic condition `ρ * supportProj hσ = ρ`, by
+`Anamnesis.suppLE_iff_mul_supportProj`, and for Hermitian `ρ` the mirrored
+`supportProj hσ * ρ = ρ` follows, by `Anamnesis.SuppLE.supportProj_mul`. It is
+inclusion of the support projections in the Loewner order, by
+`Anamnesis.SuppLE.supportProj_le`. `Anamnesis.SuppLE.exists_le_smul` upgrades it
+to Loewner domination: for positive semidefinite `ρ` and `σ` there is a `c ≥ 0`
+with `c • σ - ρ` positive semidefinite. That domination is what makes
+`Anamnesis.SuppLE.map` true: support inclusion transfers along any linear map
+sending positive semidefinite matrices to positive semidefinite matrices, which
+is all a channel is used for here.
+
+The two spectral operators split across a Kronecker product, by
+`Anamnesis.supportProj_kronecker` and `Anamnesis.invSqrt_kronecker` for positive
+semidefinite factors, and commute with reindexing along an equivalence, by
+`Anamnesis.supportProj_submatrix_equiv` and
+`Anamnesis.invSqrt_submatrix_equiv`. Support inclusion itself is stable under
+both, by `Anamnesis.suppLE_kronecker` and `Anamnesis.suppLE_submatrix_equiv`.
+`Anamnesis.suppLE_kronecker_marginals` places a positive semidefinite matrix on
+a product inside the product of the supports of its two marginals; it is the
+single lemma behind every reference-state support hypothesis below.
+
+`Anamnesis.cfc_unitary_conj_diagonal` evaluates the continuous functional
+calculus through an arbitrary unitary diagonalization rather than the canonical
+one, by Lagrange interpolation on the finite real spectrum.
+`Anamnesis.cfc_diagonal` and `Anamnesis.cfc_kronecker` are its two
+specializations, and the second is what computes a function of a Kronecker
+product on the product eigenbasis.
+
+## Adjoints, Schwarz maps, and the Petz map
+
+`Anamnesis.hsInner X Y = Tr (Xᴴ Y)` is the Hilbert–Schmidt pairing and
+`Anamnesis.vec` is the vectorization `X ↦ fun (i, j) => X i j`, an isometry for
+it. `Anamnesis.vecOf` is the matrix of a linear map on matrices in the standard
+basis, and `Anamnesis.hsAdjoint Φ` is the Hilbert–Schmidt adjoint, characterized
+by `Anamnesis.hsInner_hsAdjoint`, `⟨Φ† Y, X⟩ = ⟨Y, Φ X⟩`, unique with that
+property by `Anamnesis.hsAdjoint_unique`, and represented by the conjugate
+transpose of `vecOf` by `Anamnesis.vecOf_hsAdjoint`.
+
+`Anamnesis.hsAdjoint_one_iff` says unitality of the adjoint is exactly trace
+preservation of the map, so the adjoint of a channel is unital.
+`Anamnesis.hsAdjoint_posSemidef` transfers positivity to the adjoint and
+`Anamnesis.IsCompletelyPositive.hsAdjoint` transfers complete positivity, both
+without extracting a Kraus family, by way of
+`Anamnesis.ampliate_hsAdjoint`, `(id_E ⊗ Φ)† = id_E ⊗ Φ†`.
+`Anamnesis.kadison_schwarz` is the inequality
+`Ψ(Yᴴ Y) - Ψ(Y)ᴴ Ψ(Y) ≥ 0` for a unital 2-positive `Ψ`, and
+`Anamnesis.IsChannel.hsAdjoint_schwarz` is its consequence for the adjoint of a
+channel, with `Anamnesis.IsChannel.hsAdjoint_schwarz'` the mirrored order. The
+adjoints of the two binary partial traces are the identity extensions, by
+`Anamnesis.hsAdjoint_traceRightₗ` and `Anamnesis.hsAdjoint_traceLeftₗ_apply`.
+
+`Anamnesis.petzMap Φ σ hΦσ` is the Petz map of `Φ` at the reference state `σ`,
+computed by `Anamnesis.petzMap_apply`:
+
+```text
+Φ*_σ(Y) = σ^{1/2} Φ†(( Φσ)^{-1/2} Y (Φσ)^{-1/2}) σ^{1/2}
+```
+
+with the pseudo-inverse square root of the support layer, so no invertibility of
+`Φ σ` is required. It is completely positive whenever `Φ` is, by
+`Anamnesis.petzMap_isCompletelyPositive`, and it fixes the reference state
+unconditionally for a channel, by `Anamnesis.petzMap_map_self`. The one
+ingredient of that fixed point is
+`Anamnesis.IsChannel.hsAdjoint_supportProj_mul_sqrt`,
+`Φ†((Φσ)^0) σ^{1/2} = σ^{1/2}`, which holds because `Φ` preserves the trace.
+
+## Monotonicity of relative entropy and canonical recovery
+
+The route is one inequality between two quadratic forms on the Hilbert–Schmidt
+space, together with the case where it vanishes. `Anamnesis.Delta hσ ρ` is the
+relative modular operator `Z ↦ ρ Z σ⁻¹`, which on the vectorized space is the
+ordinary Kronecker matrix `ρ ⊗ₖ (pinv hσ)ᵀ` with `Anamnesis.pinv` the spectral
+pseudo-inverse; it is positive semidefinite with no invertibility hypothesis, by
+`Anamnesis.Delta_posSemidef`. `Anamnesis.contraction Φ σ hΦσ` is the matrix of
+`X ↦ Φ†(X (Φσ)^{-1/2}) σ^{1/2}`. Trace preservation, not invertibility of
+`Φ σ`, gives `Anamnesis.contraction_mulVec_vec_sqrt`,
+`V (Φσ)^{1/2} = σ^{1/2}`, and
+`Anamnesis.conjTranspose_contraction_mulVec_vec_sqrt`, `Vᴴ σ^{1/2} = (Φσ)^{1/2}`.
+Kadison–Schwarz gives `Anamnesis.contraction_contractive`, `Vᴴ V ≤ 1`, and
+`Anamnesis.posSemidef_Delta_sub_conj`, `Vᴴ Δ V ≤ Δ'`, for a pair with support
+inclusion. `Anamnesis.posSemidef_resolvent_jensen` is the operator Jensen
+inequality for the resolvent family `φ_t(x) = -x/(x + t)` at a contraction,
+
+```text
+t (Vᴴ X V + t)⁻¹ ≤ t Vᴴ (X + t)⁻¹ V + (1 - Vᴴ V),
+```
+
+proved from Cauchy–Schwarz for the form of a positive semidefinite matrix rather
+than imported in general form. The additive defect is `φ_t(0) = 0` at work, and
+it is load-bearing: `Anamnesis.exists_not_posSemidef_resolvent_jensen_of_no_defect`
+is the formal witness that dropping it makes the inequality false for
+`x ↦ (x + t)⁻¹`, which does not vanish at `0`.
+`Anamnesis.posSemidef_inv_sub_inv` is antitonicity of the inverse, and the two
+combine in `Anamnesis.posSemidef_resolvent_compare`.
+
+`Anamnesis.integral_logKernel` is the scalar identity
+`a (log a - log b) = ∫_0^∞ a (a - b) / ((1 + t)(a + b t)) dt` for `a, b ≥ 0` with
+`a ≠ 0 → b ≠ 0`; the combined kernel is `O(t⁻²)` at infinity, whereas the two
+pieces it is the difference of are only `O(t⁻¹)`, so they may not be integrated
+apart. Summing it against the overlap weights and identifying the result with
+the resolvent form `Anamnesis.resolventForm` gives
+`Anamnesis.relEntropy_eq_integral`, a single ordinary scalar integral with no
+operator-valued integral anywhere. Monotonicity of the resolvent form under a
+channel is `Anamnesis.resolventForm_map_le`, and integrating it is
+`Anamnesis.relEntropy_map_le`:
+
+```lean
+relEntropy (Φ ρ) (Φ σ) ≤ relEntropy ρ σ
+```
+
+for `IsChannel Φ`, positive semidefinite `ρ` and `σ`, and `SuppLE ρ σ`.
+
+In the equality case the difference of the two integrands is nonnegative and has
+zero integral, so `Anamnesis.resolventForm_eq_of_relEntropy_eq` recovers equality
+of the resolvent forms at every `t > 0`, and
+`Anamnesis.resolvent_transfer_of_relEntropy_eq` turns each of those scalar
+equalities into the operator identity
+`Vᴴ (Δ + t)⁻¹ σ^{1/2} = (Δ' + t)⁻¹ (Φσ)^{1/2}`. Because `Δ` and `Δ'` are
+matrices their spectra are finite, so
+`Anamnesis.eq_zero_of_forall_sum_inv_add_smul` separates that family into the
+individual spectral projections; the contraction transfers each of them, the
+square-root function on the finite spectral set gives
+`Φ†((Φρ)^{1/2} (Φσ)^{-1/2}) σ^{1/2} = ρ^{1/2}`, and the Schwarz defect of the
+compressed adjoint at that one element is annihilated by a trace identity. The
+conclusion is `Anamnesis.petzMap_apply_eq_of_relEntropy_eq`:
+
+```lean
+relEntropy (Φ ρ) (Φ σ) = relEntropy ρ σ → petzMap Φ σ hΦσ (Φ ρ) = ρ
+```
+
+again for `IsChannel Φ`, positive semidefinite `ρ` and `σ`, and `SuppLE ρ σ`. No
+invertibility, no limit of faithful states, no Kraus or Stinespring
+decomposition, and no analytic continuation is used at any step.
+
+## The partial-trace specialization
+
+The adjoints of the two tripartite partial traces are the identity extensions,
+by `Anamnesis.hsAdjoint_traceCₗ_apply`, `(Tr_C)† Y = extC Y`, and
+`Anamnesis.hsAdjoint_traceAₗ_apply`, `(Tr_A)† Y = extA Y`.
+
+At the reference state `ρ_A ⊗ ρ_BC` the Petz map of `Tr_C`, applied to the `AB`
+marginal, is the reconstruction of the state's own datum:
+`Anamnesis.petzMap_traceC_apply_marginalAB` says it equals `(recover (compare ρ)).val`,
+that is `Θ_d Θ_dᴴ`. The reference splits as a Kronecker product, so its square
+root and pseudo-inverse square root split by `sqrt_kronecker` and
+`invSqrt_kronecker`, and the `A` leg cancels to the support projection `P_A`,
+which acts as an identity on `extC (marginalAB ρ)` by
+`Anamnesis.extC_supportProj_containment`. That containment, not a cancellation
+of `ρ_A^{1/2} ρ_A^{-1/2}` to the identity, is what discharges a singular `ρ_A`.
+
+`Anamnesis.petzMap_traceA_apply_marginalBC` is the mirrored order `C — B — A`:
+at the reference state `ρ_AB ⊗ ρ_C` the Petz map of `Tr_A`, applied to the `BC`
+marginal, is `(Theta (compare ρ))ᴴ * Theta (compare ρ)`, with the `C` leg
+cancelling to `P_C` by `Anamnesis.extA_supportProj_containment`.
+
+The two reference states are stable under the corresponding partial traces, by
+`Anamnesis.traceC_marginalA_kronecker_marginalBC` and
+`Anamnesis.traceA_reindex_marginalAB_kronecker_marginalC`, which is what makes
+the images of the two pairs the pairs of the smaller order.
+
+## Strong subadditivity and the entropic bridge
+
+`Anamnesis.matLog_kronecker` computes `log (A ⊗ B)` as
+`(log A ⊗ 1 + 1 ⊗ log B)` compressed to `supportProj hA ⊗ supportProj hB`, for
+positive semidefinite `A` and `B`, and
+`Anamnesis.trace_mul_matLog_kronecker` turns the resulting trace pairing into the
+two marginal pairings for a state supported under the product. The consequence is
+`Anamnesis.relEntropy_marginal_kronecker`, `S(ρ ‖ ρ_L ⊗ ρ_R) = S(ρ_L) + S(ρ_R) - S(ρ)`,
+and applying it in the two tensor orders gives
+`Anamnesis.cmi_eq_relEntropy_sub` and `Anamnesis.cmi_eq_relEntropy_sub'`: the
+same number `cmi ρ` is the monotonicity gap of `Tr_C` at
+`(ρ, ρ_A ⊗ ρ_BC)` and the monotonicity gap of `Tr_A` at `(ρ, ρ_AB ⊗ ρ_C)`. The
+support hypotheses are `Anamnesis.suppLE_marginalA_kronecker_marginalBC`,
+`Anamnesis.suppLE_marginalAB`,
+`Anamnesis.suppLE_reindex_marginalAB_kronecker_marginalC` and
+`Anamnesis.suppLE_marginalBC`, all instances of `suppLE_kronecker_marginals`.
+
+`Anamnesis.cmi_nonneg` is strong subadditivity, `0 ≤ cmi ρ` for every joint
+state. It is monotonicity of relative entropy under the channel `Tr_C` at that
+pair, and nothing else: no Lieb concavity, no operator integral representation of
+`-log`.
+
+`Anamnesis.Markov.cmi_eq_zero` runs the same theorem along a witnessing recovery
+channel in the opposite direction, using `IsChannel.ampliate` and the marginal
+law, giving `cmi ρ ≤ 0`. The converse uses canonical Petz recovery. Vanishing
+`cmi` is equality in monotonicity under `Tr_C`, so
+`Anamnesis.recover_compare_of_cmi_eq_zero` gives `recover (compare ρ) = ρ`, and
+equality under `Tr_A` gives the mirrored
+`Anamnesis.conjTranspose_mul_Theta_compare_of_cmi_eq_zero`,
+`(Theta (compare ρ))ᴴ * Theta (compare ρ) = ρ.val`. The two together are
+`Anamnesis.isStarNormal_Theta_compare_of_cmi_eq_zero`, and the first alone gives
+`Anamnesis.markov_of_cmi_eq_zero`, with `petzChannel (compare ρ)` as the witness.
+The bridge is `Anamnesis.markov_iff_cmi_eq_zero`:
+
+```lean
+Markov ρ ↔ cmi ρ = 0
+```
+
+## The Markov completion criterion
+
+`Anamnesis.marginalAB_recover_iff_isStarNormal` is the conditional `AB` marginal
+law, for every overlap-agreeing datum:
+
+```lean
+marginalAB (recover d) = d.sigma ↔ IsStarNormal (Theta d)
+```
+
+The reverse direction is algebraic, from the unconditional
+`traceC ((Theta d)ᴴ * Theta d) = d.sigma.val`. The forward direction uses both
+canonical recovery orders: the hypothesis makes `recover d` a completion of `d`
+and an operational Markov state, and the two orders then supply
+`Theta_d Theta_dᴴ = recover d = Theta_dᴴ Theta_d`. A zero partial trace of an
+arbitrary commutator does not imply normality, and none is used.
+
+`Anamnesis.compare_recover` and `Anamnesis.recover_compare` are the two round
+trips, `compare (recover d) = d` when `Theta d` is normal and
+`recover (compare ρ) = ρ` when `ρ` is Markov, and `Anamnesis.markov_recover`
+says a normal datum reconstructs to a Markov state.
+
+`Anamnesis.MarkovCompletion d` is `{ρ : Completion d // Markov ρ.val}`, the
+Markov subtype of the actual completion fiber. Every one of its elements is the
+reconstruction, by `Anamnesis.markovCompletion_val_eq_recover`, so
+`Anamnesis.markovCompletion_subsingleton` holds unconditionally: a datum has at
+most one Markov completion, whether or not it has one. It has one exactly under
+the normality test, by
+`Anamnesis.markovCompletion_nonempty_iff_isStarNormal`, and exactly one by
+`Anamnesis.nonempty_unique_markovCompletion_iff`.
+`Anamnesis.exists_markov_completion_iff` is the pointwise form,
+
+```lean
+(∃ ρ, compare ρ = d ∧ Markov ρ) ↔ IsStarNormal (Theta d)
+```
+
+and `Anamnesis.markovEquiv` packages it as an equivalence between Markov joint
+states and data with a normal recovery operator, whose forward map is the actual
+comparison and whose inverse is the actual reconstruction, by
+`markovEquiv_apply_coe` and `markovEquiv_symm_apply_coe`. Equality throughout is
+equality of matrices.
+
+Failure of the test says that no Markov completion exists. It says nothing about
+the ordinary completion fiber, which the W datum below shows can be nonempty.
+
+## The entropy gap
+
+For a datum with `IsStarNormal (Theta d)` and any `ρ : Completion d`, that is
+over the whole ordinary completion fiber and not only its Markov subtype, three
+statements hold. `Anamnesis.entropy_gap` is the exact law
+
+```lean
+vonNeumannEntropy (recover d) - vonNeumannEntropy ρ.val = cmi ρ.val
+```
+
+`Anamnesis.entropy_le_recover` is the maximum property
+`vonNeumannEntropy ρ.val ≤ vonNeumannEntropy (recover d)`, from the gap and
+`cmi_nonneg`, and `Anamnesis.entropy_eq_recover_iff` is the equality case,
+`vonNeumannEntropy ρ.val = vonNeumannEntropy (recover d) ↔ ρ.val = recover d`,
+from the gap, the entropic bridge and Markov-fiber uniqueness. The gap itself
+rests on `Anamnesis.cmi_recover`, `cmi (recover d) = 0`, and on the observation
+that over a fixed fiber `cmi` depends on the joint state only through its own
+entropy. No optimization algorithm appears.
+
+## The W-state separation
+
+`Anamnesis.Models.wState` is the three-qubit W state `|W⟩⟨W|` of the vector
+`(|001⟩ + |010⟩ + |100⟩)/√3` on `Fin 2 × Fin 2 × Fin 2`, pure by
+`Anamnesis.Models.isPure_wState`. Its two supplied observations are the same
+two-qubit state, `Anamnesis.Models.wMarginal`, with value `1/3` at `(00, 00)` and
+on the `01, 10` block and `0` elsewhere; that is
+`Anamnesis.Models.marginalAB_wState` and `marginalBC_wState`. So
+`Anamnesis.Models.wDatum` is a datum of the production `Datum` type and
+`Anamnesis.Models.compare_wState` says `compare wState = wDatum`, hence
+`Anamnesis.Models.nonempty_completion_wDatum`: the fiber contains the W state.
+
+The certificate is read off the production definitions. The overlap state is
+`Anamnesis.Models.gamma_wDatum`, `diag (2/3, 1/3)`; the production `sqrt` of the
+common observation is `Anamnesis.Models.sqrt_wMarginal`, with `√3/3` at
+`(00, 00)` and `√6/6` on the `01, 10` block; and the production `invSqrt` of the
+overlap state is `Anamnesis.Models.invSqrt_gamma_wDatum`, `diag (√6/2, √3)`.
+Substituting them into `Theta` gives the proposal's two exact entries,
+`Anamnesis.Models.Theta_mul_conjTranspose_wDatum_001`:
+
+```text
+(Theta wDatum * (Theta wDatum)ᴴ) 001 001 = 1/4
+```
+
+and `Anamnesis.Models.conjTranspose_mul_Theta_wDatum_001`:
+
+```text
+((Theta wDatum)ᴴ * Theta wDatum) 001 001 = 1/6
+```
+
+The two disagree, so `Anamnesis.Models.not_isStarNormal_Theta_wDatum` holds.
+With the criterion, `Anamnesis.Models.w_markovCompletion_isEmpty` empties the
+Markov subfiber and `Anamnesis.Models.w_separation` states the separation,
+
+```lean
+Nonempty (Completion wDatum) ∧ IsEmpty (MarkovCompletion wDatum)
+```
+
+`Anamnesis.Models.not_markov_wState` and
+`Anamnesis.Models.cmi_wState_ne_zero` are the same failure seen at the W state
+itself.
+
 ## What is not claimed
 
 The fair-bit control establishes exactly this: two distinct joint states with the
@@ -538,20 +962,29 @@ same observation datum, one of which is classically conditionally independent an
 one of which is not. It does not say that either is a Markov state, or that any
 reconstruction selects one of them.
 
-The `AB` marginal of `recover d` is not proved. `marginalBC (recover d) = d.tau`
-holds unconditionally, and `traceC ((Theta d)ᴴ * Theta d) = d.sigma.val` is its
-mirror, but `marginalAB (recover d) = d.sigma` is a conditional law and is not
-established here. Its equivalence with normality of `Theta d` is a later
-obligation. Nothing above says that `recover d` is a completion of `d`.
+`marginalAB (recover d) = d.sigma` is a conditional law, equivalent to normality
+of `Theta d`, and holds for no other data. Where the test fails, `recover d` is
+still a lawful state with the unconditional `BC` law, and it is not a completion
+of `d`.
 
-Nothing in the repository defines or proves operational quantum Markovness, a
-Markov criterion, von Neumann entropy, or conditional mutual information. No
-uniqueness statement is proved: not uniqueness of a completion, and not
-uniqueness of a recovery channel. The behavior of `petzChannel` outside the
-support of the overlap is a stated choice of this development, fixed from the
-supplied `τ_BC`, and nothing is claimed about which channels are forced. The
-W-state control is not built. The equivalence between classical conditional
-independence and Markovness of the diagonal embedding is a later obligation.
+Uniqueness is proved for the completion and not for the channel. At most one
+Markov completion of a datum exists, but the behavior of `petzChannel` outside
+the support of the overlap is a stated choice of this development, fixed from
+the supplied `τ_BC`, and nothing is claimed about which channels are forced. A
+unique Markov completion need not be the actual joint state that produced the
+observations.
+
+The relative entropy `relEntropy ρ σ` is a real number for every pair of
+matrices, but only its restriction to pairs with `SuppLE ρ σ` carries the
+intended meaning; every theorem above supplies that hypothesis, and no statement
+here extends to pairs without it.
+
+The equivalence between classical conditional independence and Markovness of the
+diagonal embedding, the specialization of `recover` to the classical gluing, the
+local-unitary and reindexing transport laws, and the two remaining controls of
+the proposal are later obligations. No algorithm for maximizing entropy over
+quantum marginal constraints is supplied, and no general quantum marginal
+decision procedure is claimed.
 
 ## Dependencies
 
@@ -597,7 +1030,7 @@ running the flake checks.
 ## Status
 
 `Anamnesis/Status.lean` restates every load-bearing mathematical claim above as
-an `example` with an explicit type, 223 of them at this revision, at the
+an `example` with an explicit type, 368 of them at this revision, at the
 generality this README advertises: arbitrary finite index types for the generic
 statements, and the concrete `Bool` and `Fin 2` indices for the controls. Its
 section headings match the headings above.

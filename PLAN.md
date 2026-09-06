@@ -729,40 +729,40 @@ Section numbers in the first column are PROPOSAL sections.
 | --- | --- | --- | --- |
 | Density operator type `D(H)`: `PosSemidef` and `trace = 1`, unnormalized trace with `Tr(I) = dim H` (4) | No source states this; `Matrix.PosSemidef` and `Matrix.trace_one` give `trace 1 = Fintype.card n`, matching the convention | LOCAL | N1 |
 | Partial traces `Tr_A`, `Tr_B`, `Tr_C` on `Matrix (a × b × c)`, their computation laws, trace preservation (4, 5) | HJPW section III writes `T = id_AB ⊗ Tr`; no formal source, and mathlib has no partial trace | LOCAL | N1 |
-| Channel naturality `Tr_A ∘ (id_A ⊗ R) = R ∘ Tr_A` (4, 5) | Same: used silently by HJPW section III and by route (b) step 1, stated nowhere. It is a statement about `ampliate`, which C11 places in `Channel.lean`, so it lands with the channel layer rather than with the partial traces | LOCAL | N2 |
+| Channel naturality `Tr_A ∘ (id_A ⊗ R) = R ∘ Tr_A` (4, 5) | Same: used silently by HJPW section III and by route (b) step 1, stated nowhere. It is a statement about `ampliate`, which C11 places in `Channel.lean`, so it lands with the channel layer rather than with the partial traces. It is stated for the binary ancilla, `traceLeft (ampliate ιE Φ M) = Φ (traceLeft M)`, and its consumer is the marginal law, so it sits in `Markov.lean` | LOCAL, implemented as `traceLeft_ampliate` | N3 |
 | Overlap agreement set `P` as a pullback of the two maps into `D(H_B)` (4) | Amalgam `Function.Pullback`, `mk`, `comm` | AVAILABLE (Amalgam) | N1 |
 | `Completion(d)` identified with the generic comparison fiber, both marginal equations visible (4) | Amalgam `Function.Pullback.lift`, `fiberLiftEquiv`, `nonempty_fiber_lift_iff`, `subsingleton_fiber_lift_iff` | AVAILABLE (Amalgam) plus LOCAL glue | N1 |
 | Tensor associators, swaps, identity extension, fixed order `A,B,C` (4, 8) | `Matrix.kronecker`, `mul_kronecker_mul`, `kronecker_assoc`, `trace_kronecker`, `kroneckerMap_reindex` | AVAILABLE in part, plus LOCAL | N1, N2 |
-| `Markov rho` defined operationally by an existential CPTP `R : B(H_B) → B(H_BC)` with `rho = (id_A ⊗ R)(rho_AB)` (5) | HJPW eq (11); DGMM Definition 2; DGM Definition 4.1. All three use the same operational definition with no hypotheses | LOCAL (definition) | N3 |
-| The `R(rho_B) = rho_BC` law (5) | DGM section 4, the sentence after Definition 4.1, stated without proof | LOCAL | N3 |
-| von Neumann entropy `S(rho) = -∑ λ_i log λ_i`, natural logs, `0 log 0 = 0` (5) | HJPW section I. mathlib has no von Neumann entropy; ingredients are `Matrix.IsHermitian.eigenvalues`, `Real.negMulLog`, `trace_eq_sum_eigenvalues` | LOCAL | N3 |
-| Finite-valued Umegaki relative entropy on pairs with support inclusion (3, 5) | HJPW section III; DGM Definition B.1. Their general definitions use `+∞` outside this domain; the chosen local interface restricts to the finite domain. mathlib has only the classical measure-theoretic `klDiv` | LOCAL | N3 |
-| `0 ≤ cmi rho`, strong subadditivity (5) | Lieb–Ruskai 1973, HJPW eq (1); no formal source. Obtained here as the row below at `Phi = Tr_C`, `rho = rho_ABC`, `sigma = rho_A ⊗ rho_BC`, plus HJPW eqs (4), (5), (6). It is not a separate theorem and needs no separate infrastructure: no Lieb concavity, no parallel-sum concavity, no operator integral | LOCAL given the row below | N3 |
-| Monotonicity of relative entropy under a CPTP map (5, prerequisite) | HMPB Theorem 4.3 at `f(x) = x log x`, with the representing measure supplied by HMPB Example 8.3(i). Hypotheses: `Phi` trace preserving with `Phi^*` a Schwarz map, and `supp rho ⊆ supp sigma`; no invertibility. Its inputs are the scalar integral representation of `x log x`, the contraction `V` of HMPB eq (4.1), and operator convexity of `phi_t`. HJPW eq (7) and DGM Theorem B.1 state the same result without proof | LOCAL-HEAVY | N3 |
-| Entropy bridge forward, `Markov rho → cmi rho = 0` (5) | HJPW section V, eq (11) with eqs (4), (5), (6), (7); DGMM Proposition 2, citing HJPW; DGM Lemma 4.1 (1 ⇔ 2), which assumes `rho_ABC` invertible | LOCAL-HEAVY | N3 |
-| Entropy bridge reverse, `cmi rho = 0 → Markov rho` (5) | HMPB Theorem 5.1, the chain (iv) ⟹ (v) ⟹ (vi) ⟹ (x). Hypotheses: `supp rho ⊆ supp sigma` and `Tr Phi(sigma) = Tr sigma`; no invertibility. Its support condition (5.4) is met outright, because the representing measure of `x log x` is Lebesgue measure on `(0, ∞)` by HMPB Example 8.3(i). HJPW Theorem 3 states the same conclusion and attributes it to Petz 1986/1988 without proof; its eq (8) is likewise asserted only on the support of `T sigma` | LOCAL-HEAVY | N3 |
-| Canonical Petz recovery: the recovering channel is the one built from `rho`'s own marginals (3, 5, 6) | HMPB Theorem 5.1 condition (x), `Phi^*_sigma(Phi rho) = rho` for the Petz map of HMPB eq (3.2), specialized by route (c) lemma 20: at `Phi = Tr_C` and `sigma = rho_A ⊗ rho_BC` that map factorizes as `Ad_{P_A} ⊗ R_d^0`, with `R_d^0` the PROPOSAL section 6 formula built from `rho_B` and `rho_BC`. Same statement as HJPW eqs (8), (10), (11), `R̂(X) = rho_BC^{1/2}((rho_B^{-1/2} X rho_B^{-1/2}) ⊗ I_C) rho_BC^{1/2}`; DGMM eq (10); DGM Lemma 4.1 item 3, the last two under invertibility | LOCAL given the two rows above, plus the Kronecker factorization of pseudo-inverse square roots | N3 |
+| `Markov rho` defined operationally by an existential CPTP `R : B(H_B) → B(H_BC)` with `rho = (id_A ⊗ R)(rho_AB)` (5) | HJPW eq (11); DGMM Definition 2; DGM Definition 4.1. All three use the same operational definition with no hypotheses | LOCAL, implemented as `Markov` | N3 |
+| The `R(rho_B) = rho_BC` law (5) | DGM section 4, the sentence after Definition 4.1, stated without proof | LOCAL, implemented as `markov_marginal_law` | N3 |
+| von Neumann entropy `S(rho) = -∑ λ_i log λ_i`, natural logs, `0 log 0 = 0` (5) | HJPW section I. mathlib has no von Neumann entropy; ingredients are `Matrix.IsHermitian.eigenvalues`, `Real.negMulLog`, `trace_eq_sum_eigenvalues` | LOCAL, implemented as `vonNeumannEntropy`, with `vonNeumannEntropy_nonneg` and `vonNeumannEntropy_eq_neg_trace` | N3 |
+| Finite-valued Umegaki relative entropy on pairs with support inclusion (3, 5) | HJPW section III; DGM Definition B.1. Their general definitions use `+∞` outside this domain; the chosen local interface restricts to the finite domain. mathlib has only the classical measure-theoretic `klDiv` | LOCAL, implemented as `relEntropy`, with `SuppLE` the inclusion and `relEntropy_eq_sum` the trace-log meaning | N3 |
+| `0 ≤ cmi rho`, strong subadditivity (5) | Lieb–Ruskai 1973, HJPW eq (1); no formal source. Obtained here as the row below at `Phi = Tr_C`, `rho = rho_ABC`, `sigma = rho_A ⊗ rho_BC`, plus HJPW eqs (4), (5), (6). It is not a separate theorem and needs no separate infrastructure: no Lieb concavity, no parallel-sum concavity, no operator integral | LOCAL, implemented as `cmi_nonneg` | N3 |
+| Monotonicity of relative entropy under a CPTP map (5, prerequisite) | HMPB Theorem 4.3 at `f(x) = x log x`, with the representing measure supplied by HMPB Example 8.3(i). Hypotheses: `Phi` trace preserving with `Phi^*` a Schwarz map, and `supp rho ⊆ supp sigma`; no invertibility. Its inputs are the scalar integral representation of `x log x`, the contraction `V` of HMPB eq (4.1), and operator convexity of `phi_t`. HJPW eq (7) and DGM Theorem B.1 state the same result without proof | LOCAL-HEAVY, implemented as `relEntropy_map_le` | N3 |
+| Entropy bridge forward, `Markov rho → cmi rho = 0` (5) | HJPW section V, eq (11) with eqs (4), (5), (6), (7); DGMM Proposition 2, citing HJPW; DGM Lemma 4.1 (1 ⇔ 2), which assumes `rho_ABC` invertible | LOCAL-HEAVY, implemented as `Markov.cmi_eq_zero` | N3 |
+| Entropy bridge reverse, `cmi rho = 0 → Markov rho` (5) | HMPB Theorem 5.1, the chain (iv) ⟹ (v) ⟹ (vi) ⟹ (x). Hypotheses: `supp rho ⊆ supp sigma` and `Tr Phi(sigma) = Tr sigma`; no invertibility. Its support condition (5.4) is met outright, because the representing measure of `x log x` is Lebesgue measure on `(0, ∞)` by HMPB Example 8.3(i). HJPW Theorem 3 states the same conclusion and attributes it to Petz 1986/1988 without proof; its eq (8) is likewise asserted only on the support of `T sigma` | LOCAL-HEAVY, implemented as `markov_of_cmi_eq_zero`, with `markov_iff_cmi_eq_zero` the biconditional | N3 |
+| Canonical Petz recovery: the recovering channel is the one built from `rho`'s own marginals (3, 5, 6) | HMPB Theorem 5.1 condition (x), `Phi^*_sigma(Phi rho) = rho` for the Petz map of HMPB eq (3.2), specialized by route (c) lemma 20: at `Phi = Tr_C` and `sigma = rho_A ⊗ rho_BC` that map factorizes as `Ad_{P_A} ⊗ R_d^0`, with `R_d^0` the PROPOSAL section 6 formula built from `rho_B` and `rho_BC`. Same statement as HJPW eqs (8), (10), (11), `R̂(X) = rho_BC^{1/2}((rho_B^{-1/2} X rho_B^{-1/2}) ⊗ I_C) rho_BC^{1/2}`; DGMM eq (10); DGM Lemma 4.1 item 3, the last two under invertibility | LOCAL, implemented as `petzMap_apply_eq_of_relEntropy_eq` with the specialization `petzMap_traceC_apply_marginalAB` | N3 |
 | `Theta_d`, `r_d`, and the spectral `gamma_B^{-1/2}` (5) | DGMM Theorem 2 (`Theta_ABC = rho_BC^{1/2} rho_B^{-1/2} rho_AB^{1/2}`), eq (19) `rho = Theta Theta†`; DGM Lemma 4.2. Both write `rho_B^{-1/2}` as an inverse, not as a support-restricted spectral function | LOCAL | N2 |
-| Criterion, reverse: `Theta_d` normal → a Markov completion exists (5) | DGMM Theorem 2 (⇐), items (i)–(iii), eqs (19)–(22). Uses `rho_B^{-1/2} rho_B rho_B^{-1/2} = I` (eq 21), an invertibility step, and cites CPTP-ness of the Petz map to Sutter rather than proving it | LOCAL | N3 |
-| Criterion, forward: a Markov completion exists → `Theta_d` normal (5) | Not DGMM Theorem 2 (⇒). Route (c) lemmas 21 and 22: `Markov rho` gives `cmi rho = 0` by route (b), and canonical recovery applied in the orders `A—B—C` and `C—B—A` gives `rho = Theta_d Theta_d*` and `rho = Theta_d* Theta_d`. DGMM's own proof runs through HJPW Theorem 6 and Koashi–Imoto and its eq (17) drops a factor, the direct sum carrying `p_j^{1/2}` rather than `p_j`; it is not used | LOCAL given canonical recovery | N3 |
-| The completion is `r_d` and is unique among Markov completions (5) | Asserted by DGMM Theorem 2 and DGM Lemma 4.2; neither paper proves uniqueness in the Markov class. Proved here as a corollary of canonical recovery: every Markov `rho` with `compare rho = d` equals `Theta_d Theta_d* = r_d` by route (c) lemma 21, and `r_d` is a function of `d` alone | LOCAL given canonical recovery | N3 |
-| Round trips `compare (recover d) = d` and `recover (compare rho) = rho` for Markov `rho` (5) | Not stated in any source in this form; follows from the criterion plus the marginal laws | LOCAL | N3 |
-| Markov fiber is always a subsingleton, nonempty exactly under the test (5) | Not in the sources; the Amalgam fiber vocabulary applies. Subsingleton-ness is the row above and is unconditional. Nonemptiness under the test is DGMM Theorem 2 (⇐) corrected for singular `gamma_B`: `r_d` is a completion by the conditional law and `R_d` is CPTP, both LOCAL. Failure of the test asserts nothing about `Completion d` | LOCAL, given canonical recovery for the forward half | N3 |
-| Entropy-gap law `S(r_d) - S(rho) = cmi rho` for every `rho` in `Completion(d)` (5) | Implicit in DGMM section 3 and DGM Lemma 4.2; the identity is algebra once the marginals of `r_d` are known and `cmi (r_d) = 0` | LOCAL | N3 |
-| Maximum entropy in the fiber, `S(rho) ≤ S(r_d)` with equality iff `rho = r_d` (5) | DGMM Theorem 1; DGM Lemma 4.2, first sentence. Neither proves the equality case | LOCAL | N3 |
+| Criterion, reverse: `Theta_d` normal → a Markov completion exists (5) | DGMM Theorem 2 (⇐), items (i)–(iii), eqs (19)–(22). Uses `rho_B^{-1/2} rho_B rho_B^{-1/2} = I` (eq 21), an invertibility step, and cites CPTP-ness of the Petz map to Sutter rather than proving it | LOCAL, implemented as `markov_recover` and the reverse half of `markovCompletion_nonempty_iff_isStarNormal` | N3 |
+| Criterion, forward: a Markov completion exists → `Theta_d` normal (5) | Not DGMM Theorem 2 (⇒). Route (c) lemmas 21 and 22: `Markov rho` gives `cmi rho = 0` by route (b), and canonical recovery applied in the orders `A—B—C` and `C—B—A` gives `rho = Theta_d Theta_d*` and `rho = Theta_d* Theta_d`. DGMM's own proof runs through HJPW Theorem 6 and Koashi–Imoto and its eq (17) drops a factor, the direct sum carrying `p_j^{1/2}` rather than `p_j`; it is not used | LOCAL, implemented as `isStarNormal_Theta_compare_of_cmi_eq_zero`, from `recover_compare_of_cmi_eq_zero` and `conjTranspose_mul_Theta_compare_of_cmi_eq_zero` | N3 |
+| The completion is `r_d` and is unique among Markov completions (5) | Asserted by DGMM Theorem 2 and DGM Lemma 4.2; neither paper proves uniqueness in the Markov class. Proved here as a corollary of canonical recovery: every Markov `rho` with `compare rho = d` equals `Theta_d Theta_d* = r_d` by route (c) lemma 21, and `r_d` is a function of `d` alone | LOCAL, implemented as `markovCompletion_val_eq_recover` and `markovCompletion_subsingleton` | N3 |
+| Round trips `compare (recover d) = d` and `recover (compare rho) = rho` for Markov `rho` (5) | Not stated in any source in this form; follows from the criterion plus the marginal laws | LOCAL, implemented as `compare_recover` and `recover_compare`, packaged by `markovEquiv` | N3 |
+| Markov fiber is always a subsingleton, nonempty exactly under the test (5) | Not in the sources; the Amalgam fiber vocabulary applies. Subsingleton-ness is the row above and is unconditional. Nonemptiness under the test is DGMM Theorem 2 (⇐) corrected for singular `gamma_B`: `r_d` is a completion by the conditional law and `R_d` is CPTP, both LOCAL. Failure of the test asserts nothing about `Completion d` | LOCAL, implemented as `markovCompletion_subsingleton` and `markovCompletion_nonempty_iff_isStarNormal`, with `exists_markov_completion_iff` the pointwise form | N3 |
+| Entropy-gap law `S(r_d) - S(rho) = cmi rho` for every `rho` in `Completion(d)` (5) | Implicit in DGMM section 3 and DGM Lemma 4.2; the identity is algebra once the marginals of `r_d` are known and `cmi (r_d) = 0` | LOCAL, implemented as `entropy_gap`, from `cmi_recover` | N3 |
+| Maximum entropy in the fiber, `S(rho) ≤ S(r_d)` with equality iff `rho = r_d` (5) | DGMM Theorem 1; DGM Lemma 4.2, first sentence. Neither proves the equality case | LOCAL, implemented as `entropy_le_recover` and `entropy_eq_recover_iff` | N3 |
 | Support containments `sigma_AB = (I_A ⊗ P_B) sigma_AB (I_A ⊗ P_B)`, `tau_BC = (P_B ⊗ I_C) tau_BC (P_B ⊗ I_C)`, and their square-root forms (6) | Not stated in any source; both papers work under invertibility | LOCAL | N2 |
 | `gamma_B^{-1/2} gamma_B gamma_B^{-1/2} = P_B` (6) | Contradicts DGMM eq (21), which uses `= I` | LOCAL | N2 |
 | Complete positivity of `R_d^0` (6) | DGMM section 3 cites Sutter; DGM's Lemma 4.1 proof says complete positivity "comes for free from the Hermitianicity" of the square roots, which is not a proof | LOCAL | N2 |
 | Trace identity `Tr(R_d^0 X) = Tr(P_B X)`, so `R_d^0` is not trace preserving on the full algebra (6) | Absent from every source; both papers assert CPTP outright | LOCAL | N2 |
 | Full extension `R_d(X) = R_d^0(X) + Tr((I_B - P_B) X) tau_BC` is CPTP, agrees with `R_d^0` on `P_B X P_B`, `R_d(gamma_B) = tau_BC`, `(id_A ⊗ R_d)(sigma_AB) = r_d` (6) | HMPB Theorem 5.1, proof of (x)⟹(i), supplies the general trace supplement. Specialize its chosen output state to `tau_BC` and prove the displayed action laws | LOCAL | N2 |
 | Unconditional laws for `r_d`: positive semidefinite, `Tr r_d = 1`, `Tr_A r_d = tau_BC` (6) | DGMM Theorem 2 items (i), (ii), eq (21) | LOCAL | N2 |
-| Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`", the reverse direction here, which is algebraic. The forward direction `Tr_C r_d = sigma_AB → normal` is in no source. `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so its hypothesis yields `Tr_C(Theta Theta† - Theta† Theta) = 0`. For an arbitrary operator that partial-trace equation does not imply normality; the statement required here is not about arbitrary operators but about the constrained `Theta_d` of an overlap-agreeing datum, where the theorem asserts the two conditions are equivalent. The forward direction is obtained through route (c), canonical recovery in both tensor orders, so it is exactly as heavy as that route. Concretely: `Tr_C r_d = sigma_AB` together with the unconditional `Tr_A r_d = tau_BC` makes `r_d` a completion of `d`, and `r_d = (id_A ⊗ R_d)(Tr_C r_d)` with `R_d` CPTP makes it operationally Markov, so route (c) lemmas 21 and 22 apply to `rho := r_d` | LOCAL-HEAVY for the forward direction | N3 |
+| Conditional law `Tr_C(r_d) = sigma_AB ↔ Theta_d Theta_d† = Theta_d† Theta_d` (6) | DGMM eq (22) proves only "normal → `Tr_C(r_d) = sigma_AB`", the reverse direction here, which is algebraic. The forward direction `Tr_C r_d = sigma_AB → normal` is in no source. `Tr_C(Theta† Theta) = sigma_AB` holds unconditionally, so its hypothesis yields `Tr_C(Theta Theta† - Theta† Theta) = 0`. For an arbitrary operator that partial-trace equation does not imply normality; the statement required here is not about arbitrary operators but about the constrained `Theta_d` of an overlap-agreeing datum, where the theorem asserts the two conditions are equivalent. The forward direction is obtained through route (c), canonical recovery in both tensor orders, so it is exactly as heavy as that route. Concretely: `Tr_C r_d = sigma_AB` together with the unconditional `Tr_A r_d = tau_BC` makes `r_d` a completion of `d`, and `r_d = (id_A ⊗ R_d)(Tr_C r_d)` with `R_d` CPTP makes it operationally Markov, so route (c) lemmas 21 and 22 apply to `rho := r_d` | LOCAL-HEAVY for the forward direction, implemented as `marginalAB_recover_iff_isStarNormal` | N3 |
 | Classical gluing `p_*`, normalization, both marginals, conditional independence, uniqueness including zero mass (7) | HJPW Theorem 1 and eq (3), stated for `P_B(b) ≠ 0` and proved in three lines | LOCAL | N1 |
 | Diagonal embedding of distributions, `S(rho_P) = H(P)`, marginals to marginals (7) | HJPW section I, `rho_P = ∑ P(x)|x⟩⟨x|`, `Tr_Y rho_P = rho_{P|X}` | LOCAL | N1, N4 |
-| Classical conditional independence ↔ operational Markovness of the diagonal embedding (7) | HJPW Theorem 1 gives the classical half only; the bridge to the quantum operational definition is stated nowhere | LOCAL | N3, N4 |
+| Classical conditional independence ↔ operational Markovness of the diagonal embedding (7) | HJPW Theorem 1 gives the classical half only; the bridge to the quantum operational definition is stated nowhere | LOCAL | N4 |
 | Pure-marginal extension lemma: any extension of a pure `AB` state is that state tensored with a state on `C` (7) | Absent from all three sources | LOCAL | N2 |
 | Bell obstruction: two Bell marginals agree on a maximally mixed `B` yet `Completion` is empty (7) | Absent; follows from the extension lemma | LOCAL | N2 |
-| W-state certificate: the `001` diagonal entry of `Theta Theta*` is `1/4` and that of `Theta* Theta` is `1/6` (7) | PROPOSAL section 7's own calculation; DGMM Corollary 1 only reports a numerical search for such an example | LOCAL | N0 arithmetic, N3 in Lean |
+| W-state certificate: the `001` diagonal entry of `Theta Theta*` is `1/4` and that of `Theta* Theta` is `1/6` (7) | PROPOSAL section 7's own calculation; DGMM Corollary 1 only reports a numerical search for such an example | LOCAL, implemented as `Models.Theta_mul_conjTranspose_wDatum_001` and `Models.conjTranspose_mul_Theta_wDatum_001`, with `Models.w_separation` the consequence | N0 arithmetic, N3 in Lean |
 | Fourth control: constant `B`, two fair bits, one Markov and one non-Markov state with equal marginals (7) | Absent from the sources | LOCAL | N4 |
 | Transport and local-unitary invariance of comparison, criterion, reconstruction (8) | Absent; `Matrix.IsHermitian.eigenvectorUnitary` and `Matrix.IsUnit.posSemidef_star_left_conjugate_iff` (`LinearAlgebra/Matrix/PosDef.lean:392`) are the relevant mathlib tools | LOCAL | N4 |
 
@@ -1080,6 +1080,8 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     `*`-preserving (`Phi^*(Yᴴ) = Phi^*(Y)ᴴ`), and `Phi^*(I) = I` iff `Phi` is
     trace preserving. LOCAL, easy; the last is
     `Tr(Phi^*(I) X) = Tr(Phi X) = Tr X` for all `X`.
+    Implemented: `hsAdjoint`, `hsInner_hsAdjoint`, `hsAdjoint_unique`,
+    `hsAdjoint_conjTranspose`, `hsAdjoint_one_iff`, `IsChannel.hsAdjoint_one`.
 
 02. **Positivity transfers to the adjoint.** For linear `Psi` between matrix
     algebras, `Psi` is positive iff `Psi^*` is positive; consequently `Psi` is
@@ -1091,6 +1093,8 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     the step that removes Choi's theorem from the program**: complete
     positivity of `Phi^*` is obtained from complete positivity of `Phi`
     directly, with no Kraus operators.
+    Implemented: `hsAdjoint_posSemidef` and `IsCompletelyPositive.hsAdjoint`,
+    through `ampliate_hsAdjoint`.
 
 03. **Kadison–Schwarz.** If `Psi : M_m(C) →ₗ[C] M_n(C)` is unital and
     2-positive then `Psi(Yᴴ Y) ≥ Psi(Y)ᴴ Psi(Y)` for every `Y`. LOCAL,
@@ -1114,6 +1118,10 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     `Data/Matrix/ColumnRowPartitioned.lean:237`),
     `Matrix.posSemidef_self_mul_conjTranspose` (AVAILABLE,
     `LinearAlgebra/Matrix/PosDef.lean:365`).
+    Implemented: `kadison_schwarz`. The block bookkeeping is `ofBlockCol`,
+    `blockOf` and `conjTranspose_ofBlockCol_mul_mul`, which replace the
+    `fromBlocks` route with a two-index column of blocks; the Schur complement is
+    not needed once the conjugating column is chosen as `(1, -Psi Y)`.
 
 04. **`Phi^*` is a Schwarz map.** For `IsChannel Phi`, `Phi^*` is unital
     (lemma 1) and completely positive, hence 2-positive (lemma 2 with the C7
@@ -1121,6 +1129,8 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     `Phi^*(Yᴴ)Phi^*(Y) ≤ Phi^*(YᴴY)` (lemma 3). LOCAL. For `Phi = Tr_C` this is
     an equality, since `Phi^*(Y) = Y ⊗ I_C` is a unital `*`-algebra
     homomorphism (C6); lemmas 2 and 3 are then not used at all.
+    Implemented: `IsChannel.hsAdjoint_schwarz`, with the mirrored order
+    `IsChannel.hsAdjoint_schwarz'`.
 
 05. **Support monotonicity.** `supp rho ⊆ supp sigma` implies
     `supp Phi(rho) ⊆ supp Phi(sigma)`, and `Tr Phi(rho) = Tr rho`. LOCAL, easy.
@@ -1131,6 +1141,9 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     support *equality* transfer, `A^0 = B^0 → Phi(A)^0 = Phi(B)^0`, so the
     inclusion is proved locally rather than cited. The trace half is HMPB
     Lemma 3.2(iv).
+    Implemented: `SuppLE.map`, whose domination step is `SuppLE.exists_le_smul`
+    and `exists_smul_one_sub_posSemidef`, together with `IsChannel.tp` for the
+    trace half.
 
 06. **`f`-divergence, spectral form.** With `rho = Σ_a a P_a`,
     `sigma = Σ_b b Q_b` the spectral decompositions and
@@ -1143,6 +1156,9 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     for every `f : ℝ → ℝ`. LOCAL, moderate. This is HMPB (2.6) restricted to
     the support-inclusion case, and it is the only computation rule the route
     needs for `S_f`. Support: C5's `cfc` mechanism, `Matrix.finite_real_spectrum`.
+    Implemented: `form_deltaFun_vec_sqrt`, with the weights `overlapWeight` and
+    their doubly stochastic laws `sum_overlapWeight_left`,
+    `sum_overlapWeight_right`, and their vanishing `overlapWeight_eq_zero`.
 
 07. **Relative entropy in modular form.** For `supp rho ⊆ supp sigma`,
 
@@ -1156,6 +1172,9 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     Note the vector slot carries `sigma^{1/2}`, not `rho^{1/2}`; this is HMPB's
     convention and it is what makes the singular case work without a limit,
     because `sigma^{1/2}` is the vector `V` is calibrated on.
+    Implemented: `trace_cfc_mul_cfc` and `relEntropy_eq_sum` for the trace-pairing
+    form, `form_deltaFun_vec_sqrt` for the modular form, and
+    `resolventForm_eq_resolventSum` for the identification the route consumes.
 
 08. **The contraction `V`.** Define
     `V : M_m(C) →ₗ[C] M_n(C)`, `V(X) := Phi^*(X (Phi sigma)^{-1/2}) sigma^{1/2}`
@@ -1190,6 +1209,9 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     ```
 
     the order of the factors being fixed by the definition of `V`.
+    Implemented: `contractionMap`, `contraction`, `hsAdjoint_contractionMap`,
+    `contraction_mulVec_vec_sqrt`, `conjTranspose_contraction_mulVec_vec_sqrt`,
+    `hsInner_contractionMap_le` and `contraction_contractive`.
 
 09. **Operator Jensen for the resolvent family, elementary form.** Let
     `phi_t(x) := -x/(x+t) = -1 + t (x+t)^{-1}` for `t > 0` (HMPB (4.9)). For
@@ -1228,6 +1250,13 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     For `f(x) = (x+t)^{-1}`, which has `f(0) = 1/t > 0`, the inequality is
     false for a general contraction (take `V = 0`), and Petz 2003 eq. (5) uses
     exactly that form; see *Why not Petz 2003 verbatim*.
+    Implemented: `posSemidef_resolvent_jensen`. The proof is by quadratic forms
+    and Cauchy–Schwarz, `PosSemidef.norm_form_sq_le` and
+    `PosDef.norm_dotProduct_sq_le`, rather than by the block matrix `W` and a
+    Schur complement; the two-dimensional Cauchy–Schwarz step is
+    `resolvent_scalar`. The load-bearing hypothesis has a formal witness:
+    `exists_not_posSemidef_resolvent_jensen_of_no_defect` exhibits `V = 0`,
+    `X = 0` where the same inequality without the `1 - Vᴴ V` term fails.
 
 10. **Operator antitonicity of the resolvent.** `0 ≤ X ≤ Y` implies
     `(Y + t)^{-1} ≤ (X + t)^{-1}` for `t > 0`. LOCAL, easy: `P := X + t` and
@@ -1239,6 +1268,9 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     `CStarAlgebra.inv_le_inv` (`Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean:349`)
     under `open scoped MatrixOrder Matrix.Norms.L2Operator`; the local proof
     avoids importing that scope into the main chain.
+    Implemented: `posSemidef_inv_sub_inv`, with `posDef_add_smul_one` supplying
+    the two positive definite shifts and `posSemidef_resolvent_compare`
+    combining it with lemma 9.
 
 11. **`Vᴴ Delta V ≤ Delta'`.** HMPB Lemma 4.2, eq. (4.3). LOCAL, moderate.
     Proof, for arbitrary `X ∈ M_m(C)`, writing `Y := Phi^*(X (Phi sigma)^{-1/2})`:
@@ -1252,6 +1284,8 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
 
     The `sigma^0` in the first line is precisely where invertibility of
     `sigma` would have been used and is not.
+    Implemented: `posSemidef_Delta_sub_conj`, whose `sigma^0` step is
+    `sqrt_mul_pinv_mul_sqrt`.
 
 12. **Monotonicity (route (a)).** For `IsChannel Phi` and
     `supp rho ⊆ supp sigma`,
@@ -1297,6 +1331,16 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
 
     d. `Tr rho = Tr Phi(rho)` (lemma 5) kills the `(1+t)^{-1}` terms, so (b)
     and (c) give the inequality. LOCAL.
+    Implemented: (a) is `integral_logKernel`, with the antiderivative
+    `logPrimitive` and the integrability `integrableOn_logKernel`; (b) is
+    `sum_mul_log_eq_integral`, `sum_logKernel_eq` and `relEntropy_eq_integral`;
+    (c) is `resolventForm_map_le`; the whole of (d) is `relEntropy_map_le`.
+    The integral kernel needs `a ≠ 0 → b ≠ 0` as a hypothesis, since for `a > 0`
+    and `b = 0` the integrand is `a/(1+t)`, which is not integrable on `(0, ∞)`.
+    On the route that hypothesis is supplied by support inclusion, through
+    `overlapWeight_vanishing`, which is why the weighted forms
+    `integrableOn_logKernel_term` and `sum_mul_log_eq_integral` take the
+    vanishing-weight hypothesis `∀ i j, a i ≠ 0 → b j = 0 → w i j = 0` instead.
 
 13. **Equality forces the whole `phi_t` family.** If
     `S(rho‖sigma) = S(Phi rho‖Phi sigma)` then
@@ -1320,6 +1364,12 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     infinite. **No other `f`-divergence is needed**, so Anamnesis never
     defines `S_f` for general operator convex `f`, and HMPB Theorem 8.1 is
     used only through the single explicit integral 12(a).
+    Implemented: `resolventSum_eq_of_integral_eq`, whose vanishing-integral step
+    is `eq_zero_of_integral_eq_zero`, and `resolventForm_eq_of_relEntropy_eq`.
+    The comparison of the two integrals needs the vanishing-weight hypothesis on
+    both families, again supplied by support inclusion through
+    `overlapWeight_vanishing`, since without it neither integrand is integrable
+    and the difference of two divergent integrals carries no information.
 
 14. **Equality of scalars becomes an operator identity.** For each `t > 0`,
 
@@ -1341,6 +1391,9 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     theorem about operator convex functions; it is the equality case of a
     scalar quadratic form of a positive semidefinite matrix, which is why no
     Hansen–Pedersen equality analysis appears anywhere.
+    Implemented: `resolvent_transfer_of_eq`, with
+    `resolvent_transfer_of_relEntropy_eq` the form that takes the equality of
+    relative entropies directly.
 
 15. **Finite-spectrum separation.** Let `S` be a finite subset of `[0, ∞)` and
     `(w_x)_{x ∈ S}` a family of vectors in a complex vector space with
@@ -1361,6 +1414,8 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     `Delta'` are matrices, their spectra are finite, so the "for all `t`"
     family collapses to finitely many spectral projections and the whole
     functional-calculus transfer is finite linear algebra.**
+    Implemented: `eq_zero_of_forall_sum_inv_add_smul`, through
+    `Polynomial.eq_zero_of_infinite_isRoot`.
 
 16. **Projection-level transfer.** Let
     `S := spec(Delta) ∪ spec(Delta') ⊂ [0, ∞)`, a finite set, and for `x ∈ S`
@@ -1392,6 +1447,10 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     `V Vᴴ xi = xi`, and substituting (i) yields (ii). C5's `cfc` machinery
     supplies the projections; the discontinuous indicator is admissible by
     `Matrix.finite_real_spectrum.continuousOn`, exactly as for `supportProj`.
+    Implemented: `conjTranspose_contraction_mulVec_deltaProj` for (i) and
+    `contraction_mulVec_deltaProj` for (ii), over the spectral set
+    `spectralSet` with the projections `deltaProj` and the resolution
+    `deltaFun_eq_sum_deltaProj_of_subset`.
 
 17. **The canonical Petz identity, one square root.** Summing (ii) of lemma 16
     against `h(x) := Real.sqrt x` over `x ∈ S`, and using
@@ -1413,6 +1472,10 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     `h(x) = x^{it}`, HMPB (vi)/(viii) and Petz 2003 (11), is never formed, so
     there is no analytic continuation to `t = -i/2` and no entire-function
     argument.
+    Implemented: `hsAdjoint_sqrt_mul_invSqrt_mul_sqrt` for (17a) and
+    `supportProj_mul_hsAdjoint_invSqrt_mul_sqrt` for (17b), with
+    `deltaFun_sqrt_mulVec_vec_sqrt` the square-root identity
+    `Delta^{1/2} sigma^{1/2} = rho^{1/2}` they consume.
 
 18. **Multiplicativity at one element.** Let
     `Psi(Y) := sigma^0 Phi^*(Y) sigma^0` and
@@ -1445,6 +1508,9 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     needed only to reach multiplicativity for a whole one-parameter family;
     the single element `a` suffices, and its Schwarz defect is annihilated by
     the trace identity above.
+    Implemented: `compressed_adjoint_multiplicative`, from the compressed
+    Schwarz map `psd_compressed_schwarz` and the trace argument
+    `compressed_adjoint_eq`.
 
 19. **The Petz map fixed point.** Define the Petz map of `Phi` at `sigma`,
     HMPB (3.2):
@@ -1467,6 +1533,12 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     identity is HMPB Lemma 3.2 (i)⟺(v) and needs only trace preservation.
     This is HMPB Theorem 5.1 condition (x), and it is HJPW Theorem 3's eq. (8)
     with `T̂ = Phi^*_sigma`, in the support-qualified form HJPW states.
+    Implemented: `petzMap` and `petzMap_apply` for the map,
+    `petzMap_apply_eq_of_resolvent` for the equality case, and
+    `petzMap_map_self` for the unconditional second identity, whose ingredient
+    is `IsChannel.hsAdjoint_supportProj_mul_sqrt`.
+    `petzMap_apply_eq_of_relEntropy_eq` is the closing form, taking the equality
+    of relative entropies rather than the resolvent family.
 
 #### Specialization to the two supplied marginals
 
@@ -1505,6 +1577,13 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     `R_d`, built from `rho`'s own marginals `rho_B` and `rho_BC`, not merely
     some map with the recovery property. It is HJPW eq. (10) and PROPOSAL
     section 6's `R_d^0` verbatim.
+    Implemented: `petzMap_traceC_apply_marginalAB`, which states the conclusion
+    directly as `(recover (compare rho)).val` rather than through an intermediate
+    tensor factorization of `Phi^*_sigma`. Its ingredients are
+    `hsAdjoint_traceCₗ_apply`, `invSqrt_eq_kronecker`, `sqrt_kronecker`, the
+    commutation lemmas `kronecker_mul_extC_kronecker` and
+    `extC_kronecker_mul_kronecker`, and the `A`-leg cancellation
+    `extC_supportProj_containment`.
 
 21. **Canonical recovery.** If `I_rho(A:C | B) = 0` then, chaining route (b)
     steps 3–4 (which turn `I_rho(A:C | B) = 0` into equality in monotonicity
@@ -1518,6 +1597,9 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
     hypothesis `X = P_B X P_B` holds for `rho_AB` by the C5 containment. In
     particular `Markov rho` holds, witnessed by the specific CPTP `R_d`.
     LOCAL given 19 and 20. This is HJPW eq. (11).
+    Implemented: `recover_compare_of_cmi_eq_zero` for the state identity and
+    `markov_of_cmi_eq_zero` for operational Markovness, the latter through
+    `markov_recover_of_marginalAB` and `recover_eq_channel_apply`.
 
 22. **The mirrored order `C — B — A`.** Apply lemmas 12–19 with
     `Phi' := Tr_A`, `rho := rho_ABC`, `sigma' := rho_AB ⊗ rho_C`, followed by
@@ -1535,6 +1617,11 @@ Standing data for lemmas 1–19: finite nonempty index types, a linear map
 
     LOCAL given 12–20; no new heavy lemma. Together with lemma 21,
     `Theta_d Theta_dᴴ = rho_ABC = Theta_dᴴ Theta_d`, so `IsStarNormal (Theta d)`.
+    Implemented: `petzMap_traceA_apply_marginalBC` for the mirrored
+    specialization, `conjTranspose_mul_Theta_compare_of_cmi_eq_zero` for the
+    state identity, and `isStarNormal_Theta_compare_of_cmi_eq_zero` for the
+    conclusion. The mirrored `C`-leg cancellation is
+    `extA_supportProj_containment`.
 
 #### What the chain yields, and why it is not circular
 
@@ -1647,6 +1734,16 @@ an argument; lemmas 21 and 22 are.
   four reduce to the single lemma `supp rho ⊆ supp (Tr_2 rho) ⊗ H_2` applied
   and intersected; the images are route (c) lemma 5. The bridge is routed
   through relative entropy, finite-valued, on stated supports.
+- **The integral interface carries the support hypothesis explicitly.** Two
+  places need it. `integrableOn_logKernel` and `integral_logKernel` take
+  `a ≠ 0 → b ≠ 0`: for `a > 0` and `b = 0` the kernel is `a/(1+t)`, which is not
+  integrable on `(0, ∞)`, so the identity of 12(a) is false there. The weighted
+  forms take the equivalent hypothesis on the weights,
+  `∀ i j, a i ≠ 0 → b j = 0 → w i j = 0`, which is exactly
+  `overlapWeight_vanishing` under `SuppLE rho sigma`. The same hypothesis is
+  needed a second time by `resolventSum_eq_of_integral_eq` of lemma 13, for both
+  families at once, since the comparison of the two integrals is meaningless
+  unless both converge. Support inclusion supplies it in every application.
 - **The Hilbert–Schmidt representation layer.** The isometry
   `M_n(C) ≃ EuclideanSpace C (n × n)`, the identities `L_X = X ⊗ₖ 1`,
   `R_Y = 1 ⊗ₖ Yᵀ`, adjoint = conjugate transpose, and the transfer matrix of a
@@ -1776,17 +1873,27 @@ each invertibility hypothesis above with an exact statement.
     pseudo-inverse and support projection of C5. Needed by route (c) lemma 20
     to split `(rho_A ⊗ rho_B)^{-1/2}`; DGMM and DGM never state it because
     under invertibility it is the ordinary inverse of a Kronecker product.
+    Implemented as `invSqrt_kronecker` and `supportProj_kronecker`, with the
+    reindexing partners `invSqrt_submatrix_equiv` and
+    `supportProj_submatrix_equiv`; `invSqrt_eq_kronecker` is the form that takes
+    the product presentation as a hypothesis, which is how the two reference
+    states of lemmas 20 and 22 are split.
 10. `supp rho ⊆ supp sigma → supp Phi(rho) ⊆ supp Phi(sigma)` for a positive
     `Phi`, and `Tr Phi(rho) = Tr rho` for a trace-preserving `Phi`. Route (c)
     lemma 5; HMPB Lemma 3.1 and Lemma 3.2(iv). These are what keep both sides
     of the equality hypothesis finite, so that no equation between infinite
     values is ever compared.
+    Implemented as `SuppLE.map` and `IsChannel.tp`. Support inclusion is
+    `SuppLE`, kernel inclusion, with `suppLE_iff_mul_supportProj` the algebraic
+    form and `SuppLE.supportProj_le` the Loewner form.
 11. `Phi^*((Phi sigma)^0) sigma^{1/2} = sigma^{1/2}`, equivalent to
     `Tr Phi(sigma) = Tr sigma` for a positive trace-non-increasing `Phi`
     (HMPB Lemma 3.2 (i)⟺(ii), Lemma 4.1). This identity is what replaces
     invertibility of `Phi(sigma)` in Petz 2003 eq. (3). It is not the only use
     of trace preservation on the route: statement 10 above and route (c)
     lemmas 1, 12(d) and 18 use it too.
+    Implemented as `IsChannel.hsAdjoint_supportProj_mul_sqrt`, from the generic
+    `mul_sqrt_eq_self_of_trace`.
 
 ## Planned signatures
 
@@ -1856,6 +1963,14 @@ fiber identification reuses Amalgam's `fiberLiftEquiv`.
 
 ### Markov states and the recovery property (N3)
 
+Implemented in `Anamnesis/Markov.lean`. `Markov` carries the signature displayed.
+`markov_marginal_law` is implemented with the channel hypothesis dropped: the law
+is naturality of `traceLeft` along an ampliation and holds for every linear `R`
+satisfying the reconstruction equation, so only `h` is taken.
+`markov_recover_of_marginalAB` is the companion, exhibiting `recover d` as a
+Markov state from the conditional `AB` marginal law, with `petzChannel d` as the
+witness.
+
 ```lean
 /-- Operational Markovness: some channel from `B` to `B ⊗ C` rebuilds `ρ` from its own
 `AB` marginal. The channel is existentially quantified and is not part of the data. -/
@@ -1872,6 +1987,10 @@ theorem markov_marginal_law {ρ : Density (ιA × ιB × ιC)}
 ```
 
 ### Entropy (N3)
+
+Implemented as displayed. `vonNeumannEntropy`, `matLog`, `relEntropy`, `cmi` and
+the eigenvalue bounds are in `Anamnesis/Entropy.lean`; `cmi_nonneg` and
+`markov_iff_cmi_eq_zero` are in `Anamnesis/Bridge.lean`.
 
 ```lean
 /-- von Neumann entropy, spectral, natural logarithm, `0 log 0 = 0`. -/
@@ -1901,7 +2020,10 @@ is the calibration of the support formula, alongside `petzChannel_gamma`, and
 that `recover_eq_channel_apply` conjoins. `petzCandidate_isCompletelyPositive` and
 `trace_petzCandidate` supply the complete positivity and the
 `Tr (R_d^0 X) = Tr (P_B X)` identity that the channel proof consumes. The
-`IsStarNormal` test and the N3 theorems remain unimplemented.
+`IsStarNormal` test is mathlib's, `Commute (star (Theta d)) (Theta d)`, which for
+a matrix is `(Theta d)ᴴ * Theta d = Theta d * (Theta d)ᴴ`; it needs no local
+definition, and the N3 theorems that consume it are implemented in
+`Anamnesis/Completion.lean`.
 
 ```lean
 /-- `Θ_d = τ_BC^{1/2} γ_B^{-1/2} σ_AB^{1/2}`, tensor identities made explicit. -/
@@ -1984,6 +2106,15 @@ theorem invSqrt_gamma_invSqrt (d : Datum ιA ιB ιC) :
 
 ### The conditional law and the closing equivalence (N3)
 
+Implemented in `Anamnesis/Completion.lean`. Three names differ from the block
+below. The conditional law is `marginalAB_recover_iff_isStarNormal`; the
+existence criterion is `markovCompletion_nonempty_iff_isStarNormal`, with
+`nonempty_unique_markovCompletion_iff` the unique-existence form and
+`exists_markov_completion_iff` the pointwise form PROPOSAL section 5 displays;
+and `markovCompletion_subsingleton` is an instance rather than a plain theorem.
+`markovCompletion_val_eq_recover` is the underlying uniqueness statement, that
+every Markov completion has `recover d` as its joint state.
+
 ```lean
 /-- The `AB` marginal of `r_d` returns the supplied `σ_AB` exactly when the algebraic
 test holds. This, not the type of `recover`, is what makes `r_d` a completion. -/
@@ -2026,6 +2157,10 @@ theorem recover_compare {ρ : Density (ιA × ιB × ιC)} (h : Markov ρ) :
 ```
 
 ### Entropy gap and the maximum-entropy property (N3)
+
+Implemented in `Anamnesis/Completion.lean` as displayed, with `cmi_recover` the
+vanishing conditional mutual information of the reconstruction that the gap
+rests on.
 
 ```lean
 /-- For a datum admitting recovery, the entropy deficit of any completion is exactly its
@@ -2138,8 +2273,17 @@ carries `IsPure`, `Density.ofVector`, `IsPure.mul_self`, and
 `Anamnesis/Models/Bell.lean`: `bellDatum` is noncomputable, and
 `bell_completion_isEmpty` carries the signature shown, with
 `not_surjective_compare` and `not_forall_overlap_completable` as its two
-restatements through the production comparison. Controls 2 to 4 are
-unimplemented. `Anamnesis/Models/FairBitsRecovery.lean` supplies the
+restatements through the production comparison. Control 2 is implemented in
+`Anamnesis/Models/WState.lean` and `Anamnesis/Models/WStateFiber.lean`, with four
+names differing from the block below: `compare_wState` for `w_compare`, the two
+separate lemmas `Theta_mul_conjTranspose_wDatum_001` and
+`conjTranspose_mul_Theta_wDatum_001` for `w_theta_diag`,
+`not_isStarNormal_Theta_wDatum` for `w_not_normal`, and `wIndex001` for the
+index. `w_control` and `w_markovCompletion_isEmpty` carry the signatures shown,
+and `w_separation` conjoins the two halves of the separation.
+`not_markov_wState` and `cmi_wState_ne_zero` record the same failure at the W
+state itself. Controls 3 and 4 are unimplemented.
+`Anamnesis/Models/FairBitsRecovery.lean` supplies the
 singular-support boundary certificate that control 3 will extend:
 `gamma_fairDatum_not_posDef` on the existing fair-bit datum, together with
 `petzCandidate_outsideInput` and `petzChannel_outsideInput`, which separate the
@@ -2736,7 +2880,6 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 | Module | Contents | Milestone |
 | --- | --- | --- |
 | `Anamnesis/State.lean` | `Density` | N1 |
-| `Anamnesis/State.lean` | `Density.eigenvalues` and the eigenvalue bounds of C4 | N3 |
 | `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight` and the C3 laws, `trace_submatrix_equiv`, `traceA`, `traceC`, `marginalAB/BC/B` | N1 |
 | `Anamnesis/Extension.lean` | `extA/extB/extC`, their algebra laws, partial traces and trace pairings | N2, implemented |
 | `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, `completion_equiv` | N1 |
@@ -2748,15 +2891,34 @@ Namespace `Anamnesis` throughout. Every module is imported by name; the root
 | `Anamnesis/Support.lean` | `invSqrt`, `supportProj`, `gamma`, support containments | N2, implemented |
 | `Anamnesis/Recovery.lean` | `Theta`, `recover`, `petzCandidate`, `petzChannel`, unconditional laws | N2, implemented |
 | `Anamnesis/Pure.lean` | `IsPure`, `Density.ofVector`, `pure_extension_factors` | N2, implemented |
-| `Anamnesis/Entropy.lean` | `vonNeumannEntropy`, `cmi`, subadditivity, strong subadditivity | N3 |
-| `Anamnesis/Markov.lean` | `Markov`, `markov_marginal_law`, entropy bridge | N3 |
-| `Anamnesis/Completion.lean` | Conditional law, uniqueness, `markovEquiv`, entropy gap | N3 |
+| `Anamnesis/Spectral.lean` | `SuppLE` and its laws, Kronecker and reindexing laws of `supportProj`/`invSqrt`, `cfc_unitary_conj_diagonal` | N3, implemented |
+| `Anamnesis/Adjoint.lean` | `hsInner`, `vec`, `vecOf`, `hsAdjoint`, Kadison–Schwarz, `petzMap` | N3, implemented |
+| `Anamnesis/Entropy.lean` | `matLog`, `vonNeumannEntropy`, `relEntropy`, `cmi`, the eigenvalue bounds of C4, `overlapWeight` and the spectral pairing | N3, implemented |
+| `Anamnesis/Entropy/Integral.lean` | `logKernel`, `integral_logKernel`, `resolventSum` and the vanishing-integral comparison | N3, implemented |
+| `Anamnesis/Entropy/Product.lean` | `matLog_kronecker`, `marginalA`, `marginalC`, the four reference pairs, `cmi_eq_relEntropy_sub` and its mirror | N3, implemented |
+| `Anamnesis/Markov.lean` | `Markov`, `markov_marginal_law`, ampliation bookkeeping, the partial traces as channels | N3, implemented |
+| `Anamnesis/Petz/Resolvent.lean` | `posSemidef_inv_sub_inv`, `posSemidef_resolvent_jensen`, the defect witness | N3, implemented |
+| `Anamnesis/Petz/Modular.lean` | `pinv`, `Delta`, `deltaFun`, `deltaProj`, `contraction`, `resolventForm_map_le`, `resolvent_transfer_of_eq` | N3, implemented |
+| `Anamnesis/Petz/Transfer.lean` | Finite spectral separation, projection transfer, compressed multiplicativity, `petzMap_apply_eq_of_resolvent` | N3, implemented |
+| `Anamnesis/Petz/Monotone.lean` | `relEntropy_eq_integral`, `relEntropy_map_le`, `petzMap_apply_eq_of_relEntropy_eq` | N3, implemented |
+| `Anamnesis/Petz/Marginal.lean` | The adjoints of the tripartite partial traces and the two Petz-map specializations | N3, implemented |
+| `Anamnesis/Bridge.lean` | `cmi_nonneg`, the entropy bridge, canonical recovery in both orders | N3, implemented |
+| `Anamnesis/Completion.lean` | Conditional law, Markov fiber, `markovEquiv`, entropy gap | N3, implemented |
 | `Anamnesis/Models/FairBits.lean` | The classical independent/correlated control and its diagonal transport | N1 |
 | `Anamnesis/Models/Bell.lean` | The Bell datum and its empty completion fiber | N2, implemented |
 | `Anamnesis/Models/FairBitsRecovery.lean` | The singular-support boundary certificate | N2, implemented |
-| `Anamnesis/Models/*.lean` | The remaining quantum controls | N3 W, N4 completion |
+| `Anamnesis/Models/WState.lean` | The W datum, the exact `001` entries, failure of normality | N3, implemented |
+| `Anamnesis/Models/WStateFiber.lean` | The empty Markov subfiber and the W separation | N3, implemented |
+| `Anamnesis/Models/*.lean` | The remaining quantum controls | N4 completion |
 | `Anamnesis/Transport.lean` | C10 | N4 |
 | `Anamnesis/Status.lean` | Typed `example` manifest, imitating `Amalgam/Status.lean` | Every milestone |
+
+The planned contents of `Anamnesis/Completion.lean` are split across two modules.
+`Bridge.lean` carries strong subadditivity, the entropy bridge and canonical
+recovery in both orders; `Completion.lean` carries the conditional law, the
+Markov fiber, `markovEquiv` and the entropy gap, and imports `Bridge.lean`. The
+eigenvalue bounds of C4 sit in `Entropy.lean` rather than `State.lean`, in the
+`Density` namespace, next to their only consumer.
 
 Preamble for every quantum module:
 
@@ -2781,51 +2943,54 @@ Hilbert–Schmidt vector norm, as specified under Representation.
 | Square roots, support projections, containments, the pseudo-inverse square root | `Quantum/Matrix`, `Support`, `Extension` | N2, implemented |
 | `Theta`, `r_d`, the Petz candidate and its full extension, unconditional laws | `Recovery`, `Models/FairBitsRecovery` | N2, implemented |
 | Bell obstruction and the pure-marginal extension lemma | `Pure`, `Models/Bell` | N2, implemented |
-| Entropy, strong subadditivity, the entropy bridge | `Entropy`, `Markov` | N3 |
-| The conditional law, the criterion, both round trips, Markov-fiber uniqueness, the entropy gap | `Completion` | N3 |
-| W-state certificate through the production API | `Models` | N3 |
+| Support inclusion, spectral splittings, the Hilbert–Schmidt adjoint and the Petz map | `Spectral`, `Adjoint` | N3, implemented |
+| Entropy, relative entropy, the scalar integral, the product reference | `Entropy`, `Entropy/Integral`, `Entropy/Product` | N3, implemented |
+| Operational Markovness and the partial traces as channels | `Markov` | N3, implemented |
+| Monotonicity of relative entropy and canonical Petz recovery | `Petz/Resolvent`, `Petz/Modular`, `Petz/Transfer`, `Petz/Monotone` | N3, implemented |
+| The partial-trace specialization in both tensor orders | `Petz/Marginal` | N3, implemented |
+| Strong subadditivity and the entropy bridge | `Bridge` | N3, implemented |
+| The conditional law, the criterion, both round trips, Markov-fiber uniqueness, the entropy gap | `Completion` | N3, implemented |
+| W-state certificate and separation through the production API | `Models/WState`, `Models/WStateFiber` | N3, implemented |
 | Transport, diagonal recovery and Markov specialization, remaining controls | `Transport`, `Classical`, `Models`, `Status` | N4 |
 
 ## Risks and open questions
 
 ### Risks
 
-1. **Monotonicity of relative entropy is the one substantial analytic block,
-   and it is also the whole of the equality case.** Routes (a) and (c) are one
-   inequality between quadratic forms on the Hilbert–Schmidt space and the
-   case where it vanishes, so there is no second analytic development to
-   estimate. Route (c) lemma 12 is the whole of the first half: the scalar
-   integral representation of `x log x`, the finite-sum interchange with it, the
-   contraction `V`, and the resolvent operator Jensen inequality. Every
-   remaining lemma on the route is either a support computation, a spectral
-   projection identity, or a Schur complement. Joint operator concavity of the
-   parallel sum, the operator integral representation of `-log`, and Choi plus
-   Stinespring plus twirling are off the route and are not additional pieces
-   of this block. Scope reduction is nonetheless unavailable: PROPOSAL
-   sections 5 and 8 bar defining `Markov` by the normality test.
+1. **Monotonicity of relative entropy: discharged.** It is
+   `relEntropy_map_le` in `Anamnesis/Petz/Monotone.lean`, for every
+   `IsChannel Phi` and every pair with `SuppLE rho sigma`, and its equality case
+   is `petzMap_apply_eq_of_relEntropy_eq` in the same module. The scalar
+   integral representation is `integral_logKernel` in
+   `Anamnesis/Entropy/Integral.lean`, the finite-sum interchange is
+   `sum_mul_log_eq_integral`, the contraction is `contraction` in
+   `Anamnesis/Petz/Modular.lean`, and the resolvent operator Jensen inequality
+   is `posSemidef_resolvent_jensen` in `Anamnesis/Petz/Resolvent.lean`. Joint
+   operator concavity of the parallel sum, the operator integral representation
+   of `-log`, Choi, Stinespring and twirling appear nowhere in the sources.
 
-2. **Canonical recovery is a long chain rather than a missing implication.**
-   Route (c) states 22 lemmas from the vectorized modular operator to
-   `Theta_d Theta_dᴴ = rho = Theta_dᴴ Theta_d`. The risk is length and
-   bookkeeping: the heavy items are lemma 12 (monotonicity), lemma 13
-   (integral to `phi_t` family), and lemma 16 (projection-level transfer with
-   the norm argument), and each has a complete argument above. Two specific
-   places to watch. First, lemma 9's hypothesis `phi_t(0) = 0` is load-bearing; substituting `(x+t)^{-1}`, as
-   Petz 2003 eq. (5) does, makes the inequality false for a contraction and
-   silently breaks lemma 14. Second, lemma 20's `A`-leg cancellation is where
-   a singular `rho_A` would be papered over by an invertibility assumption;
-   it must be discharged by the support containment, not by cancelling
-   `rho_A^{1/2} rho_A^{-1/2}` to `I`.
+2. **The 22-lemma chain: discharged.** Every lemma of route (c) names its
+   implemented declaration above, and the chain closes at
+   `petzMap_apply_eq_of_resolvent`. The two places the plan flagged behave as
+   stated. Lemma 9's `phi_t(0) = 0` is load-bearing, and
+   `exists_not_posSemidef_resolvent_jensen_of_no_defect` is the formal witness:
+   for `x ↦ (x + t)⁻¹` the same inequality without the `1 - Vᴴ V` term fails at
+   `V = 0`, `X = 0`. Lemma 20's `A`-leg cancellation is discharged by
+   `extC_supportProj_containment`, the marginal support containment, and the
+   mirrored `C`-leg by `extA_supportProj_containment`; neither cancels
+   `rho_A^{1/2} rho_A^{-1/2}` to the identity.
 
-3. **The forward direction of the central criterion and of the section 6
-   conditional law both reduce to risk 2, and nothing else does.** They
-   reduce to it completely: given canonical recovery, both are the two-orders
-   corollary, with no direct-sum decomposition and no Koashi–Imoto. That
-   concentrates the risk in one place: if lemma 12 or lemma 16 fails to
-   formalize, then `I = 0 → Markov`, the criterion's forward direction, the
-   section 6 conditional law's converse, Markov-fiber uniqueness, and the
-   maximum-entropy equality case all fail together. The two-orders argument
-   itself adds no new risk, since it is one theorem applied twice.
+3. **The forward direction of the criterion and of the section 6 conditional
+   law: discharged.** Both are the two-orders corollary, with no direct-sum
+   decomposition and no Koashi–Imoto. `isStarNormal_Theta_compare_of_cmi_eq_zero`
+   in `Anamnesis/Bridge.lean` conjoins `recover_compare_of_cmi_eq_zero` and
+   `conjTranspose_mul_Theta_compare_of_cmi_eq_zero`, the two specializations
+   `petzMap_traceC_apply_marginalAB` and `petzMap_traceA_apply_marginalBC` of one
+   theorem, and `marginalAB_recover_iff_isStarNormal` in
+   `Anamnesis/Completion.lean` is the conditional law that follows.
+   Markov-fiber uniqueness and the maximum-entropy equality case follow from the
+   same place, as `markovCompletion_subsingleton` and
+   `entropy_eq_recover_iff`.
 
 4. **Secondary.** Distinguish ordinary matrix CFC from the normed
    C\*-algebra interface. `Matrix.IsHermitian.instContinuousFunctionalCalculus`
@@ -2875,7 +3040,10 @@ Hilbert–Schmidt vector norm, as specified under Representation.
 
 3. **Whether the W-state certificate is cleanest through
    `Matrix.IsHermitian.cfc_eq` and explicit eigenvectors, or through
-   `CFC.sqrt_eq_iff` and a guessed square root.** The second is almost certainly
-   shorter, since PROPOSAL section 7 already supplies the entries, `1/√3` at `00`
-   and `1/√6` in each entry of the `01,10` block, and `CFC.sqrt_eq_iff` reduces
-   the claim to one matrix multiplication plus a positivity check. Not probed.
+   `CFC.sqrt_eq_iff` and a guessed square root: resolved.** The certificate takes
+   the second route. `sqrt_wMarginal` is proved by `sqrt_eq_of_mul_self` on the
+   guessed root, whose entries are the `√3/3` and `√6/6` PROPOSAL section 7
+   supplies, reducing the claim to one matrix multiplication in the closed family
+   `wPair r s` plus a positivity check. The pseudo-inverse square root takes the
+   diagonal route instead, `invSqrt_gamma_wDatum` through `invSqrt_diagonal`,
+   because the overlap state is already diagonal. No eigenvector is computed.

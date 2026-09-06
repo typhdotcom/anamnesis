@@ -1,20 +1,36 @@
 import Amalgam.Core.Comparison
 import Amalgam.Core.Fiber
+import Anamnesis.Adjoint
+import Anamnesis.Bridge
 import Anamnesis.Channel
 import Anamnesis.Channel.CStarBridge
 import Anamnesis.Classical
 import Anamnesis.Comparison
+import Anamnesis.Completion
 import Anamnesis.Diagonal
+import Anamnesis.Entropy
+import Anamnesis.Entropy.Integral
+import Anamnesis.Entropy.Product
 import Anamnesis.Extension
 import Anamnesis.Marginal
+import Anamnesis.Markov
 import Anamnesis.Models.Bell
 import Anamnesis.Models.FairBits
 import Anamnesis.Models.FairBitsRecovery
+import Anamnesis.Models.WState
+import Anamnesis.Models.WStateFiber
+import Anamnesis.Petz.Marginal
+import Anamnesis.Petz.Modular
+import Anamnesis.Petz.Monotone
+import Anamnesis.Petz.Resolvent
+import Anamnesis.Petz.Transfer
 import Anamnesis.Pure
 import Anamnesis.Quantum.Matrix
 import Anamnesis.Recovery
+import Anamnesis.Spectral
 import Anamnesis.State
 import Anamnesis.Support
+import Mathlib.Algebra.Star.SelfAdjoint
 import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -22,14 +38,21 @@ import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Matrix.Diagonal
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Data.Set.Prod
 import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Logic.Equiv.Prod
+import Mathlib.Logic.IsEmpty.Basic
+import Mathlib.Logic.Unique
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-!
@@ -39,8 +62,8 @@ Every load-bearing mathematical claim `README.md` makes is restated here as an `
 explicit type. Renaming, weakening, or deleting a result breaks this file, which is what makes
 stale prose detectable. Generic claims are mirrored at the generality the README advertises:
 arbitrary finite index types, with `DecidableEq` exactly where the quantum layer needs it and
-without it in the classical layer. Concrete claims are mirrored on the concrete `Bool` indices
-that carry them.
+without it in the classical layer. Concrete claims are mirrored on the concrete `Bool` and
+`Fin 2` indices that carry them.
 
 No library module imports this file; only the root `Anamnesis` aggregator does, so the manifest
 compiles with every build.
@@ -1325,6 +1348,901 @@ example :
   Models.not_forall_overlap_completable
 
 end Bell
+
+/-! ## Operational Markovness -/
+
+section OperationalMarkov
+
+variable {ιA ιB ιC ιD ιE : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+  [Fintype ιC] [DecidableEq ιC] [Fintype ιD] [DecidableEq ιD] [Fintype ιE] [DecidableEq ιE]
+
+/-- Operational Markovness unfolded: some channel `B → BC` rebuilds `ρ` from its own `AB`
+observation. The channel is existentially quantified and is not part of the data. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    Markov ρ ↔
+      ∃ R : Matrix ιB ιB ℂ →ₗ[ℂ] Matrix (ιB × ιC) (ιB × ιC) ℂ,
+        IsChannel R ∧ ampliate ιA R (marginalAB ρ).val = ρ.val :=
+  Iff.rfl
+
+/-- Every witnessing channel sends the actual `B` marginal to the actual `BC` marginal. This
+is a law, not a field of the definition. -/
+example {ρ : Density (ιA × ιB × ιC)}
+    {R : Matrix ιB ιB ℂ →ₗ[ℂ] Matrix (ιB × ιC) (ιB × ιC) ℂ}
+    (h : ampliate ιA R (marginalAB ρ).val = ρ.val) :
+    R (marginalB ρ).val = (marginalBC ρ).val :=
+  markov_marginal_law h
+
+/-- A datum whose reconstruction carries the supplied `AB` observation reconstructs to a
+Markov state, witnessed by the full recovery channel. -/
+example (d : Datum ιA ιB ιC) (h : marginalAB (recover d) = d.sigma) : Markov (recover d) :=
+  markov_recover_of_marginalAB d h
+
+/-- Naturality: tracing out the ancilla after an ampliation is the map applied to the partial
+trace. -/
+example (Φ : Matrix ιB ιB ℂ →ₗ[ℂ] Matrix ιD ιD ℂ) (M : Matrix (ιE × ιB) (ιE × ιB) ℂ) :
+    traceLeft (ampliate ιE Φ M) = Φ (traceLeft M) :=
+  traceLeft_ampliate Φ M
+
+/-- An ampliation acts on the right factor of a product only. -/
+example (Φ : Matrix ιB ιB ℂ →ₗ[ℂ] Matrix ιD ιD ℂ) (X : Matrix ιE ιE ℂ) (Y : Matrix ιB ιB ℂ) :
+    ampliate ιE Φ (X ⊗ₖ Y) = X ⊗ₖ Φ Y :=
+  ampliate_kronecker Φ X Y
+
+/-- Ampliating twice is ampliating by the product ancilla, up to the associator. -/
+example (Φ : Matrix ιB ιB ℂ →ₗ[ℂ] Matrix ιD ιD ℂ)
+    (M : Matrix (ιE × ιA × ιB) (ιE × ιA × ιB) ℂ) :
+    ampliate ιE (ampliate ιA Φ) M
+      = (ampliate (ιE × ιA) Φ
+            (M.submatrix ⇑(Equiv.prodAssoc ιE ιA ιB) ⇑(Equiv.prodAssoc ιE ιA ιB))).submatrix
+          ⇑(Equiv.prodAssoc ιE ιA ιD).symm ⇑(Equiv.prodAssoc ιE ιA ιD).symm :=
+  ampliate_ampliate Φ M
+
+/-- Complete positivity is inherited by every ampliation. -/
+example {Φ : Matrix ιB ιB ℂ →ₗ[ℂ] Matrix ιD ιD ℂ} (h : IsCompletelyPositive Φ) :
+    IsCompletelyPositive (ampliate ιE Φ) :=
+  h.ampliate ιE
+
+/-- So is the channel property. -/
+example {Φ : Matrix ιB ιB ℂ →ₗ[ℂ] Matrix ιD ιD ℂ} (h : IsChannel Φ) :
+    IsChannel (ampliate ιE Φ) :=
+  h.ampliate ιE
+
+/-- Discarding the right factor of a binary product is a channel. -/
+example :
+    IsChannel (traceRightₗ : Matrix (ιA × ιB) (ιA × ιB) ℂ →ₗ[ℂ] Matrix ιA ιA ℂ) :=
+  isChannel_traceRightₗ
+
+/-- Discarding the left factor of a binary product is a channel. -/
+example : IsChannel (traceLeftₗ : Matrix (ιA × ιB) (ιA × ιB) ℂ →ₗ[ℂ] Matrix ιB ιB ℂ) :=
+  isChannel_traceLeftₗ
+
+/-- The bundled tripartite marginal maps compute as the marginals. -/
+example (M : Matrix (ιA × ιB × ιC) (ιA × ιB × ιC) ℂ) :
+    traceAₗ M = traceA M ∧ traceCₗ M = traceC M :=
+  ⟨traceAₗ_apply M, traceCₗ_apply M⟩
+
+/-- Discarding `A` from the tripartite space is a channel. -/
+example : IsChannel (traceAₗ (ιA := ιA) (ιB := ιB) (ιC := ιC)) :=
+  isChannel_traceAₗ
+
+/-- Discarding `C` from the tripartite space is a channel. -/
+example : IsChannel (traceCₗ (ιA := ιA) (ιB := ιB) (ιC := ιC)) :=
+  isChannel_traceCₗ
+
+end OperationalMarkov
+
+/-! ## Entropy -/
+
+section Entropy
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+/-- The `0 log 0 = 0` convention, in the scalar mathlib function the definition uses. -/
+example : Real.negMulLog 0 = 0 :=
+  Real.negMulLog_zero
+
+/-- von Neumann entropy is spectral, counted with multiplicity, with natural logarithms. -/
+example (ρ : Density ι) :
+    vonNeumannEntropy ρ = ∑ i, Real.negMulLog (ρ.isHermitian.eigenvalues i) :=
+  rfl
+
+/-- Eigenvalues of a state are nonnegative. -/
+example (ρ : Density ι) (i : ι) : 0 ≤ ρ.isHermitian.eigenvalues i :=
+  ρ.eigenvalues_nonneg i
+
+/-- They sum to one. -/
+example (ρ : Density ι) : ∑ i, ρ.isHermitian.eigenvalues i = 1 :=
+  ρ.sum_eigenvalues
+
+/-- Hence each is at most one, which is what makes `negMulLog` nonnegative on them. -/
+example (ρ : Density ι) (i : ι) : ρ.isHermitian.eigenvalues i ≤ 1 :=
+  ρ.eigenvalues_le_one i
+
+/-- Entropy is nonnegative. -/
+example (ρ : Density ι) : 0 ≤ vonNeumannEntropy ρ :=
+  vonNeumannEntropy_nonneg ρ
+
+/-- The matrix logarithm is the continuous functional calculus of `Real.log`, so `log 0 = 0`. -/
+example (A : Matrix ι ι ℂ) : matLog A = cfc Real.log A :=
+  matLog_def A
+
+/-- The trace form of the entropy, `S(ρ) = −Tr (ρ log ρ)`. -/
+example (ρ : Density ι) : vonNeumannEntropy ρ = -((ρ.val * matLog ρ.val).trace.re) :=
+  vonNeumannEntropy_eq_neg_trace ρ
+
+/-- A pure state has zero entropy. -/
+example (ρ : Density ι) (h : IsPure ρ) : vonNeumannEntropy ρ = 0 :=
+  vonNeumannEntropy_of_isPure ρ h
+
+/-- Entropy is a spectral invariant, hence unchanged by reindexing the matrix. -/
+example (ρ : Density ι) (e : κ ≃ ι) (ρ' : Density κ) (h : ρ'.val = ρ.val.submatrix e e) :
+    vonNeumannEntropy ρ' = vonNeumannEntropy ρ :=
+  vonNeumannEntropy_submatrix_equiv ρ e ρ' h
+
+variable {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+  [Fintype ιC] [DecidableEq ιC]
+
+/-- Conditional mutual information is built from the four actual marginals of the state. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    cmi ρ = vonNeumannEntropy (marginalAB ρ) + vonNeumannEntropy (marginalBC ρ)
+      - vonNeumannEntropy (marginalB ρ) - vonNeumannEntropy ρ :=
+  rfl
+
+variable {ρ σ : Matrix ι ι ℂ}
+
+/-- Umegaki relative entropy is the real-valued trace pairing `Tr (ρ (log ρ − log σ))`. It is
+finite-valued by construction and is meaningful only under support inclusion. -/
+example : relEntropy ρ σ = (ρ * (matLog ρ - matLog σ)).trace.re :=
+  rfl
+
+/-- It vanishes on the diagonal. -/
+example : relEntropy ρ ρ = 0 :=
+  relEntropy_self ρ
+
+/-- The transition weights between two eigenbases sum to one along each column. -/
+example (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (j : ι) :
+    ∑ i, overlapWeight hρ hσ i j = 1 :=
+  sum_overlapWeight_left hρ hσ j
+
+/-- And along each row. -/
+example (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (i : ι) :
+    ∑ j, overlapWeight hρ hσ i j = 1 :=
+  sum_overlapWeight_right hρ hσ i
+
+/-- Every trace pairing of two functional calculi diagonalizes in those weights. -/
+example (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (f g : ℝ → ℝ) :
+    (cfc f ρ * cfc g σ).trace
+      = ∑ i, ∑ j, ((f (hρ.eigenvalues i) * g (hσ.eigenvalues j)
+        * overlapWeight hρ hσ i j : ℝ) : ℂ) :=
+  trace_cfc_mul_cfc hρ hσ f g
+
+/-- Support inclusion kills the weights between the range of `ρ` and the kernel of `σ`. -/
+example (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (h : ρ * supportProj hσ.1 = ρ) {i j : ι}
+    (hi : hρ.1.eigenvalues i ≠ 0) (hj : hσ.1.eigenvalues j = 0) :
+    overlapWeight hρ.1 hσ.1 i j = 0 :=
+  overlapWeight_eq_zero hρ hσ h hi hj
+
+/-- The spectral pairing formula for relative entropy. -/
+example (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
+    relEntropy ρ σ = ∑ i, ∑ j, overlapWeight hρ.1 hσ.1 i j
+      * (hρ.1.eigenvalues i * (Real.log (hρ.1.eigenvalues i)
+        - Real.log (hσ.1.eigenvalues j))) :=
+  relEntropy_eq_sum hρ hσ
+
+end Entropy
+
+/-! ## Support inclusion -/
+
+section SupportInclusion
+
+open scoped MatrixOrder
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+variable {ρ σ : Matrix ι ι ℂ}
+
+/-- Support inclusion is kernel inclusion, with no reference to a subspace. -/
+example : SuppLE ρ σ ↔ ∀ v : ι → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0 :=
+  Iff.rfl
+
+/-- Its algebraic form: the support projection of `σ` acts as an identity on `ρ`. -/
+example (hσ : σ.IsHermitian) : SuppLE ρ σ ↔ ρ * supportProj hσ = ρ :=
+  suppLE_iff_mul_supportProj hσ
+
+/-- The same on the other side, for Hermitian `ρ`. -/
+example (h : SuppLE ρ σ) (hσ : σ.IsHermitian) (hρ : ρ.IsHermitian) :
+    supportProj hσ * ρ = ρ :=
+  h.supportProj_mul hσ hρ
+
+/-- Support inclusion is inclusion of the support projections in the Loewner order. -/
+example (h : SuppLE ρ σ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
+    supportProj hρ ≤ supportProj hσ :=
+  h.supportProj_le hρ hσ
+
+/-- On the support of `σ` a positive semidefinite `ρ` is dominated by a multiple of `σ`. -/
+example (h : SuppLE ρ σ) (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
+    ∃ c : ℝ, 0 ≤ c ∧ ((c : ℂ) • σ - ρ).PosSemidef :=
+  h.exists_le_smul hρ hσ
+
+/-- Support inclusion transfers along every positive linear map. -/
+example {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
+    (hΦ : ∀ M : Matrix ι ι ℂ, M.PosSemidef → (Φ M).PosSemidef) (hρ : ρ.PosSemidef)
+    (hσ : σ.PosSemidef) (h : SuppLE ρ σ) : SuppLE (Φ ρ) (Φ σ) :=
+  h.map hΦ hρ hσ
+
+/-- The support projection of a Kronecker product splits. -/
+example {A : Matrix ι ι ℂ} {B : Matrix κ κ ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
+    supportProj (isHermitian_kronecker hA hB) = supportProj hA ⊗ₖ supportProj hB :=
+  supportProj_kronecker hA hB
+
+/-- So does the pseudo-inverse square root. -/
+example {A : Matrix ι ι ℂ} {B : Matrix κ κ ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
+    invSqrt (isHermitian_kronecker hA.1 hB.1) = invSqrt hA.1 ⊗ₖ invSqrt hB.1 :=
+  invSqrt_kronecker hA hB
+
+/-- Both commute with reindexing along an equivalence. -/
+example {A : Matrix ι ι ℂ} (hA : A.PosSemidef) (e : κ ≃ ι) :
+    supportProj (hA.1.submatrix e) = (supportProj hA.1).submatrix e e ∧
+      invSqrt (hA.1.submatrix e) = (invSqrt hA.1).submatrix e e :=
+  ⟨supportProj_submatrix_equiv hA.1 e, invSqrt_submatrix_equiv hA e⟩
+
+/-- Support inclusion is stable under reindexing. -/
+example (h : SuppLE ρ σ) (e : κ ≃ ι) : SuppLE (ρ.submatrix e e) (σ.submatrix e e) :=
+  suppLE_submatrix_equiv h e
+
+/-- And under Kronecker products. -/
+example {ρ₁ σ₁ : Matrix ι ι ℂ} {ρ₂ σ₂ : Matrix κ κ ℂ} (h₁ : SuppLE ρ₁ σ₁) (h₂ : SuppLE ρ₂ σ₂)
+    (hσ₁ : σ₁.IsHermitian) (hσ₂ : σ₂.IsHermitian) : SuppLE (ρ₁ ⊗ₖ ρ₂) (σ₁ ⊗ₖ σ₂) :=
+  suppLE_kronecker h₁ h₂ hσ₁ hσ₂
+
+/-- A positive semidefinite matrix on a product sits inside the product of the supports of its
+two marginals. -/
+example {M : Matrix (ι × κ) (ι × κ) ℂ} (hM : M.PosSemidef) :
+    SuppLE M (traceRight M ⊗ₖ traceLeft M) :=
+  suppLE_kronecker_marginals hM
+
+/-- The continuous functional calculus evaluated through an arbitrary unitary
+diagonalization, not only the canonical one. -/
+example {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ) (d : ι → ℝ) (f : ℝ → ℝ) :
+    cfc f (U * Matrix.diagonal (fun i => ((d i : ℝ) : ℂ)) * star U)
+      = U * Matrix.diagonal (fun i => ((f (d i) : ℝ) : ℂ)) * star U :=
+  cfc_unitary_conj_diagonal hU d f
+
+/-- On a real diagonal matrix it is entrywise. -/
+example (d : ι → ℝ) (f : ℝ → ℝ) :
+    cfc f (Matrix.diagonal fun i => ((d i : ℝ) : ℂ))
+      = Matrix.diagonal fun i => ((f (d i) : ℝ) : ℂ) :=
+  cfc_diagonal d f
+
+/-- On a Kronecker product it is computed on the product eigenbasis. -/
+example {A : Matrix ι ι ℂ} {B : Matrix κ κ ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)
+    (f : ℝ → ℝ) :
+    cfc f (A ⊗ₖ B)
+      = ((hA.eigenvectorUnitary : Matrix ι ι ℂ) ⊗ₖ (hB.eigenvectorUnitary : Matrix κ κ ℂ))
+        * Matrix.diagonal
+          (fun q : ι × κ => ((f (hA.eigenvalues q.1 * hB.eigenvalues q.2) : ℝ) : ℂ))
+        * star ((hA.eigenvectorUnitary : Matrix ι ι ℂ)
+          ⊗ₖ (hB.eigenvectorUnitary : Matrix κ κ ℂ)) :=
+  cfc_kronecker hA hB f
+
+end SupportInclusion
+
+/-! ## Adjoints, Schwarz maps, and the Petz map -/
+
+section Adjoints
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+/-- The Hilbert–Schmidt pairing. -/
+example (X Y : Matrix ι κ ℂ) : hsInner X Y = (Xᴴ * Y).trace :=
+  rfl
+
+/-- Vectorization reads a matrix as a function on the product index. -/
+example (X : Matrix ι κ ℂ) (p : ι × κ) : vec X p = X p.1 p.2 :=
+  rfl
+
+/-- It is an isometry for the Hilbert–Schmidt pairing. -/
+example (X Y : Matrix ι κ ℂ) : star (vec X) ⬝ᵥ vec Y = hsInner X Y :=
+  star_vec_dotProduct_vec X Y
+
+/-- A linear map on matrices acts on the vectorized space by its matrix in the standard
+basis. -/
+example (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (X : Matrix ι ι ℂ) :
+    vecOf Φ *ᵥ vec X = vec (Φ X) :=
+  vecOf_mulVec Φ X
+
+/-- The Hilbert–Schmidt adjoint is characterized by `⟨Φ† Y, X⟩ = ⟨Y, Φ X⟩`. -/
+example (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (Y : Matrix κ κ ℂ) (X : Matrix ι ι ℂ) :
+    hsInner (hsAdjoint Φ Y) X = hsInner Y (Φ X) :=
+  hsInner_hsAdjoint Φ Y X
+
+/-- And is the unique such map. -/
+example (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (Ψ : Matrix κ κ ℂ →ₗ[ℂ] Matrix ι ι ℂ)
+    (h : ∀ Y X, hsInner (Ψ Y) X = hsInner Y (Φ X)) : Ψ = hsAdjoint Φ :=
+  hsAdjoint_unique Φ Ψ h
+
+/-- Unitality of the adjoint is exactly trace preservation of the map. -/
+example (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) :
+    hsAdjoint Φ 1 = 1 ↔ ∀ M, (Φ M).trace = M.trace :=
+  hsAdjoint_one_iff Φ
+
+/-- So the adjoint of a channel is unital. -/
+example {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (h : IsChannel Φ) : hsAdjoint Φ 1 = 1 :=
+  h.hsAdjoint_one
+
+/-- Positivity transfers to the adjoint. -/
+example {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
+    (hΦ : ∀ M : Matrix ι ι ℂ, M.PosSemidef → (Φ M).PosSemidef) {Y : Matrix κ κ ℂ}
+    (hY : Y.PosSemidef) : (hsAdjoint Φ Y).PosSemidef :=
+  hsAdjoint_posSemidef hΦ hY
+
+/-- On the vectorized space the adjoint is the conjugate transpose. -/
+example (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) : vecOf (hsAdjoint Φ) = (vecOf Φ)ᴴ :=
+  vecOf_hsAdjoint Φ
+
+/-- The adjoint commutes with ampliation, which is what carries complete positivity. -/
+example (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (ιE : Type) [Fintype ιE] [DecidableEq ιE] :
+    ampliate ιE (hsAdjoint Φ) = hsAdjoint (ampliate ιE Φ) :=
+  ampliate_hsAdjoint Φ ιE
+
+/-- Complete positivity transfers to the adjoint, with no Kraus family. -/
+example {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (h : IsCompletelyPositive Φ) :
+    IsCompletelyPositive (hsAdjoint Φ) :=
+  h.hsAdjoint
+
+/-- Kadison–Schwarz for a unital 2-positive map. -/
+example {Ψ : Matrix κ κ ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h1 : Ψ 1 = 1)
+    (h2 : ∀ M : Matrix (Fin 2 × κ) (Fin 2 × κ) ℂ, M.PosSemidef →
+      (ampliate (Fin 2) Ψ M).PosSemidef) (Y : Matrix κ κ ℂ) :
+    (Ψ (Yᴴ * Y) - (Ψ Y)ᴴ * Ψ Y).PosSemidef :=
+  kadison_schwarz h1 h2 Y
+
+/-- Hence the adjoint of a channel is a Schwarz map. -/
+example {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (h : IsChannel Φ) (Y : Matrix κ κ ℂ) :
+    (hsAdjoint Φ (Yᴴ * Y) - (hsAdjoint Φ Y)ᴴ * hsAdjoint Φ Y).PosSemidef :=
+  h.hsAdjoint_schwarz Y
+
+/-- And in the mirrored order. -/
+example {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (h : IsChannel Φ) (Y : Matrix κ κ ℂ) :
+    (hsAdjoint Φ (Y * Yᴴ) - hsAdjoint Φ Y * (hsAdjoint Φ Y)ᴴ).PosSemidef :=
+  h.hsAdjoint_schwarz' Y
+
+/-- The adjoint of the right partial trace is identity extension on the right. -/
+example :
+    hsAdjoint (traceRightₗ : Matrix (ι × κ) (ι × κ) ℂ →ₗ[ℂ] Matrix ι ι ℂ)
+      = kroneckerOneMap κ :=
+  hsAdjoint_traceRightₗ
+
+/-- The adjoint of the left partial trace is identity extension on the left. -/
+example (Y : Matrix κ κ ℂ) :
+    hsAdjoint (traceLeftₗ : Matrix (ι × κ) (ι × κ) ℂ →ₗ[ℂ] Matrix κ κ ℂ) Y
+      = (1 : Matrix ι ι ℂ) ⊗ₖ Y :=
+  hsAdjoint_traceLeftₗ_apply Y
+
+variable {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} {σ : Matrix ι ι ℂ}
+
+/-- The Petz map of `Φ` at the reference state `σ`. -/
+example (hΦσ : (Φ σ).IsHermitian) (Y : Matrix κ κ ℂ) :
+    petzMap Φ σ hΦσ Y = sqrt σ * hsAdjoint Φ (invSqrt hΦσ * Y * invSqrt hΦσ) * sqrt σ :=
+  petzMap_apply Φ σ hΦσ Y
+
+/-- It is completely positive. -/
+example (h : IsCompletelyPositive Φ) (hΦσ : (Φ σ).IsHermitian) :
+    IsCompletelyPositive (petzMap Φ σ hΦσ) :=
+  petzMap_isCompletelyPositive h σ hΦσ
+
+/-- The one ingredient of the fixed point: trace preservation makes the adjoint send the
+support projection of `Φ σ` to an operator fixing `σ^{1/2}`. -/
+example (h : IsChannel Φ) (hσ : σ.PosSemidef) :
+    hsAdjoint Φ (supportProj (h.cp.posSemidef hσ).1) * sqrt σ = sqrt σ :=
+  h.hsAdjoint_supportProj_mul_sqrt hσ
+
+/-- It fixes the reference state unconditionally, with no invertibility. -/
+example (h : IsChannel Φ) (hσ : σ.PosSemidef) :
+    petzMap Φ σ (h.cp.posSemidef hσ).1 (Φ σ) = σ :=
+  petzMap_map_self h hσ
+
+end Adjoints
+
+/-! ## Monotonicity of relative entropy and canonical recovery -/
+
+section Monotonicity
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+variable {ρ σ : Matrix ι ι ℂ} {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
+
+/-- The relative modular operator `Z ↦ ρ Z σ⁻¹` is a Kronecker matrix on the vectorized
+space, with the spectral pseudo-inverse in the right factor. -/
+example (hσ : σ.IsHermitian) : Delta hσ ρ = ρ ⊗ₖ (pinv hσ)ᵀ :=
+  rfl
+
+/-- It is positive semidefinite, with no invertibility hypothesis. -/
+example (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) : (Delta hσ.1 ρ).PosSemidef :=
+  Delta_posSemidef hρ hσ
+
+/-- It acts as two-sided multiplication on the vectorized space. -/
+example (hσ : σ.IsHermitian) (Z : Matrix ι ι ℂ) :
+    Delta hσ ρ *ᵥ vec Z = vec (ρ * Z * pinv hσ) :=
+  Delta_mulVec_vec hσ ρ Z
+
+/-- The contraction of a channel at a reference state carries `(Φσ)^{1/2}` to `σ^{1/2}`;
+trace preservation, not invertibility of `Φ σ`, is what makes this true. -/
+example (hΦ : IsChannel Φ) (hσ : σ.PosSemidef) :
+    contraction Φ σ (hΦ.cp.posSemidef hσ).1 *ᵥ vec (sqrt (Φ σ)) = vec (sqrt σ) :=
+  contraction_mulVec_vec_sqrt hΦ hσ
+
+/-- Its adjoint carries `σ^{1/2}` back to `(Φσ)^{1/2}`. -/
+example (hΦ : IsChannel Φ) (hσ : σ.PosSemidef) :
+    (contraction Φ σ (hΦ.cp.posSemidef hσ).1)ᴴ *ᵥ vec (sqrt σ) = vec (sqrt (Φ σ)) :=
+  conjTranspose_contraction_mulVec_vec_sqrt hΦ hσ
+
+/-- Kadison–Schwarz makes it a contraction. -/
+example (hΦ : IsChannel Φ) (hσ : σ.PosSemidef) :
+    ((1 : Matrix (κ × κ) (κ × κ) ℂ)
+      - (contraction Φ σ (hΦ.cp.posSemidef hσ).1)ᴴ
+        * contraction Φ σ (hΦ.cp.posSemidef hσ).1).PosSemidef :=
+  contraction_contractive hΦ hσ
+
+/-- And makes the image modular operator dominate the conjugated one. -/
+example (hΦ : IsChannel Φ) (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (h : SuppLE ρ σ) :
+    (Delta (hΦ.cp.posSemidef hσ).1 (Φ ρ)
+      - (contraction Φ σ (hΦ.cp.posSemidef hσ).1)ᴴ * Delta hσ.1 ρ
+        * contraction Φ σ (hΦ.cp.posSemidef hσ).1).PosSemidef :=
+  posSemidef_Delta_sub_conj hΦ hρ hσ h
+
+end Monotonicity
+
+section Resolvent
+
+variable {p q : Type} [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
+
+/-- Operator antitonicity of the inverse. -/
+example {P Q : Matrix p p ℂ} (hP : P.PosDef) (hQ : Q.PosDef) (h : (Q - P).PosSemidef) :
+    (P⁻¹ - Q⁻¹).PosSemidef :=
+  posSemidef_inv_sub_inv hP hQ h
+
+/-- The resolvent operator Jensen inequality for a contraction, with the defect term that is
+`φ_t (0) = 0` at work. -/
+example {V : Matrix p q ℂ} (hV : (1 - Vᴴ * V).PosSemidef) {X : Matrix p p ℂ}
+    (hX : X.PosSemidef) {t : ℝ} (ht : 0 < t) :
+    ((t : ℂ) • (Vᴴ * (X + (t : ℂ) • 1)⁻¹ * V) + (1 - Vᴴ * V)
+      - (t : ℂ) • (Vᴴ * X * V + (t : ℂ) • 1)⁻¹).PosSemidef :=
+  posSemidef_resolvent_jensen hV hX ht
+
+/-- The defect term is necessary: without it the inequality fails for `x ↦ (x + t)⁻¹`, which
+does not vanish at `0`. -/
+example [Nonempty q] {t : ℝ} (ht : 0 < t) :
+    ∃ (V : Matrix p q ℂ) (X : Matrix p p ℂ), (1 - Vᴴ * V).PosSemidef ∧ X.PosSemidef ∧
+      ¬ ((t : ℂ) • (Vᴴ * (X + (t : ℂ) • 1)⁻¹ * V)
+          - (t : ℂ) • (Vᴴ * X * V + (t : ℂ) • 1)⁻¹).PosSemidef :=
+  exists_not_posSemidef_resolvent_jensen_of_no_defect ht
+
+/-- The two combined: a dominating `Y ≥ Vᴴ X V` may be substituted on the right. -/
+example {V : Matrix p q ℂ} (hV : (1 - Vᴴ * V).PosSemidef) {X : Matrix p p ℂ}
+    (hX : X.PosSemidef) {Y : Matrix q q ℂ} (hY : Y.PosSemidef)
+    (hXY : (Y - Vᴴ * X * V).PosSemidef) {t : ℝ} (ht : 0 < t) :
+    ((t : ℂ) • (Vᴴ * (X + (t : ℂ) • 1)⁻¹ * V) + (1 - Vᴴ * V)
+      - (t : ℂ) • (Y + (t : ℂ) • 1)⁻¹).PosSemidef :=
+  posSemidef_resolvent_compare hV hX hY hXY ht
+
+end Resolvent
+
+section Integral
+
+/-- The scalar integral representation of `x log x`: the combined kernel converges where its
+two pieces separately do not. -/
+example {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a ≠ 0 → b ≠ 0) :
+    ∫ t in Set.Ioi (0 : ℝ), logKernel a b t = a * (Real.log a - Real.log b) :=
+  integral_logKernel ha hb hab
+
+/-- The kernel itself. -/
+example (a b t : ℝ) : logKernel a b t = a * (a - b) / ((1 + t) * (a + b * t)) :=
+  rfl
+
+/-- A family indexed by a finite set of nonnegative reals whose resolvent combinations vanish
+for every positive parameter is identically zero. -/
+example {S : Finset ℝ} (hS : ∀ x ∈ S, 0 ≤ x) {n : Type} (v : ℝ → n → ℂ)
+    (h : ∀ t : ℝ, 0 < t → ∑ x ∈ S, ((x + t : ℝ) : ℂ)⁻¹ • v x = 0) : ∀ x ∈ S, v x = 0 :=
+  eq_zero_of_forall_sum_inv_add_smul hS v h
+
+end Integral
+
+section MonotoneClosing
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+variable {ρ σ : Matrix ι ι ℂ} {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
+
+/-- The resolvent form of the relative modular operator at the reference vector. -/
+example (hσ : σ.IsHermitian) (t : ℝ) :
+    resolventForm hσ ρ t
+      = (star (vec (sqrt σ)) ⬝ᵥ ((Delta hσ ρ + (t : ℂ) • 1)⁻¹ *ᵥ vec (sqrt σ))).re :=
+  rfl
+
+/-- The resolvent form is monotone under a channel, on a pair with support inclusion. -/
+example (hΦ : IsChannel Φ) (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (h : SuppLE ρ σ) {t : ℝ}
+    (ht : 0 < t) :
+    resolventForm (hΦ.cp.posSemidef hσ).1 (Φ ρ) t ≤ resolventForm hσ.1 ρ t :=
+  resolventForm_map_le hΦ hρ hσ h ht
+
+/-- Relative entropy is a single scalar integral of that form. -/
+example (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (h : SuppLE ρ σ) :
+    relEntropy ρ σ = ∫ t in Set.Ioi (0 : ℝ),
+      (ρ.trace.re / (1 + t) - σ.trace.re + t * resolventForm hσ.1 ρ t) :=
+  relEntropy_eq_integral hρ hσ h
+
+/-- Monotonicity of relative entropy under every channel, on a pair with support inclusion.
+No invertibility, no limit of faithful states, no Kraus or Stinespring decomposition. -/
+example (hΦ : IsChannel Φ) (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (h : SuppLE ρ σ) :
+    relEntropy (Φ ρ) (Φ σ) ≤ relEntropy ρ σ :=
+  relEntropy_map_le hΦ hρ hσ h
+
+/-- Equality forces equality of the resolvent forms at every positive parameter. -/
+example (hΦ : IsChannel Φ) (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (h : SuppLE ρ σ)
+    (heq : relEntropy (Φ ρ) (Φ σ) = relEntropy ρ σ) (t : ℝ) (ht : 0 < t) :
+    resolventForm (hΦ.cp.posSemidef hσ).1 (Φ ρ) t = resolventForm hσ.1 ρ t :=
+  resolventForm_eq_of_relEntropy_eq hΦ hρ hσ h heq t ht
+
+/-- Which is an operator identity on the reference vector, transferred by the contraction. -/
+example (hΦ : IsChannel Φ) (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (h : SuppLE ρ σ)
+    (heq : relEntropy (Φ ρ) (Φ σ) = relEntropy ρ σ) {t : ℝ} (ht : 0 < t) :
+    (contraction Φ σ (hΦ.cp.posSemidef hσ).1)ᴴ
+        *ᵥ ((Delta hσ.1 ρ + (t : ℂ) • 1)⁻¹ *ᵥ vec (sqrt σ))
+      = (Delta (hΦ.cp.posSemidef hσ).1 (Φ ρ) + (t : ℂ) • 1)⁻¹ *ᵥ vec (sqrt (Φ σ)) :=
+  resolvent_transfer_of_relEntropy_eq hΦ hρ hσ h heq ht
+
+/-- Canonical Petz recovery: equality in monotonicity means the Petz map of `Φ` at `σ`
+returns `ρ` from `Φ ρ`. -/
+example (hΦ : IsChannel Φ) (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (h : SuppLE ρ σ)
+    (heq : relEntropy (Φ ρ) (Φ σ) = relEntropy ρ σ) :
+    petzMap Φ σ (hΦ.cp.posSemidef hσ).1 (Φ ρ) = ρ :=
+  petzMap_apply_eq_of_relEntropy_eq hΦ hρ hσ h heq
+
+end MonotoneClosing
+
+/-! ## The partial-trace specialization -/
+
+section PartialTraceSpecialization
+
+variable {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+  [Fintype ιC] [DecidableEq ιC]
+
+/-- The adjoint of `Tr_C` is the identity extension `extC`. -/
+example (Y : Matrix (ιA × ιB) (ιA × ιB) ℂ) :
+    hsAdjoint (traceCₗ (ιA := ιA) (ιB := ιB) (ιC := ιC)) Y = extC Y :=
+  hsAdjoint_traceCₗ_apply Y
+
+/-- The adjoint of `Tr_A` is the identity extension `extA`. -/
+example (Y : Matrix (ιB × ιC) (ιB × ιC) ℂ) :
+    hsAdjoint (traceAₗ (ιA := ιA) (ιB := ιB) (ιC := ιC)) Y = extA Y :=
+  hsAdjoint_traceAₗ_apply Y
+
+/-- The `A`-leg support projection acts as an identity on the extended `AB` marginal, which is
+what cancels that leg without inverting anything. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    (supportProj (marginalA ρ).posSemidef.isHermitian ⊗ₖ (1 : Matrix (ιB × ιC) (ιB × ιC) ℂ))
+        * extC (marginalAB ρ).val
+        * (supportProj (marginalA ρ).posSemidef.isHermitian
+          ⊗ₖ (1 : Matrix (ιB × ιC) (ιB × ιC) ℂ))
+      = extC (marginalAB ρ).val :=
+  extC_supportProj_containment ρ
+
+/-- The `C`-leg support projection acts as an identity on the extended `BC` marginal. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    extA (ιA := ιA) ((1 : Matrix ιB ιB ℂ) ⊗ₖ supportProj (marginalC ρ).posSemidef.isHermitian)
+        * extA (marginalBC ρ).val
+        * extA ((1 : Matrix ιB ιB ℂ) ⊗ₖ supportProj (marginalC ρ).posSemidef.isHermitian)
+      = extA (marginalBC ρ).val :=
+  extA_supportProj_containment ρ
+
+/-- The Petz map of `Tr_C` at `ρ_A ⊗ ρ_BC`, applied to `ρ_AB`, is the reconstruction
+`Θ_d Θ_dᴴ` of the datum `d = compare ρ`. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    petzMap traceCₗ ((marginalA ρ).val ⊗ₖ (marginalBC ρ).val) (isHermitian_traceC_ref ρ)
+      (marginalAB ρ).val = (recover (Anamnesis.compare ρ)).val :=
+  petzMap_traceC_apply_marginalAB ρ
+
+/-- The mirrored order `C — B — A`: the Petz map of `Tr_A` at `ρ_AB ⊗ ρ_C`, applied to
+`ρ_BC`, is `Θ_dᴴ Θ_d`. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    petzMap traceAₗ (Matrix.reindex (Equiv.prodAssoc ιA ιB ιC) (Equiv.prodAssoc ιA ιB ιC)
+        ((marginalAB ρ).val ⊗ₖ (marginalC ρ).val)) (isHermitian_traceA_ref ρ)
+        (marginalBC ρ).val
+      = (Theta (Anamnesis.compare ρ))ᴴ * Theta (Anamnesis.compare ρ) :=
+  petzMap_traceA_apply_marginalBC ρ
+
+/-- The two reference states are stable under the corresponding partial traces. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    traceC ((marginalA ρ).val ⊗ₖ (marginalBC ρ).val)
+      = (marginalA ρ).val ⊗ₖ (marginalB ρ).val :=
+  traceC_marginalA_kronecker_marginalBC ρ
+
+/-- And in the mirrored order. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    traceA (Matrix.reindex (Equiv.prodAssoc ιA ιB ιC) (Equiv.prodAssoc ιA ιB ιC)
+        ((marginalAB ρ).val ⊗ₖ (marginalC ρ).val))
+      = (marginalB ρ).val ⊗ₖ (marginalC ρ).val :=
+  traceA_reindex_marginalAB_kronecker_marginalC ρ
+
+end PartialTraceSpecialization
+
+/-! ## Strong subadditivity and the entropic bridge -/
+
+section Bridge
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+/-- The logarithm of a Kronecker product, compressed to the support of the product. -/
+example {A : Matrix ι ι ℂ} {B : Matrix κ κ ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
+    matLog (A ⊗ₖ B)
+      = (matLog A ⊗ₖ (1 : Matrix κ κ ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ matLog B)
+        * (supportProj hA.1 ⊗ₖ supportProj hB.1) :=
+  matLog_kronecker hA hB
+
+/-- So the trace pairing with the logarithm of a product reference splits into the two
+marginal pairings, on a state supported under the reference. -/
+example {M : Matrix (ι × κ) (ι × κ) ℂ} {A : Matrix ι ι ℂ} {B : Matrix κ κ ℂ}
+    (hM : M.PosSemidef) (hA : A.PosSemidef) (hB : B.PosSemidef) (h : SuppLE M (A ⊗ₖ B)) :
+    (M * matLog (A ⊗ₖ B)).trace
+      = (traceRight M * matLog A).trace + (traceLeft M * matLog B).trace :=
+  trace_mul_matLog_kronecker hM hA hB h
+
+/-- Relative entropy against the product of a state's own two marginals. -/
+example (ρ : Density (ι × κ)) :
+    relEntropy ρ.val ((traceRightDensity ρ).val ⊗ₖ (traceLeftDensity ρ).val)
+      = vonNeumannEntropy (traceRightDensity ρ) + vonNeumannEntropy (traceLeftDensity ρ)
+        - vonNeumannEntropy ρ :=
+  relEntropy_marginal_kronecker ρ
+
+variable {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+  [Fintype ιC] [DecidableEq ιC]
+
+/-- Support inclusion for the reference pair of the `A ⊗ (BC)` order. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    SuppLE ρ.val ((marginalA ρ).val ⊗ₖ (marginalBC ρ).val) :=
+  suppLE_marginalA_kronecker_marginalBC ρ
+
+/-- And for the reference pair of the `(AB) ⊗ C` order. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    SuppLE ρ.val (Matrix.reindex (Equiv.prodAssoc ιA ιB ιC) (Equiv.prodAssoc ιA ιB ιC)
+      ((marginalAB ρ).val ⊗ₖ (marginalC ρ).val)) :=
+  suppLE_reindex_marginalAB_kronecker_marginalC ρ
+
+/-- And for the two images of those pairs under the corresponding partial trace. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    SuppLE (marginalAB ρ).val ((marginalA ρ).val ⊗ₖ (marginalB ρ).val) ∧
+      SuppLE (marginalBC ρ).val ((marginalB ρ).val ⊗ₖ (marginalC ρ).val) :=
+  ⟨suppLE_marginalAB ρ, suppLE_marginalBC ρ⟩
+
+/-- Conditional mutual information as the monotonicity gap of `Tr_C`. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    cmi ρ = relEntropy ρ.val ((marginalA ρ).val ⊗ₖ (marginalBC ρ).val)
+      - relEntropy (marginalAB ρ).val ((marginalA ρ).val ⊗ₖ (marginalB ρ).val) :=
+  cmi_eq_relEntropy_sub ρ
+
+/-- The same number as the monotonicity gap of `Tr_A`. -/
+example (ρ : Density (ιA × ιB × ιC)) :
+    cmi ρ = relEntropy ρ.val (Matrix.reindex (Equiv.prodAssoc ιA ιB ιC)
+        (Equiv.prodAssoc ιA ιB ιC) ((marginalAB ρ).val ⊗ₖ (marginalC ρ).val))
+      - relEntropy (marginalBC ρ).val ((marginalB ρ).val ⊗ₖ (marginalC ρ).val) :=
+  cmi_eq_relEntropy_sub' ρ
+
+/-- Strong subadditivity. -/
+example (ρ : Density (ιA × ιB × ιC)) : 0 ≤ cmi ρ :=
+  cmi_nonneg ρ
+
+/-- A Markov state has vanishing conditional mutual information. -/
+example {ρ : Density (ιA × ιB × ιC)} (h : Markov ρ) : cmi ρ = 0 :=
+  Markov.cmi_eq_zero h
+
+/-- Vanishing conditional mutual information forces `ρ = Θ_d Θ_dᴴ` for its own datum. -/
+example {ρ : Density (ιA × ιB × ιC)} (h : cmi ρ = 0) :
+    recover (Anamnesis.compare ρ) = ρ :=
+  recover_compare_of_cmi_eq_zero h
+
+/-- And the mirrored identity `ρ = Θ_dᴴ Θ_d`. -/
+example {ρ : Density (ιA × ιB × ιC)} (h : cmi ρ = 0) :
+    (Theta (Anamnesis.compare ρ))ᴴ * Theta (Anamnesis.compare ρ) = ρ.val :=
+  conjTranspose_mul_Theta_compare_of_cmi_eq_zero h
+
+/-- The two together are normality of the recovery operator. -/
+example {ρ : Density (ιA × ιB × ιC)} (h : cmi ρ = 0) :
+    IsStarNormal (Theta (Anamnesis.compare ρ)) :=
+  isStarNormal_Theta_compare_of_cmi_eq_zero h
+
+/-- Vanishing conditional mutual information gives operational Markovness. -/
+example {ρ : Density (ιA × ιB × ιC)} (h : cmi ρ = 0) : Markov ρ :=
+  markov_of_cmi_eq_zero h
+
+/-- The entropic bridge, both directions. -/
+example (ρ : Density (ιA × ιB × ιC)) : Markov ρ ↔ cmi ρ = 0 :=
+  markov_iff_cmi_eq_zero ρ
+
+end Bridge
+
+/-! ## The Markov completion criterion -/
+
+section Criterion
+
+variable {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+  [Fintype ιC] [DecidableEq ιC]
+
+/-- The conditional `AB` marginal law: the reconstruction carries the supplied `AB`
+observation exactly when its recovery operator is normal. -/
+example (d : Datum ιA ιB ιC) :
+    marginalAB (recover d) = d.sigma ↔ IsStarNormal (Theta d) :=
+  marginalAB_recover_iff_isStarNormal d
+
+/-- Round trip: a normal datum is the datum of its own reconstruction. -/
+example (d : Datum ιA ιB ιC) (h : IsStarNormal (Theta d)) :
+    Anamnesis.compare (recover d) = d :=
+  compare_recover d h
+
+/-- Round trip: a Markov state is the reconstruction of its own datum. -/
+example {ρ : Density (ιA × ιB × ιC)} (h : Markov ρ) : recover (Anamnesis.compare ρ) = ρ :=
+  recover_compare h
+
+/-- A normal datum reconstructs to an operational Markov state. -/
+example (d : Datum ιA ιB ιC) (h : IsStarNormal (Theta d)) : Markov (recover d) :=
+  markov_recover d h
+
+/-- The Markov completions of a datum are the completions that are Markov states. -/
+example (d : Datum ιA ιB ιC) :
+    MarkovCompletion d = {ρ : Completion d // Markov ρ.val} :=
+  rfl
+
+/-- Every Markov completion is the reconstruction. -/
+example (d : Datum ιA ιB ιC) (ρ : MarkovCompletion d) : ρ.val.val = recover d :=
+  markovCompletion_val_eq_recover d ρ
+
+/-- A datum has at most one Markov completion, whether or not it has one. -/
+example (d : Datum ιA ιB ιC) : Subsingleton (MarkovCompletion d) :=
+  markovCompletion_subsingleton d
+
+/-- It has one exactly when its recovery operator is normal. -/
+example (d : Datum ιA ιB ιC) :
+    Nonempty (MarkovCompletion d) ↔ IsStarNormal (Theta d) :=
+  markovCompletion_nonempty_iff_isStarNormal d
+
+/-- Equivalently, exactly one. -/
+example (d : Datum ιA ιB ιC) :
+    Nonempty (Unique (MarkovCompletion d)) ↔ IsStarNormal (Theta d) :=
+  nonempty_unique_markovCompletion_iff d
+
+/-- The central completion statement, pointwise. -/
+example (d : Datum ιA ιB ιC) :
+    (∃ ρ : Density (ιA × ιB × ιC), Anamnesis.compare ρ = d ∧ Markov ρ) ↔
+      IsStarNormal (Theta d) :=
+  exists_markov_completion_iff d
+
+/-- Markov joint states correspond to data with a normal recovery operator. -/
+noncomputable example :
+    {ρ : Density (ιA × ιB × ιC) // Markov ρ}
+      ≃ {d : Datum ιA ιB ιC // IsStarNormal (Theta d)} :=
+  markovEquiv
+
+/-- Its forward map is the actual comparison. -/
+example (ρ : {ρ : Density (ιA × ιB × ιC) // Markov ρ}) :
+    (markovEquiv ρ).val = Anamnesis.compare ρ.val :=
+  markovEquiv_apply_coe ρ
+
+/-- Its inverse is the actual reconstruction. -/
+example (d : {d : Datum ιA ιB ιC // IsStarNormal (Theta d)}) :
+    (markovEquiv.symm d).val = recover d.val :=
+  markovEquiv_symm_apply_coe d
+
+end Criterion
+
+/-! ## The entropy gap -/
+
+section EntropyGap
+
+variable {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+  [Fintype ιC] [DecidableEq ιC]
+
+/-- The reconstruction of a normal datum has vanishing conditional mutual information. -/
+example (d : Datum ιA ιB ιC) (h : IsStarNormal (Theta d)) : cmi (recover d) = 0 :=
+  cmi_recover d h
+
+/-- Over the whole ordinary completion fiber, the entropy deficit against the reconstruction
+is the conditional mutual information. -/
+example (d : Datum ιA ιB ιC) (h : IsStarNormal (Theta d)) (ρ : Completion d) :
+    vonNeumannEntropy (recover d) - vonNeumannEntropy ρ.val = cmi ρ.val :=
+  entropy_gap d h ρ
+
+/-- So the reconstruction maximizes entropy on that fiber. -/
+example (d : Datum ιA ιB ιC) (h : IsStarNormal (Theta d)) (ρ : Completion d) :
+    vonNeumannEntropy ρ.val ≤ vonNeumannEntropy (recover d) :=
+  entropy_le_recover d h ρ
+
+/-- And is the unique maximizer. -/
+example (d : Datum ιA ιB ιC) (h : IsStarNormal (Theta d)) (ρ : Completion d) :
+    vonNeumannEntropy ρ.val = vonNeumannEntropy (recover d) ↔ ρ.val = recover d :=
+  entropy_eq_recover_iff d h ρ
+
+end EntropyGap
+
+/-! ## The W-state separation -/
+
+section WState
+
+/-- The W state is the rank-one projection of the W vector. -/
+example : Models.wState.val = Matrix.vecMulVec Models.wVector (star Models.wVector) :=
+  Models.wState_val
+
+/-- It is pure. -/
+example : IsPure Models.wState :=
+  Models.isPure_wState
+
+/-- The common two-qubit marginal: `1/3` at `(00, 00)` and on the `01, 10` block. -/
+example : Models.wMarginal.val = Matrix.of fun x y : Fin 2 × Fin 2 =>
+    if (x = (0, 0) ∧ y = (0, 0)) ∨ (x.1 ≠ x.2 ∧ y.1 ≠ y.2) then (1 / 3 : ℂ) else 0 :=
+  Models.wMarginal_val
+
+/-- Both supplied observations of the W state are that matrix. -/
+example : marginalAB Models.wState = Models.wMarginal ∧
+    marginalBC Models.wState = Models.wMarginal :=
+  ⟨Models.marginalAB_wState, Models.marginalBC_wState⟩
+
+/-- The W datum supplies it as both observations. -/
+example : Models.wDatum.sigma = Models.wMarginal ∧ Models.wDatum.tau = Models.wMarginal :=
+  ⟨Models.wDatum_sigma, Models.wDatum_tau⟩
+
+/-- The W state compares to the W datum. -/
+example : Anamnesis.compare Models.wState = Models.wDatum :=
+  Models.compare_wState
+
+/-- The overlap state is `diag (2/3, 1/3)`. -/
+example : gamma Models.wDatum = Matrix.diagonal ![(2 / 3 : ℂ), 1 / 3] :=
+  Models.gamma_wDatum
+
+/-- The square root of the common observation: `√3/3` at `(00, 00)` and `√6/6` on the `01, 10`
+block, from the production `sqrt`. -/
+example : sqrt Models.wMarginal.val = Matrix.of fun x y : Fin 2 × Fin 2 =>
+    if x = (0, 0) ∧ y = (0, 0) then ((Real.sqrt 3 : ℂ) / 3)
+    else if x.1 ≠ x.2 ∧ y.1 ≠ y.2 then ((Real.sqrt 6 : ℂ) / 6) else 0 :=
+  Models.sqrt_wMarginal
+
+/-- The pseudo-inverse square root of the overlap state is `diag (√6/2, √3)`, from the
+production `invSqrt`. -/
+example : invSqrt (gammaIsHermitian Models.wDatum)
+    = Matrix.diagonal ![(Real.sqrt 6 : ℂ) / 2, (Real.sqrt 3 : ℂ)] :=
+  Models.invSqrt_gamma_wDatum
+
+/-- The proposal's first exact entry. -/
+example :
+    (Theta Models.wDatum * (Theta Models.wDatum)ᴴ) Models.wIndex001 Models.wIndex001 = 1 / 4 :=
+  Models.Theta_mul_conjTranspose_wDatum_001
+
+/-- The proposal's second exact entry. -/
+example :
+    ((Theta Models.wDatum)ᴴ * Theta Models.wDatum) Models.wIndex001 Models.wIndex001 = 1 / 6 :=
+  Models.conjTranspose_mul_Theta_wDatum_001
+
+/-- The two disagree, so the recovery operator is not normal. -/
+example : ¬ IsStarNormal (Theta Models.wDatum) :=
+  Models.not_isStarNormal_Theta_wDatum
+
+/-- The ordinary completion fiber is nonempty: the W state completes its own datum. -/
+example : Nonempty (Completion Models.wDatum) :=
+  Models.nonempty_completion_wDatum
+
+/-- The W state is not a Markov state. -/
+example : ¬ Markov Models.wState :=
+  Models.not_markov_wState
+
+/-- Its conditional mutual information is nonzero. -/
+example : cmi Models.wState ≠ 0 :=
+  Models.cmi_wState_ne_zero
+
+/-- The Markov subfiber of the W datum is empty. -/
+example : IsEmpty (MarkovCompletion Models.wDatum) :=
+  Models.w_markovCompletion_isEmpty
+
+/-- The separation: a completed datum with no Markov completion. -/
+example :
+    Nonempty (Completion Models.wDatum) ∧ IsEmpty (MarkovCompletion Models.wDatum) :=
+  Models.w_separation
+
+end WState
 
 /-! ## Amalgam fibers -/
 
