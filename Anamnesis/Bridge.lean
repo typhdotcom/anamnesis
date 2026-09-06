@@ -1,4 +1,3 @@
-import Anamnesis.Adjoint
 import Anamnesis.Channel
 import Anamnesis.Comparison
 import Anamnesis.Entropy
@@ -8,7 +7,6 @@ import Anamnesis.Markov
 import Anamnesis.Petz.Marginal
 import Anamnesis.Petz.Monotone
 import Anamnesis.Recovery
-import Anamnesis.Spectral
 import Anamnesis.State
 import Mathlib.Algebra.Group.Commute.Defs
 import Mathlib.Algebra.Star.SelfAdjoint
