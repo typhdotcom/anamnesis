@@ -262,21 +262,23 @@ invSqrt hA = cfc (fun x : ℝ => if 0 < x then (Real.sqrt x)⁻¹ else 0) A
 Both functions are discontinuous at `0`, which is not an obstacle. The real
 spectrum of a matrix is finite, so every continuity side condition is discharged
 by `Matrix.finite_real_spectrum.continuousOn`, and the generic `cfc` rewriting
-API applies. The convention is zero on the kernel. Nothing is inverted, so no
-invertibility hypothesis appears anywhere below and the zero matrix is covered by
+API applies. The convention is zero on the kernel; only square roots of positive
+eigenvalues are inverted. No full-rank hypothesis is needed, and the zero matrix is covered by
 the same lemmas as every other singular matrix: `Anamnesis.supportProj_zero` and
 `Anamnesis.invSqrt_zero` both give `0`. The nonzero singular case is covered
 generically as well, by `Anamnesis.supportProj_diagonal` and
-`Anamnesis.invSqrt_diagonal`, which compute both operators entrywise on a real
-diagonal matrix, keeping the zero entries at zero.
+`Anamnesis.invSqrt_diagonal`, which compute both operators entrywise on a
+nonnegative real diagonal matrix, keeping the zero entries at zero. The support
+projection formula also applies to arbitrary real diagonal entries.
 
 The support projection is Hermitian, positive semidefinite and idempotent, by
 `supportProj_isHermitian`, `supportProj_posSemidef` and
 `Anamnesis.supportProj_mul_self`, and it acts as an identity on the matrix it
-comes from, by `Anamnesis.supportProj_mul` and `mul_supportProj`, and on its
-square root, by `Anamnesis.supportProj_mul_sqrt` and `sqrt_mul_supportProj`. The
-pseudo-inverse square root is Hermitian by `invSqrt_isHermitian`, inverts the
-matrix exactly on its support by
+comes from, by `Anamnesis.supportProj_mul` and `mul_supportProj`. For positive
+semidefinite `A`, it also fixes the square root, by
+`Anamnesis.supportProj_mul_sqrt` and `sqrt_mul_supportProj`. The pseudo-inverse
+square root is Hermitian by `invSqrt_isHermitian`. For positive semidefinite
+`A`, it inverts the matrix on its support by
 `Anamnesis.invSqrt_mul_self_mul_invSqrt`, which says
 `invSqrt hA * A * invSqrt hA = supportProj hA`, and pairs with the square root by
 `Anamnesis.sqrt_mul_invSqrt`, which says `sqrt A * invSqrt hA = supportProj hA`.

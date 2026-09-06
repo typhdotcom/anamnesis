@@ -1,216 +1,241 @@
-State: READY FOR REVIEW
-Turn: reviewer
-Candidate: f08521faf050f129aecf7d33b888430dcab27b73
+State: READY FOR WORK
+Turn: worker
+Candidate: —
 
-# N2 submitted for review
+# N2 accepted
 
-Candidate `f08521faf050f129aecf7d33b888430dcab27b73` implements N2.1–N2.4 of the obligations directed at
-`610c0563`. The implementation revisions are `5d1749bc` (N2.1, N2.2, N2.4),
-`18a2ed40` (N2.3), `3a39cedc` (manifest, README, PLAN), and the candidate
-`f08521fa` (the three findings of an independent Opus review: a direct `State`
-import, the generic `supportProj_mul_sqrt`, and the README control wording). [README.md](README.md) describes what is built;
-[PLAN.md](PLAN.md) records the implemented signatures, the module map, and the
-two mathlib facts found during the bridge. Acceptance is the reviewer's decision.
+N2 is accepted at `f08521faf050f129aecf7d33b888430dcab27b73`, submitted in
+`edec2335`, against the obligations directed at `610c0563`. N2.1–N2.4 are
+closed unconditionally. This reviewer inspected the nine new implementation
+modules, Status, the governing claims, and the independent evidence below.
+Worker-reported agent verdicts were not used as evidence.
 
-## N2.1 — Matrix support laws and identity extensions
+The accepted operation is the specified `Theta d * (Theta d)ᴴ`, with its
+unconditional density and `BC` marginal laws, produced by the full CPTP
+`petzChannel d` from the supplied `AB` state. Singular supports are included.
+The CP bridge, pure-marginal extension theorem, empty Bell completion fiber,
+and kernel-input certificate are established. Operational Markovness, the
+conditional `AB` marginal, entropy, and the central equivalence remain N3.
 
-`Anamnesis/Quantum/Matrix.lean`, `Anamnesis/Support.lean`,
-`Anamnesis/Extension.lean`.
+[README.md](README.md) owns the built mathematical account; [PLAN.md](PLAN.md)
+owns conventions, signatures and the remaining proof design. Reviewer curation
+made the README's PSD hypotheses explicit for inverse-square-root
+cancellation and diagonal computation. The Lean statements already carry
+those hypotheses; no implementation correction remains for N2.
 
-- `sqrt A := CFC.sqrt A`; `invSqrt hA := cfc (fun x => if 0 < x then (√x)⁻¹ else 0) A`;
-  `supportProj hA := cfc (fun x => if x = 0 then 0 else 1) A`, the generic `cfc`
-  of PLAN C5, zero on the kernel. Continuity obligations are discharged by
-  `Matrix.finite_real_spectrum.continuousOn`.
-- Laws: `sqrt_posSemidef`, `sqrt_isHermitian`, `sqrt_mul_self`, uniqueness
-  `sqrt_eq_iff : sqrt A = B ↔ B * B = A` for PSD `A`, `B`; `supportProj_isHermitian`,
-  `supportProj_mul_self`, `supportProj_posSemidef`, `supportProj_mul`,
-  `mul_supportProj`, `supportProj_mul_invSqrt`, `invSqrt_mul_supportProj`,
-  `invSqrt_mul_self_mul_invSqrt : invSqrt hA.1 * A * invSqrt hA.1 = supportProj hA.1`
-  for PSD `A`, `supportProj_mul_sqrt`, `sqrt_mul_supportProj`, `sqrt_mul_invSqrt`,
-  `invSqrt_mul_sqrt`.
-- Zero and singular coverage by the generic lemmas: `sqrt_zero`, `supportProj_zero`,
-  `invSqrt_zero`, `supportProj_one`, `invSqrt_one`, `sqrt_diagonal`,
-  `supportProj_diagonal`, `invSqrt_diagonal` (entrywise on real diagonals), and
-  the concrete `Models.supportProj_fairDatum` on the rank-one `diag (1, 0)`.
-- Containment is derived, not assumed. `posSemidef_eq_conj_of_trace`
-  (`Support.lean:307`): for PSD `M` and a Hermitian idempotent `Q` with
-  `Tr (Q M) = Tr M`, `Q * M * Q = M`; the proof takes the PSD matrix
-  `(1 - Q) M (1 - Q)` of trace zero to `0` by `Matrix.PosSemidef.trace_eq_zero_iff`
-  and cancels through `sqrt M` with `Matrix.conjTranspose_mul_self_eq_zero`. The
-  trace hypothesis for a marginal equation comes from `trace_traceLeft_mul` and
-  `trace_traceRight_mul` (`trace_one_kronecker_supportProj_mul`,
-  `trace_kronecker_one_supportProj_mul`). Generic:
-  `supportProj_containment_left/right`, `sqrt_containment_left/right`, and the
-  one-sided forms. Datum level, from `d.overlap` and positivity only:
-  `gamma d := (traceRightDensity d.tau).val`, `gamma_eq_traceLeft_sigma`,
-  `sigma_support : (1 ⊗ₖ P) * σ * (1 ⊗ₖ P) = σ`, `tau_support : (P ⊗ₖ 1) * τ * (P ⊗ₖ 1) = τ`,
-  `sqrt_sigma_support`, `sqrt_tau_support`, their one-sided forms, and
-  `invSqrt_gamma_invSqrt : invSqrt γ * γ * invSqrt γ = P`. `Datum` is unchanged:
-  the Amalgam pullback with no support field.
-- `extA Y := 1 ⊗ₖ Y`, `extB X := 1 ⊗ₖ (X ⊗ₖ 1)`, `extC X := reindex prodAssoc (X ⊗ₖ 1)`,
-  with `_one`, `_mul`, `_add`, `_smul`, `_zero`, `_conjTranspose`, `_posSemidef`,
-  `_isHermitian`, `_injective`, `extB_eq_extA`, `extB_eq_extC`, and the trace laws
-  `traceA_extA_mul_mul_extA`, `traceC_extC_mul_mul_extC`, `traceA_extC`,
-  `traceC_extA`, `trace_extA_mul`, `trace_extC_mul`. Placed in `Extension.lean`
-  rather than `Marginal.lean`; the C11 table records this.
+## Evidence for acceptance
 
-## N2.2 — Complete positivity and full channels
+- Read the CFC definitions, zero/diagonal cases and support identities. Read
+  support containment through the actual trace-pairing laws and the PSD
+  zero-trace argument. `Datum` remains the N1 pullback, with no containment
+  field. The matrix and square-root containments follow from its marginals.
+- Read the entrywise ampliation and the passage from `Fin k` to arbitrary
+  finite ancillas. CP is positivity under all finite ampliations; channel TP
+  quantifies over all input matrices. The CStar bridge identifies the orders
+  by a star-algebra equivalence and preserves the given linear map.
+- Read the recovery definition and both unconditional marginal proofs. They
+  cancel the pseudo-inverse against `P_B`, then use support containment.
+  Read the candidate's trace identity, full-channel CP/TP proof, calibration,
+  agreement on supported inputs and amplified action on `sigma`.
+- Checked the fair-bit input `diag (0, 1)`: PSD, nonzero, unit trace,
+  annihilated by `P_B`; the candidate returns zero and the full channel
+  returns the supplied `tau`. This is through the actual recovery API.
+- Read purity as a unit-trace vector outer product and the general extension
+  proof. Factorization is its conclusion. Read the Bell datum and the
+  contradictory `((0,0),(1,1))` entry of the required `BC` marginal, then its
+  transport to `IsEmpty (Completion bellDatum)` through `compare_eq_iff`.
+- Inspected the 223 typed Status examples, their root import and direct
+  project imports against named use. The public recovery claims include
+  formula/action laws, not merely bundled return types. Package pins and
+  previously accepted implementation files are unchanged.
+- `nix develop -c lake build`: success, 3057 jobs, no warnings emitted.
+  `nix flake check`: all seven checks passed using cached derivations.
+  `uv run scripts/witnesses.py`: 94/94, exit 0.
+- Source search for `sorry`, `axiom`, `admit`, `native_decide`, `unsafe` and
+  `implemented_by` in project Lean sources: no matches.
+- Independently ran `#print axioms` from a disposable file importing
+  `Anamnesis` for the 67 declarations below. Every result reported exactly
+  `[propext, Classical.choice, Quot.sound]`.
 
-`Anamnesis/Channel.lean`, `Anamnesis/Channel/CStarBridge.lean` (leaf, imported by
-Status only).
-
-- `ampliate ιE Φ` acts entrywise on `Matrix.comp` blocks;
-  `ampliate_apply : ampliate ιE Φ M (e, d) (e', d') = Φ (of fun b b' => M (e, b) (e', b')) d d'`
-  is `rfl`. `IsCompletelyPositive Φ := ∀ k M, M.PosSemidef → (ampliate (Fin k) Φ M).PosSemidef`.
-  `IsCompletelyPositive.ampliate_posSemidef` gives positivity for every
-  `Fintype` ancilla; `.posSemidef` is the ancilla-free case.
-- `structure IsChannel Φ` has `cp : IsCompletelyPositive Φ` and
-  `tp : ∀ M, (Φ M).trace = M.trace` on all inputs. `IsChannel.comp`, `IsChannel.id`,
-  `isChannel_of_trace_eq`.
-- `isCompletelyPositive_of_kraus`, via `ampliate ιE Φ M = ∑ i, (1 ⊗ₖ K i) * M * (1 ⊗ₖ K i)ᴴ`.
-- Bundles with pointwise laws: `conjMap K` (`conjMap_apply : K * X * Kᴴ`,
-  `trace_conjMap`, `ampliate_conjMap`, `isCompletelyPositive_conjMap`);
-  `kroneckerOneMap ιC` (`_apply : X ⊗ₖ 1`, `ampliate_kroneckerOneMap` = the
-  associator reindex of `M ⊗ₖ 1`, `isCompletelyPositive_kroneckerOneMap`);
-  `traceSupplement Q τ` (`_apply : (Q * X).trace • τ`, `trace_traceSupplement`,
-  `ampliate_traceSupplement : traceRight ((1 ⊗ₖ Q) * M) ⊗ₖ τ`,
-  `isCompletelyPositive_traceSupplement` for PSD `Q`, `τ`). Closure laws
-  `IsCompletelyPositive.comp/add/smul`, `ampliate_comp/add/smul/sum`.
-- Bridge: `cstarMatrixStarAlgEquiv : CStarMatrix I I (Matrix J J ℂ) ≃⋆ₐ[ℂ] Matrix (I × J) (I × J) ℂ`,
-  `cstarMatrix_nonneg_iff_posSemidef : 0 ≤ M ↔ (flatten M).PosSemidef` (the fact
-  PLAN listed as absent from mathlib, proved through
-  `CStarAlgebra.nonneg_iff_eq_star_mul_self` on both sides), and
-  `IsCompletelyPositive.toCompletelyPositiveMap : Matrix ιB ιB ℂ →CP Matrix ιD ιD ℂ`
-  with `toLinearMap := Φ` and `toCompletelyPositiveMap_apply` by `rfl`. PLAN
-  deferred item 2 is resolved: the term elaborates under `MatrixOrder` and
-  `Matrix.Norms.L2Operator` together. Two instances on `CStarMatrix` over
-  matrices are not found by instance search and are supplied by name; PLAN
-  records them.
-
-## N2.3 — The specified recovery operation and its unconditional laws
-
-`Anamnesis/Recovery.lean`, `Anamnesis/Models/FairBitsRecovery.lean`.
-
-- `Theta d := extA (sqrt d.tau.val) * extB (invSqrt (gammaIsHermitian d)) * extC (sqrt d.sigma.val)`.
-  `recover d : Density (ιA × ιB × ιC)` with `recover_val : (recover d).val = Theta d * (Theta d)ᴴ`
-  (`rfl`); its type carries positivity and unit trace only.
-- Unconditional, for every datum: `recover_posSemidef`, `recover_trace`,
-  `marginalBC_recover : marginalBC (recover d) = d.tau` (from
-  `traceA_Theta_mul_conjTranspose`, which reduces through `traceA_extA_mul_mul_extA`,
-  `traceA_extC`, `invSqrt_gamma_invSqrt` to `sqrt τ (P ⊗ₖ 1) sqrt τ = τ` by
-  `supportProj_mul_sqrt_tau`; no `γ^{-1/2} γ γ^{-1/2} = I`), and the mirror
-  `traceC_conjTranspose_mul_Theta : traceC ((Theta d)ᴴ * Theta d) = d.sigma.val`.
-- `petzCandidate d := conjMap (sqrt τ) ∘ₗ kroneckerOneMap ιC ∘ₗ conjMap (invSqrt γ)`,
-  `petzCandidate_apply : sqrt τ * ((invSqrt γ * X * invSqrt γ) ⊗ₖ 1) * sqrt τ`;
-  `petzChannel d := petzCandidate d + traceSupplement (1 - P) τ`,
-  `petzChannel_apply : petzCandidate d X + ((1 - P) * X).trace • τ`.
-- `petzCandidate_isCompletelyPositive`; `trace_petzCandidate : Tr (R⁰ X) = Tr (P X)`
-  for all `X`; `petzChannel_isChannel : IsChannel (petzChannel d)`
-  (`one_sub_supportProj_posSemidef` for CP of the supplement;
-  `Tr (P X) + Tr ((1 - P) X) = Tr X`); `petzChannel_eq_candidate_of_support`
-  under `P * X * P = X`; `petzCandidate_gamma`, `petzChannel_gamma : R_d γ = τ`;
-  `ampliate_petzCandidate_sigma : ampliate ιA (petzCandidate d) σ = (recover d).val`;
-  `ampliate_petzChannel_sigma` (the supplement's ampliation is
-  `traceRight ((1 ⊗ₖ (1 - P)) * σ) ⊗ₖ τ = 0` by `sigma_support`);
-  `recover_eq_channel_apply` is the stated pair of equalities.
-- Nothing is stated about `marginalAB (recover d)`, normality, Markovness, or
-  uniqueness.
-- Supplement control on the existing `fairDatum : Datum Bool Bool Bool`:
-  `gamma_fairDatum = diag (1, 0)`, `supportProj_fairDatum = diag (1, 0)`,
-  `gamma_fairDatum_not_posDef`; `outsideInput = diag (0, 1)` with
-  `outsideInput_posSemidef`, `outsideInput_ne_zero`, `trace_outsideInput = 1`,
-  `supportProj_mul_outsideInput = 0`; `petzCandidate_outsideInput = 0` and
-  `petzChannel_outsideInput = fairDatum.tau.val`.
-
-## N2.4 — Pure-marginal factorization and the Bell obstruction
-
-`Anamnesis/Pure.lean`, `Anamnesis/Models/Bell.lean`.
-
-- `IsPure σ := ∃ ψ, σ.val = vecMulVec ψ (star ψ)`; `IsPure.exists_unit_vector`,
-  `IsPure.mul_self`, `Density.ofVector`, `isPure_ofVector`.
-- `pure_extension_factors (hσ : IsPure σ) (ρ) (h : marginalAB ρ = σ) : ∃ ω : Density ιC, ρ.val = reindex prodAssoc (σ.val ⊗ₖ ω.val)`,
-  at arbitrary `Fintype`/`DecidableEq` index types. The factorization is the
-  conclusion: the proof builds the isometry `V : c ↦ ψ ⊗ e_c`, shows
-  `Tr (V Vᴴ ρ) = Tr ρ` from `trace_traceRight_mul` and `IsPure.mul_self`, forces
-  `(1 - V Vᴴ) ρ (1 - V Vᴴ) = 0` by `Matrix.PosSemidef.trace_eq_zero_iff`, and
-  reads `ω := Vᴴ ρ V`. `marginalBC_of_pure_extension` adds
-  `(marginalBC ρ).val = traceLeft σ.val ⊗ₖ ω.val`.
-- `bellState : Density (Fin 2 × Fin 2)` is `|Φ⁺⟩⟨Φ⁺|`
-  (`bellState_val_apply : if i.1 = i.2 ∧ j.1 = j.2 then 1/2 else 0`),
-  `isPure_bellState`, `traceLeft_bellState = traceRight_bellState = (1/2) • 1`,
-  `bell_overlap`; `bellDatum : Datum (Fin 2) (Fin 2) (Fin 2)` by
-  `Function.Pullback.mk`, `bellDatum_sigma`, `bellDatum_tau`, `bellDatum_overlap`.
-- `not_exists_bell_joint` refutes `marginalAB ρ = bellState ∧ marginalBC ρ = bellState`
-  at the entry `((0,0),(1,1))`, where `((1/2) • 1) ⊗ₖ ω` vanishes and the Bell
-  state is `1/2`; `bell_completion_isEmpty : IsEmpty (Completion bellDatum)`
-  through `compare_eq_iff`; `not_surjective_compare` and
-  `not_forall_overlap_completable` restate it.
-
-## Verification
-
-At the candidate:
-
-- `nix develop -c lake build`: success, 3057 jobs, no warnings. Each of the
-  seventeen project files was also re-elaborated with `lake env lean`; no
-  diagnostics.
-- `nix flake check`: all seven checks passed.
-- `uv run scripts/witnesses.py`: 94/94, exit 0.
-- Source search for `sorry`, `axiom`, `admit`, `native_decide`, `unsafe`,
-  `implemented_by`, and unfinished-work markers in `Anamnesis/`: no matches.
-  No Lean line exceeds 100 characters.
-- Axiom audit from a disposable file importing `Anamnesis`, 62 declarations,
-  every result exactly `[propext, Classical.choice, Quot.sound]`:
+Exact axiom-audit selection, all under namespace `Anamnesis`:
 
 ```text
-sqrt_mul_self sqrt_eq_iff sqrt_zero
-supportProj_mul_self supportProj_mul invSqrt_mul_self_mul_invSqrt sqrt_mul_invSqrt
-supportProj_mul_sqrt sqrt_mul_supportProj
-supportProj_zero invSqrt_zero supportProj_diagonal
-posSemidef_eq_conj_of_trace
+sqrt sqrt_eq_iff sqrt_eq_cfc sqrt_zero invSqrt supportProj
+supportProj_mul_self supportProj_mul supportProj_mul_sqrt
+invSqrt_mul_self_mul_invSqrt invSqrt_zero supportProj_zero invSqrt_diagonal
+sqrt_mul_one_sub_eq_zero posSemidef_eq_conj_of_trace
 supportProj_containment_left supportProj_containment_right
 sqrt_containment_left sqrt_containment_right
-sigma_support tau_support sqrt_sigma_support sqrt_tau_support invSqrt_gamma_invSqrt
-traceA_extA_mul_mul_extA traceC_extC_mul_mul_extC traceA_extC traceC_extA
-IsCompletelyPositive.ampliate_posSemidef IsCompletelyPositive.posSemidef
-IsCompletelyPositive.comp isCompletelyPositive_of_kraus
-isCompletelyPositive_conjMap isCompletelyPositive_kroneckerOneMap
-isCompletelyPositive_traceSupplement
-ampliate_conjMap ampliate_kroneckerOneMap ampliate_traceSupplement
-cstarMatrix_nonneg_iff_posSemidef IsCompletelyPositive.toCompletelyPositiveMap
-Theta recover recover_posSemidef recover_trace marginalBC_recover
-traceC_conjTranspose_mul_Theta
-petzCandidate_isCompletelyPositive trace_petzCandidate petzChannel_isChannel
-petzChannel_eq_candidate_of_support petzChannel_gamma
-ampliate_petzCandidate_sigma ampliate_petzChannel_sigma recover_eq_channel_apply
-Models.gamma_fairDatum_not_posDef
-Models.petzCandidate_outsideInput Models.petzChannel_outsideInput
-IsPure.mul_self pure_extension_factors marginalBC_of_pure_extension
-Models.isPure_bellState Models.bellDatum
+sigma_support tau_support sqrt_sigma_support sqrt_tau_support
+extA extB extC traceA_extA_mul_mul_extA traceC_extC_mul_mul_extC
+ampliate IsCompletelyPositive.ampliate_posSemidef
+isCompletelyPositive_of_kraus isCompletelyPositive_conjMap
+isCompletelyPositive_kroneckerOneMap isCompletelyPositive_traceSupplement
+ampliate_traceSupplement cstarMatrixStarAlgEquiv cstarMatrix_nonneg_iff_posSemidef
+IsCompletelyPositive.toCompletelyPositiveMap IsCompletelyPositive.toCompletelyPositiveMap_apply
+Theta recover recover_val marginalBC_recover traceC_conjTranspose_mul_Theta
+petzCandidate petzCandidate_apply petzChannel petzCandidate_isCompletelyPositive
+trace_petzCandidate petzChannel_isChannel petzChannel_eq_candidate_of_support
+petzChannel_gamma recover_eq_channel_apply
+Models.outsideInput_posSemidef Models.outsideInput_ne_zero Models.trace_outsideInput
+Models.supportProj_mul_outsideInput Models.petzCandidate_outsideInput Models.petzChannel_outsideInput
+IsPure.exists_unit_vector pure_extension_factors marginalBC_of_pure_extension
+Models.bellState Models.isPure_bellState Models.bellDatum
 Models.bell_completion_isEmpty Models.not_surjective_compare
 ```
 
-- Direct project imports: two independent resolvers (the corrected N1 tool,
-  which had mis-parsed dotted names containing Lean keywords, and the reviewer's
-  constant walk) were run over the nine new modules and Status. The one missing
-  edge found, `State` in the supplement control, is closed at the candidate. Mathlib imports are the modules whose principal API is
-  used.
-- `Anamnesis/Status.lean` has 223 typed examples under headings matching
-  README's, one for every declaration README names; the 102 N1 examples are
-  unchanged. Root `Anamnesis.lean` imports every module except the leaf bridge,
-  which Status imports.
-- PROPOSAL built status reads N2 submitted for review. PLAN's N2 signature
-  blocks are marked implemented with the actual shapes; the C11 table and
-  obligation groups are updated.
+# Open objective: N3 — exact Markov completion
 
-## Limitations
+Prove that overlap-agreeing data admit a Markov completion exactly when the
+specified `Theta` is normal, and that the N2 reconstruction is the unique
+completion in that class. Package this as the equivalence whose forward map
+is the actual comparison and whose inverse is the actual recovery operation.
+Prove the operational/entropic bridge and the unique maximum-entropy
+consequence. Exhibit the W-state datum with an ordinary completion and an
+empty Markov completion fiber.
 
-- The `AB` marginal of `recover d` is not proved; it is conditional, and its
-  equivalence with normality of `Theta d` is N3. No Markov criterion, entropy,
-  W-state certificate, or uniqueness statement of any kind is built.
-- `petzChannel` outside the overlap support is the proposal's stated choice,
-  fixed from the supplied `τ`. Nothing is claimed about uniqueness of the
-  channel.
-- The general-ancilla lemma is stated for `Type`-level index types, matching
-  the project's `Type` (not `Type*`) convention throughout.
-- `extA/extB/extC` take the absent index types as implicit arguments; consumers
-  write `extA (ιA := ιA) Y` where inference cannot fix them. PLAN C6 records this.
+This is [PROPOSAL.md](PROPOSAL.md), sections 5–7 and milestone N3. Supporting
+entropy infrastructure or a theorem conditional on an unproved Petz equality
+assumption does not close the milestone. N4 retains general transport,
+diagonal recovery/Markov calibration, the remaining controls, and final
+proposal-wide closure.
+
+# Accepted foundation
+
+- Preserve N0's chosen finite-dimensional proof route and N1–N2's accepted
+  capabilities. Use actual density matrices and marginals, ordinary trace,
+  fixed right-associated `A,B,C` factor order, and singular states.
+- Keep Lean v4.33.1, inherited mathlib v4.33.1, and Amalgam pinned at
+  `3c4d560721018ede2f9af7e01e91e95cfb076a1e`. Leave the sibling repository and
+  its review untouched.
+- Keep the N2 definitions of `Theta`, `recover`, the support functions and
+  the full recovery channel. Markovness must be existential recovery from a
+  state's actual `AB` marginal, using the established `IsChannel` predicate.
+- PLAN's route (c), its 22-lemma chain and supporting obligations are the
+  proof design. HMPB Theorems 4.3 and 5.1 specialize to `x log x`; the
+  finite-spectrum/projection-transfer and single-element Schwarz arguments
+  are local proof obligations, not imported theorem names. Retain the
+  support table and explicit operator/HS norm distinction.
+- Module boundaries follow consuming proofs. Record exact planned
+  signatures before implementation, and update the source-to-obligation
+  map with actual declarations as the chain is proved. Unproved signatures
+  stay in documentation.
+
+# Current obligations
+
+## N3.1 — Operational Markovness and the entropy interface
+
+Define `Markov rho` by an existential CPTP `R : B → BC` with
+`ampliate A R (marginalAB rho).val = rho.val`. Prove that every such witness
+sends the actual `B` marginal to the actual `BC` marginal; this is a law,
+not an extra field of the definition.
+
+Define von Neumann entropy spectrally, counting eigenvalues with
+multiplicity, with natural logs and `0 log 0 = 0`. Establish the eigenvalue
+bounds and entropy nonnegativity. Define `cmi` from the actual four
+entropies in proposal section 5. Use PLAN's finite-valued relative-entropy
+interface on PSD pairs with support inclusion, with its trace-log meaning
+proved. Each application must discharge support inclusion explicitly.
+
+Prove the channel/partial-trace naturality, tensor, and support facts
+consumed by the entropy route, connecting them to the N1–N2 operations.
+
+## N3.2 — Monotonicity and canonical equality recovery
+
+Implement the chosen chain through monotonicity of relative entropy and
+its equality consequence. Supply the channel adjoint and Schwarz laws,
+relative modular operators and contraction, resolvent inequalities,
+convergent scalar integral, zero-gap implication, finite spectral
+separation, projection transfer, square-root substitution and compressed
+Schwarz defect. Reuse available lemmas where their full statements apply.
+
+The chain must yield the canonical Petz fixed-point formula on singular
+supports. Then specialize it to partial trace with the reference products
+specified in PLAN, and identify that formula with the existing
+`petzCandidate`/`petzChannel` calibrated from the two supplied marginals.
+Prove the mirrored tensor order as well. An unspecified recovery channel
+alone does not supply the needed canonical reconstruction and normality.
+
+Use monotonicity to prove strong subadditivity `0 ≤ cmi rho` and the
+forward operational implication. Use canonical equality recovery for the
+reverse implication, obtaining `Markov rho ↔ cmi rho = 0`. The general
+monotonicity and equality theorems must be proved from their stated
+mathematical hypotheses; do not add them as assumptions to the closing
+Anamnesis results.
+
+## N3.3 — Conditional marginal law, fibers and the closing equivalence
+
+Prove for every datum
+`marginalAB (recover d) = d.sigma ↔ IsStarNormal (Theta d)`.
+Use both canonical recovery orders for the necessary direction. A zero
+partial trace of an arbitrary commutator does not imply normality.
+
+Define `MarkovCompletion d` as the Markov subtype of the actual
+`Completion d`. Prove it is always a subsingleton and is nonempty exactly
+under the normality test. Prove that normal data recover to an operational
+Markov state, with the existing channel as a witness, and prove both round
+trips:
+
+```text
+compare (recover d) = d                     when Theta d is normal
+recover (compare rho) = rho                 when Markov rho
+```
+
+Package `markovEquiv` between Markov joint states and normal data, with
+computation laws showing its forward map is `compare` and its inverse is
+`recover`. Equality must remain equality of actual matrices.
+
+## N3.4 — Entropy gap and unique maximum entropy
+
+For normal data and every ordinary completion `rho : Completion d`, prove
+
+```text
+S(recover d) - S(rho.val) = cmi rho.val
+S(rho.val) ≤ S(recover d)
+S(rho.val) = S(recover d) ↔ rho.val = recover d
+```
+
+Use the entropic bridge and Markov-fiber uniqueness to close the equality
+case. Quantify over the entire ordinary completion fiber, not just its
+Markov subtype. No optimization algorithm is required.
+
+## N3.5 — The W-state separation through the production API
+
+Construct the specified three-qubit W density and its actual datum. Prove
+its two supplied marginals and `compare wState = wDatum`. Compute the
+proposal's exact entries at `|001⟩`:
+
+```text
+(Theta wDatum * (Theta wDatum)ᴴ)[001,001] = 1/4
+((Theta wDatum)ᴴ * Theta wDatum)[001,001] = 1/6
+```
+
+Deduce failure of normality and close the separation
+`Nonempty (Completion wDatum)` together with
+`IsEmpty (MarkovCompletion wDatum)`. The matrix entries must come from the
+actual CFC/support/recovery definitions. The sympy certificate guides the
+calculation; the Lean theorem supplies the formal evidence.
+
+# Verification and submission
+
+Run the root Lean build (`nix develop -c lake build`), formatting,
+`nix flake check`, and `uv run scripts/witnesses.py`. Search project Lean
+sources for unfinished proofs and new axioms. Audit transitive axioms of
+the monotonicity and canonical equality results, their partial-trace
+specializations, the entropy bridge, conditional marginal law, closing
+equivalence and computation laws, entropy gap/equality case, and W
+certificate. Record exact declarations and results. Only the standard
+axioms permitted by proposal section 10 are allowed.
+
+Check direct project imports against actual use. Extend the root-imported
+Status manifest at the advertised generality, including the operational
+definition, spectral entropy meaning, formula identifications, singular
+support hypotheses and both directions of the equivalence. Preserve N1–N2
+coverage. Update README to describe exactly what is built and PLAN to map
+every consumed chain obligation to its compiled evidence. Update proposal
+built status to submission evidence; acceptance is the reviewer's decision.
+
+Work from this file and complete N3.1–N3.5. Rewrite `REVIEW.md` as
+`READY FOR REVIEW`, `Turn: reviewer`, with the exact implementation revision,
+evidence for every obligation, verification results and remaining limitations.
+Merely replying in chat is not a submission.
