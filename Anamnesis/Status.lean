@@ -8,6 +8,7 @@ import Anamnesis.Classical
 import Anamnesis.Comparison
 import Anamnesis.Completion
 import Anamnesis.Diagonal
+import Anamnesis.Diagonal.Recovery
 import Anamnesis.Entropy
 import Anamnesis.Entropy.Integral
 import Anamnesis.Entropy.Product
@@ -16,6 +17,7 @@ import Anamnesis.Marginal
 import Anamnesis.Markov
 import Anamnesis.Models.Bell
 import Anamnesis.Models.FairBits
+import Anamnesis.Models.FairBitsMarkov
 import Anamnesis.Models.FairBitsRecovery
 import Anamnesis.Models.WState
 import Anamnesis.Models.WStateFiber
@@ -30,6 +32,8 @@ import Anamnesis.Recovery
 import Anamnesis.Spectral
 import Anamnesis.State
 import Anamnesis.Support
+import Anamnesis.Transport.Reindex
+import Anamnesis.Transport.Unitary
 import Mathlib.Algebra.Star.SelfAdjoint
 import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 import Mathlib.Analysis.CStarAlgebra.CStarMatrix
@@ -2243,6 +2247,479 @@ example :
   Models.w_separation
 
 end WState
+
+/-! ## The diagonal specialization -/
+
+section DiagonalSpecialization
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+variable {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+  [Fintype ιC] [DecidableEq ιC]
+
+/-- The overlap state of a diagonal datum is the diagonal of the common `B` marginal. -/
+example (d : ClassicalDatum ιA ιB ιC) :
+    gamma (diagonalDatum d) = Matrix.diagonal fun b => ((d.pAB.marginLeft.val b : ℝ) : ℂ) :=
+  gamma_diagonalDatum d
+
+/-- The recovery operator of a diagonal datum is diagonal, its entry the gluing formula before
+squaring. -/
+example (d : ClassicalDatum ιA ιB ιC) :
+    Theta (diagonalDatum d) = Matrix.diagonal fun x : ιA × ιB × ιC =>
+      ((Real.sqrt (d.pBC.val (x.2.1, x.2.2))
+        * (if 0 < d.pAB.marginLeft.val x.2.1 then (Real.sqrt (d.pAB.marginLeft.val x.2.1))⁻¹
+            else 0)
+        * Real.sqrt (d.pAB.val (x.1, x.2.1)) : ℝ) : ℂ) :=
+  Theta_diagonalDatum d
+
+/-- The quantum reconstruction of an embedded classical datum is the embedded gluing, zero-mass
+branch included. -/
+example (d : ClassicalDatum ιA ιB ιC) :
+    recover (diagonalDatum d) = diagonalEmbed (glue d) :=
+  recover_diagonalDatum d
+
+/-- Diagonal data always pass the normality test, whatever the rank of the overlap. -/
+example (d : ClassicalDatum ιA ιB ιC) : IsStarNormal (Theta (diagonalDatum d)) :=
+  isStarNormal_Theta_diagonalDatum d
+
+/-- The embedded gluing of a classical datum is an operationally Markov state. -/
+example (d : ClassicalDatum ιA ιB ιC) : Markov (diagonalEmbed (glue d)) :=
+  markov_diagonalEmbed_glue d
+
+/-- Reconstructing a diagonal state from its own observations gives the embedded gluing of its
+classical observations. -/
+example (p : Dist (ιA × ιB × ιC)) :
+    recover (Anamnesis.compare (diagonalEmbed p)) = diagonalEmbed (glue (classicalCompare p)) :=
+  recover_compare_diagonalEmbed p
+
+/-- Classical conditional independence is operational Markovness of the diagonal embedding. -/
+example (p : Dist (ιA × ιB × ιC)) : CondIndep p ↔ Markov (diagonalEmbed p) :=
+  condIndep_iff_markov_diagonalEmbed p
+
+/-- Conditional mutual information of a diagonal state vanishes exactly on conditionally
+independent distributions. -/
+example (p : Dist (ιA × ιB × ιC)) : cmi (diagonalEmbed p) = 0 ↔ CondIndep p :=
+  cmi_diagonalEmbed_eq_zero_iff p
+
+/-- The spectral entropy of a diagonal state is the Shannon entropy of the distribution, with
+`0 log 0 = 0`. -/
+example (p : Dist ι) : vonNeumannEntropy (diagonalEmbed p) = ∑ i, Real.negMulLog (p.val i) :=
+  vonNeumannEntropy_diagonalEmbed p
+
+end DiagonalSpecialization
+
+/-! ## Transport under local unitaries -/
+
+section TransportUnitary
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+/-- Conjugation of a state by a unitary. -/
+example (U : Matrix.unitaryGroup ι ℂ) (ρ : Density ι) :
+    (conjDensity U ρ).val = (U : Matrix ι ι ℂ) * ρ.val * star (U : Matrix ι ι ℂ) :=
+  conjDensity_val U ρ
+
+/-- Conjugation by a unitary is an equivalence of state spaces. -/
+example (U : Matrix.unitaryGroup ι ℂ) : Density ι ≃ Density ι :=
+  conjDensityEquiv U
+
+/-- The unitary carrying a pair index is the Kronecker product of the two factors. -/
+example (U : Matrix.unitaryGroup ι ℂ) (V : Matrix.unitaryGroup κ ℂ) :
+    (pairUnitary U V : Matrix (ι × κ) (ι × κ) ℂ)
+      = (U : Matrix ι ι ℂ) ⊗ₖ (V : Matrix κ κ ℂ) :=
+  pairUnitary_coe U V
+
+/-- Summing out the left factor is covariant under a product unitary. -/
+example (U : Matrix.unitaryGroup ι ℂ) (V : Matrix.unitaryGroup κ ℂ) (σ : Density (ι × κ)) :
+    traceLeftDensity (conjDensity (pairUnitary U V) σ) = conjDensity V (traceLeftDensity σ) :=
+  traceLeftDensity_conjDensity U V σ
+
+/-- Summing out the right factor is covariant under a product unitary. -/
+example (U : Matrix.unitaryGroup ι ℂ) (V : Matrix.unitaryGroup κ ℂ) (σ : Density (ι × κ)) :
+    traceRightDensity (conjDensity (pairUnitary U V) σ) = conjDensity U (traceRightDensity σ) :=
+  traceRightDensity_conjDensity U V σ
+
+/-- Von Neumann entropy is a unitary conjugation invariant. -/
+example (U : Matrix.unitaryGroup ι ℂ) (ρ : Density ι) :
+    vonNeumannEntropy (conjDensity U ρ) = vonNeumannEntropy ρ :=
+  vonNeumannEntropy_conjDensity U ρ
+
+variable {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+  [Fintype ιC] [DecidableEq ιC]
+
+/-- The local unitary is `U_A ⊗ (U_B ⊗ U_C)` on the right-associated joint index. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) :
+    (localUnitary U V W : Matrix (ιA × ιB × ιC) (ιA × ιB × ιC) ℂ)
+      = (U : Matrix ιA ιA ℂ) ⊗ₖ ((V : Matrix ιB ιB ℂ) ⊗ₖ (W : Matrix ιC ιC ℂ)) :=
+  localUnitary_coe U V W
+
+/-- The local unitary action on a joint state. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (ρ : Density (ιA × ιB × ιC)) :
+    (conjLocal U V W ρ).val
+      = ((U : Matrix ιA ιA ℂ) ⊗ₖ ((V : Matrix ιB ιB ℂ) ⊗ₖ (W : Matrix ιC ιC ℂ))) * ρ.val
+        * star ((U : Matrix ιA ιA ℂ) ⊗ₖ ((V : Matrix ιB ιB ℂ) ⊗ₖ (W : Matrix ιC ιC ℂ))) :=
+  conjLocal_val U V W ρ
+
+/-- The `AB` marginal square commutes. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (ρ : Density (ιA × ιB × ιC)) :
+    marginalAB (conjLocal U V W ρ) = conjDensity (pairUnitary U V) (marginalAB ρ) :=
+  marginalAB_conjLocal U V W ρ
+
+/-- The `BC` marginal square commutes. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (ρ : Density (ιA × ιB × ιC)) :
+    marginalBC (conjLocal U V W ρ) = conjDensity (pairUnitary V W) (marginalBC ρ) :=
+  marginalBC_conjLocal U V W ρ
+
+/-- The overlap marginal square commutes. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (ρ : Density (ιA × ιB × ιC)) :
+    marginalB (conjLocal U V W ρ) = conjDensity V (marginalB ρ) :=
+  marginalB_conjLocal U V W ρ
+
+/-- Conjugating a datum is Amalgam's transport of a compatible pair along the three
+conjugations. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) :
+    conjDatum U V W
+      = Function.Pullback.congr (conjDensityEquiv (pairUnitary U V))
+          (conjDensityEquiv (pairUnitary V W)) (conjDensityEquiv V)
+          (traceLeftDensity_conjDensity U V) (traceRightDensity_conjDensity V W) :=
+  conjDatum_eq_congr U V W
+
+/-- The two observations of a conjugated datum are the conjugated observations. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) :
+    (conjDatum U V W d).sigma = conjDensity (pairUnitary U V) d.sigma
+      ∧ (conjDatum U V W d).tau = conjDensity (pairUnitary V W) d.tau :=
+  ⟨conjDatum_sigma U V W d, conjDatum_tau U V W d⟩
+
+/-- The comparison square commutes: comparing a conjugated state gives the conjugated datum. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (ρ : Density (ιA × ιB × ιC)) :
+    Anamnesis.compare (conjLocal U V W ρ) = conjDatum U V W (Anamnesis.compare ρ) :=
+  compare_conjLocal U V W ρ
+
+/-- The recovery operator is equivariant. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) :
+    Theta (conjDatum U V W d)
+      = (localUnitary U V W : Matrix (ιA × ιB × ιC) (ιA × ιB × ιC) ℂ) * Theta d
+        * star (localUnitary U V W : Matrix (ιA × ιB × ιC) (ιA × ιB × ιC) ℂ) :=
+  Theta_conjDatum U V W d
+
+/-- Normality of the recovery operator is a local unitary invariant. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) :
+    IsStarNormal (Theta (conjDatum U V W d)) ↔ IsStarNormal (Theta d) :=
+  isStarNormal_Theta_conjDatum_iff U V W d
+
+/-- The reconstruction of a conjugated datum is the conjugated reconstruction. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) :
+    recover (conjDatum U V W d) = conjLocal U V W (recover d) :=
+  recover_conjDatum U V W d
+
+/-- Conditional mutual information is a local unitary invariant. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (ρ : Density (ιA × ιB × ιC)) :
+    cmi (conjLocal U V W ρ) = cmi ρ :=
+  cmi_conjLocal U V W ρ
+
+/-- The Markov property is a local unitary invariant. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (ρ : Density (ιA × ιB × ιC)) :
+    Markov (conjLocal U V W ρ) ↔ Markov ρ :=
+  markov_conjLocal_iff U V W ρ
+
+/-- The completion fiber transports along a local unitary. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) :
+    Completion d ≃ Completion (conjDatum U V W d) :=
+  completionCongr U V W d
+
+/-- That transport is computed by the local unitary action. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) (ρ : Completion d) :
+    ((completionCongr U V W d ρ : Completion (conjDatum U V W d)) :
+        Density (ιA × ιB × ιC)) = conjLocal U V W ρ.val :=
+  completionCongr_apply_coe U V W d ρ
+
+/-- It restricts to the Markov subfiber. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) :
+    MarkovCompletion d ≃ MarkovCompletion (conjDatum U V W d) :=
+  markovCompletionCongr U V W d
+
+/-- With the same computation law. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) (ρ : MarkovCompletion d) :
+    ((markovCompletionCongr U V W d ρ).val.val : Density (ιA × ιB × ιC))
+      = conjLocal U V W ρ.val.val :=
+  markovCompletionCongr_apply_coe U V W d ρ
+
+/-- The closing equivalence is natural in the local unitary. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (ρ : {ρ : Density (ιA × ιB × ιC) // Markov ρ}) :
+    (markovEquiv ⟨conjLocal U V W ρ.val,
+        (markov_conjLocal_iff U V W ρ.val).mpr ρ.property⟩).val
+      = conjDatum U V W (markovEquiv ρ).val :=
+  markovEquiv_conjLocal U V W ρ
+
+end TransportUnitary
+
+/-! ## Transport under relabelling -/
+
+section TransportReindex
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+/-- Relabelling a state along an equivalence of index types. -/
+example (e : ι ≃ κ) (ρ : Density ι) :
+    (reindexDensity e ρ).val = Matrix.reindex e e ρ.val :=
+  reindexDensity_val e ρ
+
+/-- Relabelling is an equivalence of state spaces. -/
+example (e : ι ≃ κ) : Density ι ≃ Density κ :=
+  reindexDensityEquiv e
+
+/-- Relabelling preserves the von Neumann entropy. -/
+example (e : ι ≃ κ) (ρ : Density ι) :
+    vonNeumannEntropy (reindexDensity e ρ) = vonNeumannEntropy ρ :=
+  vonNeumannEntropy_reindexDensity e ρ
+
+variable {m n m' n' : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+  [Fintype m'] [DecidableEq m'] [Fintype n'] [DecidableEq n']
+
+/-- Summing out the left factor commutes with a product relabelling. -/
+example (e₁ : m ≃ m') (e₂ : n ≃ n') (σ : Density (m × n)) :
+    traceLeftDensity (reindexDensity (Equiv.prodCongr e₁ e₂) σ)
+      = reindexDensity e₂ (traceLeftDensity σ) :=
+  traceLeftDensity_reindexDensity e₁ e₂ σ
+
+/-- Summing out the right factor commutes with a product relabelling. -/
+example (e₁ : m ≃ m') (e₂ : n ≃ n') (σ : Density (m × n)) :
+    traceRightDensity (reindexDensity (Equiv.prodCongr e₁ e₂) σ)
+      = reindexDensity e₁ (traceRightDensity σ) :=
+  traceRightDensity_reindexDensity e₁ e₂ σ
+
+variable {ιA ιB ιC ιA' ιB' ιC' : Type}
+  [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB] [Fintype ιC] [DecidableEq ιC]
+  [Fintype ιA'] [DecidableEq ιA'] [Fintype ιB'] [DecidableEq ιB'] [Fintype ιC'] [DecidableEq ιC']
+
+/-- A local relabelling acts componentwise on the right-associated joint index. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (a : ιA) (b : ιB) (c : ιC) :
+    localEquiv eA eB eC (a, b, c) = (eA a, eB b, eC c) :=
+  localEquiv_apply eA eB eC a b c
+
+/-- Local relabelling of a joint state. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (ρ : Density (ιA × ιB × ιC)) :
+    (reindexLocal eA eB eC ρ).val
+      = Matrix.reindex (localEquiv eA eB eC) (localEquiv eA eB eC) ρ.val :=
+  reindexLocal_val eA eB eC ρ
+
+/-- The two observations of a relabelled datum are the relabelled observations. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC) :
+    (reindexDatum eA eB eC d).sigma = reindexDensity (Equiv.prodCongr eA eB) d.sigma
+      ∧ (reindexDatum eA eB eC d).tau = reindexDensity (Equiv.prodCongr eB eC) d.tau :=
+  ⟨reindexDatum_sigma eA eB eC d, reindexDatum_tau eA eB eC d⟩
+
+/-- The `AB` marginal square commutes. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (ρ : Density (ιA × ιB × ιC)) :
+    marginalAB (reindexLocal eA eB eC ρ) = reindexDensity (eA.prodCongr eB) (marginalAB ρ) :=
+  marginalAB_reindexLocal eA eB eC ρ
+
+/-- The `BC` marginal square commutes. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (ρ : Density (ιA × ιB × ιC)) :
+    marginalBC (reindexLocal eA eB eC ρ) = reindexDensity (eB.prodCongr eC) (marginalBC ρ) :=
+  marginalBC_reindexLocal eA eB eC ρ
+
+/-- The overlap marginal square commutes. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (ρ : Density (ιA × ιB × ιC)) :
+    marginalB (reindexLocal eA eB eC ρ) = reindexDensity eB (marginalB ρ) :=
+  marginalB_reindexLocal eA eB eC ρ
+
+/-- The comparison square commutes. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (ρ : Density (ιA × ιB × ιC)) :
+    Anamnesis.compare (reindexLocal eA eB eC ρ)
+      = reindexDatum eA eB eC (Anamnesis.compare ρ) :=
+  compare_reindexLocal eA eB eC ρ
+
+/-- The overlap state of a relabelled datum is the relabelled overlap state. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC) :
+    gamma (reindexDatum eA eB eC d) = (gamma d).submatrix ⇑eB.symm ⇑eB.symm :=
+  gamma_reindexDatum eA eB eC d
+
+/-- The recovery operator is equivariant. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC) :
+    Theta (reindexDatum eA eB eC d)
+      = Matrix.reindex (localEquiv eA eB eC) (localEquiv eA eB eC) (Theta d) :=
+  Theta_reindexDatum eA eB eC d
+
+/-- Normality of the recovery operator is a relabelling invariant. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC) :
+    IsStarNormal (Theta (reindexDatum eA eB eC d)) ↔ IsStarNormal (Theta d) :=
+  isStarNormal_Theta_reindexDatum_iff eA eB eC d
+
+/-- The reconstruction of a relabelled datum is the relabelled reconstruction. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC) :
+    recover (reindexDatum eA eB eC d) = reindexLocal eA eB eC (recover d) :=
+  recover_reindexDatum eA eB eC d
+
+/-- Conditional mutual information is a relabelling invariant. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (ρ : Density (ιA × ιB × ιC)) :
+    cmi (reindexLocal eA eB eC ρ) = cmi ρ :=
+  cmi_reindexLocal eA eB eC ρ
+
+/-- The Markov property is a relabelling invariant. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (ρ : Density (ιA × ιB × ιC)) :
+    Markov (reindexLocal eA eB eC ρ) ↔ Markov ρ :=
+  markov_reindexLocal_iff eA eB eC ρ
+
+/-- The completion fiber transports along a local relabelling. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC) :
+    Completion d ≃ Completion (reindexDatum eA eB eC d) :=
+  completionReindex eA eB eC d
+
+/-- That transport is computed by the local relabelling. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC)
+    (ρ : Completion d) :
+    (completionReindex eA eB eC d ρ : Density (ιA' × ιB' × ιC'))
+      = reindexLocal eA eB eC ρ.val :=
+  completionReindex_apply_coe eA eB eC d ρ
+
+/-- It restricts to the Markov subfiber. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC) :
+    MarkovCompletion d ≃ MarkovCompletion (reindexDatum eA eB eC d) :=
+  markovCompletionReindex eA eB eC d
+
+/-- With the same computation law. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC') (d : Datum ιA ιB ιC)
+    (ρ : MarkovCompletion d) :
+    ((markovCompletionReindex eA eB eC d ρ).val : Density (ιA' × ιB' × ιC'))
+      = reindexLocal eA eB eC ρ.val.val :=
+  markovCompletionReindex_apply_coe eA eB eC d ρ
+
+/-- The closing equivalence is natural in local relabelling. -/
+example (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC')
+    (ρ : {ρ : Density (ιA × ιB × ιC) // Markov ρ}) :
+    (markovEquiv ⟨reindexLocal eA eB eC ρ.val,
+        (markov_reindexLocal_iff eA eB eC ρ.val).mpr ρ.property⟩).val
+      = reindexDatum eA eB eC (markovEquiv ρ).val :=
+  markovEquiv_reindexLocal eA eB eC ρ
+
+end TransportReindex
+
+/-! ## The fair-bit controls -/
+
+section FairBitControls
+
+/-- The reconstruction of the fair-bit datum is the diagonal embedding of the independent
+control. -/
+example : recover Models.fairDatum = diagonalEmbed Models.indep :=
+  Models.recover_fairDatum
+
+/-- The fair-bit datum passes the normality test, despite its rank-deficient overlap. -/
+example : IsStarNormal (Theta Models.fairDatum) :=
+  Models.isStarNormal_Theta_fairDatum
+
+/-- The reconstruction carries the supplied `AB` observation. -/
+example : marginalAB (recover Models.fairDatum) = Models.fairDatum.sigma :=
+  Models.marginalAB_recover_fairDatum
+
+/-- The reconstruction carries the supplied `BC` observation. -/
+example : marginalBC (recover Models.fairDatum) = Models.fairDatum.tau :=
+  Models.marginalBC_recover_fairDatum
+
+/-- The reconstruction is an operationally Markov state. -/
+example : Markov (recover Models.fairDatum) :=
+  Models.markov_recover_fairDatum
+
+/-- The fair-bit datum has exactly one Markov completion. -/
+example : Nonempty (Unique (MarkovCompletion Models.fairDatum)) :=
+  Models.fair_markovCompletion_unique
+
+/-- Control 3 conjoined, with the singular-support certificate kept visible. -/
+example :
+    IsStarNormal (Theta Models.fairDatum) ∧ ¬ (gamma Models.fairDatum).PosDef
+      ∧ recover Models.fairDatum = diagonalEmbed Models.indep
+      ∧ marginalAB (recover Models.fairDatum) = Models.fairDatum.sigma
+      ∧ marginalBC (recover Models.fairDatum) = Models.fairDatum.tau
+      ∧ Markov (recover Models.fairDatum)
+      ∧ Nonempty (Unique (MarkovCompletion Models.fairDatum)) :=
+  Models.fair_control
+
+/-- The support branch of the recovery channel, exercised on the same datum. -/
+example :
+    Models.outsideInput ≠ 0 ∧ Models.outsideInput.trace = 1
+      ∧ petzCandidate Models.fairDatum Models.outsideInput = 0
+      ∧ petzChannel Models.fairDatum Models.outsideInput = Models.fairDatum.tau.val :=
+  Models.fair_support_branch
+
+/-- The diagonal embedding of the independent control is a Markov state. -/
+example : Markov (diagonalEmbed Models.indep) :=
+  Models.markov_diagonalEmbed_indep
+
+/-- The diagonal embedding of the correlated control is not. -/
+example : ¬ Markov (diagonalEmbed Models.corr) :=
+  Models.not_markov_diagonalEmbed_corr
+
+/-- The correlated control has nonzero conditional mutual information. -/
+example : cmi (diagonalEmbed Models.corr) ≠ 0 :=
+  Models.cmi_diagonalEmbed_corr_ne_zero
+
+/-- Reconstructing from the observations of the correlated control returns the independent
+control. -/
+example : recover (Anamnesis.compare (diagonalEmbed Models.corr)) = diagonalEmbed Models.indep :=
+  Models.recover_compare_diagonalEmbed_corr
+
+/-- Control 4 conjoined: two distinct joint states supply the same observations, exactly one is
+Markov, and reconstruction from those observations returns that one. -/
+example :
+    diagonalEmbed Models.indep ≠ diagonalEmbed Models.corr
+      ∧ Anamnesis.compare (diagonalEmbed Models.indep)
+        = Anamnesis.compare (diagonalEmbed Models.corr)
+      ∧ Markov (diagonalEmbed Models.indep) ∧ ¬ Markov (diagonalEmbed Models.corr)
+      ∧ recover (Anamnesis.compare (diagonalEmbed Models.corr)) = diagonalEmbed Models.indep :=
+  Models.fair_selection
+
+end FairBitControls
+
+/-! ## The four controls -/
+
+section FourControls
+
+/-- Control 1: overlap agreement does not suffice, the Bell fiber is empty. -/
+example : IsEmpty (Completion Models.bellDatum) :=
+  Models.bell_completion_isEmpty
+
+/-- Control 2: a nonempty fiber with an empty Markov subfiber. -/
+example :
+    Nonempty (Completion Models.wDatum) ∧ IsEmpty (MarkovCompletion Models.wDatum) :=
+  Models.w_separation
+
+/-- Control 3: a normal datum with a rank-deficient overlap and a unique Markov completion. -/
+example :
+    IsStarNormal (Theta Models.fairDatum) ∧ ¬ (gamma Models.fairDatum).PosDef
+      ∧ recover Models.fairDatum = diagonalEmbed Models.indep
+      ∧ marginalAB (recover Models.fairDatum) = Models.fairDatum.sigma
+      ∧ marginalBC (recover Models.fairDatum) = Models.fairDatum.tau
+      ∧ Markov (recover Models.fairDatum)
+      ∧ Nonempty (Unique (MarkovCompletion Models.fairDatum)) :=
+  Models.fair_control
+
+/-- Control 4: that unique Markov completion does not determine the joint state. -/
+example :
+    diagonalEmbed Models.indep ≠ diagonalEmbed Models.corr
+      ∧ Anamnesis.compare (diagonalEmbed Models.indep)
+        = Anamnesis.compare (diagonalEmbed Models.corr)
+      ∧ Markov (diagonalEmbed Models.indep) ∧ ¬ Markov (diagonalEmbed Models.corr)
+      ∧ recover (Anamnesis.compare (diagonalEmbed Models.corr)) = diagonalEmbed Models.indep :=
+  Models.fair_selection
+
+end FourControls
 
 /-! ## Amalgam fibers -/
 

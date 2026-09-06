@@ -5,6 +5,7 @@ import Anamnesis.Classical
 import Anamnesis.Comparison
 import Anamnesis.Completion
 import Anamnesis.Diagonal
+import Anamnesis.Diagonal.Recovery
 import Anamnesis.Entropy
 import Anamnesis.Entropy.Integral
 import Anamnesis.Entropy.Product
@@ -13,6 +14,7 @@ import Anamnesis.Marginal
 import Anamnesis.Markov
 import Anamnesis.Models.Bell
 import Anamnesis.Models.FairBits
+import Anamnesis.Models.FairBitsMarkov
 import Anamnesis.Models.FairBitsRecovery
 import Anamnesis.Models.WState
 import Anamnesis.Models.WStateFiber
@@ -28,3 +30,5 @@ import Anamnesis.Spectral
 import Anamnesis.State
 import Anamnesis.Status
 import Anamnesis.Support
+import Anamnesis.Transport.Reindex
+import Anamnesis.Transport.Unitary
