@@ -2959,8 +2959,8 @@ Hilbert–Schmidt vector norm, as specified under Representation.
 
 1. **Monotonicity of relative entropy: discharged.** It is
    `relEntropy_map_le` in `Anamnesis/Petz/Monotone.lean`, for every
-   `IsChannel Phi` and every pair with `SuppLE rho sigma`, and its equality case
-   is `petzMap_apply_eq_of_relEntropy_eq` in the same module. The scalar
+   `IsChannel Phi` and every positive semidefinite pair with `SuppLE rho sigma`.
+   Its equality case is `petzMap_apply_eq_of_relEntropy_eq` in the same module. The scalar
    integral representation is `integral_logKernel` in
    `Anamnesis/Entropy/Integral.lean`, the finite-sum interchange is
    `sum_mul_log_eq_integral`, the contraction is `contraction` in
@@ -3012,14 +3012,15 @@ Hilbert–Schmidt vector norm, as specified under Representation.
 ### Deferred proof details
 
 1. **Relative entropy and singular supports: resolved, not deferred.** The
-   entropy route uses Umegaki relative entropy, finite-valued, defined only on
-   pairs with `supp rho ⊆ supp sigma`, with no `EReal` or `ℝ≥0∞` encoding and
+   entropy route uses the total real-valued trace expression `relEntropy`.
+   Its finite Umegaki interpretation requires positive semidefinite arguments
+   with `supp rho ⊆ supp sigma`; there is no `EReal` or `ℝ≥0∞` encoding and
    no explicit infinite value. The six pairs that need a finiteness proof are
    listed under *Supporting obligations*, and the support treatment that
    replaces every invertibility hypothesis in the sources is tabulated under
    route (c), *Where faithfulness is used in the sources, and what replaces
-   it*. What remains open is implementation order inside N3, not the
-   mathematical interface.
+   it*. N3 implements this interface and discharges the support hypotheses
+   in both tensor orders.
 
 2. **Whether opening `Matrix.Norms.L2Operator` inside `Channel/CStarBridge.lean`
    creates a topology mismatch with the `ContinuousFunctionalCalculus` instance

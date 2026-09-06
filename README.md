@@ -20,8 +20,8 @@ conditional mutual information, monotonicity of Umegaki relative entropy under
 every channel with its canonical Petz equality case, strong subadditivity, the
 equivalence `Markov ρ ↔ cmi ρ = 0`, the conditional `AB` marginal law and the
 normality criterion for a Markov completion with both round trips, the entropy
-gap over the completion fiber, and the W-state separation. No invertibility,
-faithfulness, or full-support hypothesis is used anywhere.
+gap over the completion fiber, and the W-state separation. These results include
+singular states and marginals; none requires them to have full support.
 
 ## Where things are
 
@@ -606,24 +606,24 @@ semidefiniteness, `Anamnesis.Density.sum_eigenvalues` from unit trace, and
 functional calculus of `Real.log`, so `log 0 = 0`, and
 `Anamnesis.vonNeumannEntropy_eq_neg_trace` is the trace form
 `S(ρ) = -Tr (ρ log ρ)`. A pure state has zero entropy, by
-`Anamnesis.vonNeumannEntropy_of_isPure`, and entropy is a spectral invariant,
-by `Anamnesis.vonNeumannEntropy_submatrix_equiv`, so reindexing the matrix
-changes nothing.
+`Anamnesis.vonNeumannEntropy_of_isPure`, and reindexing preserves entropy,
+by `Anamnesis.vonNeumannEntropy_submatrix_equiv`.
 
-`Anamnesis.cmi` is conditional mutual information, built from the four actual
-marginals of the state:
+`Anamnesis.cmi` is conditional mutual information, built from the joint state
+and its actual `AB`, `BC`, and `B` marginals:
 
 ```lean
 cmi ρ = vonNeumannEntropy (marginalAB ρ) + vonNeumannEntropy (marginalBC ρ)
   - vonNeumannEntropy (marginalB ρ) - vonNeumannEntropy ρ
 ```
 
-`Anamnesis.relEntropy ρ σ` is Umegaki relative entropy
+`Anamnesis.relEntropy ρ σ` is the trace expression
 `(ρ * (matLog ρ - matLog σ)).trace.re`, a real number for every pair of
-matrices. It is finite-valued by construction, with no `EReal` or `ℝ≥0∞`
-encoding, and it is meaningful only on pairs with support inclusion: every
-application below discharges `SuppLE` explicitly, and `relEntropy_self` records
-that it vanishes on the diagonal.
+matrices. On positive semidefinite pairs with `SuppLE ρ σ`, it is finite
+Umegaki relative entropy. There is no `EReal` or `ℝ≥0∞` encoding. Monotonicity
+and canonical recovery require positivity and support inclusion explicitly;
+algebraic identities can hold more generally. For example, `relEntropy_self`
+vanishes on every equal pair of matrices.
 
 The spectral pairing formula is proved through the transition weights
 `Anamnesis.overlapWeight hρ hσ i j = |⟨u_i, v_j⟩|²` between the two eigenbases.
@@ -712,8 +712,8 @@ computed by `Anamnesis.petzMap_apply`:
 
 with the pseudo-inverse square root of the support layer, so no invertibility of
 `Φ σ` is required. It is completely positive whenever `Φ` is, by
-`Anamnesis.petzMap_isCompletelyPositive`, and it fixes the reference state
-unconditionally for a channel, by `Anamnesis.petzMap_map_self`. The one
+`Anamnesis.petzMap_isCompletelyPositive`, and it fixes every positive
+semidefinite reference under a channel, by `Anamnesis.petzMap_map_self`. The one
 ingredient of that fixed point is
 `Anamnesis.IsChannel.hsAdjoint_supportProj_mul_sqrt`,
 `Φ†((Φσ)^0) σ^{1/2} = σ^{1/2}`, which holds because `Φ` preserves the trace.
@@ -974,10 +974,10 @@ the supplied `τ_BC`, and nothing is claimed about which channels are forced. A
 unique Markov completion need not be the actual joint state that produced the
 observations.
 
-The relative entropy `relEntropy ρ σ` is a real number for every pair of
-matrices, but only its restriction to pairs with `SuppLE ρ σ` carries the
-intended meaning; every theorem above supplies that hypothesis, and no statement
-here extends to pairs without it.
+The trace expression `relEntropy ρ σ` is total, but its finite Umegaki
+interpretation requires positive semidefinite arguments and `SuppLE ρ σ`.
+The monotonicity and canonical recovery theorems have those hypotheses;
+the more general algebraic identities do not extend that interpretation.
 
 The equivalence between classical conditional independence and Markovness of the
 diagonal embedding, the specialization of `recover` to the classical gluing, the
@@ -1034,8 +1034,9 @@ an `example` with an explicit type, 368 of them at this revision, at the
 generality this README advertises: arbitrary finite index types for the generic
 statements, and the concrete `Bool` and `Fin 2` indices for the controls. Its
 section headings match the headings above.
-Renaming, weakening, or deleting a result breaks the manifest, which is what
-makes stale prose detectable. It also certifies that the pinned Amalgam fiber
+The manifest checks its stated types against the implementation, so API changes
+that invalidate those examples break compilation. Correspondence with prose
+still requires review. It also certifies that the pinned Amalgam fiber
 and pullback API is reachable, and that the seven mathlib modules named as
 dependency reconnaissance exist at the pinned revision, through its imports of
 positive semidefiniteness, the matrix spectrum, the Hermitian functional
@@ -1043,5 +1044,4 @@ calculus, Kronecker products, the matrix trace, completely positive maps, and
 probability mass functions.
 
 The manifest is imported only by the root `Anamnesis` aggregator, so a full build
-checks it and a stale claim above breaks compilation. It grows as results are
-proved.
+checks it. It grows as results are proved.
