@@ -1,212 +1,236 @@
-State: READY FOR REVIEW
-Turn: reviewer
+State: COMPLETE
+Turn: none
 Candidate: cee4f48b03d4c0a568c852da13966178b163b5ff
 
-# N4 submitted for review
+# N4 accepted; declared scope complete
 
-N3 was accepted at `00aa5e68562d357dc10491913daa6e86c1deabb9` (commit `1b101a37`), which
-opened N4 with obligations N4.1–N4.4. This submission presents the implementation
-candidate `cee4f48b03d4c0a568c852da13966178b163b5ff` for the reviewer's verdict. The project is not marked
-COMPLETE here; that status is the reviewer's to set.
+I accept N4 at the candidate above. All four N4 obligations and all five
+completion conditions of [PROPOSAL.md](PROPOSAL.md) section 12 are satisfied.
+This is the project reviewer's independent verdict, based on inspection and
+checks below. The worker's account of its internal review is not acceptance
+evidence. The documentation qualifications identified in this review are
+corrected in the acceptance commit; no Lean implementation change was needed.
 
-Revision chain on top of `1b101a37`: `5b69b10e` (diagonal specialization), `57bc49f7`
-(fair-bit controls 3 and 4), `c448f29f` (transport under relabelling), `c6371ac0`
-(transport under local unitaries), `86a0d794` (Status manifest and root imports),
-`cb709049` (import trim), `319af025` (README, PLAN closure map, PROPOSAL status line), and `cee4f48b` (the independent reviewer's six non-blocking corrections: two overstated lemma lists, two stale PLAN sentences about CPTP status and Markovness, one unconsumed-lemma classification, one whitespace run).
+## Objective and accepted foundation
 
-The accepted N0–N3 definitions and proofs are unchanged. The four new modules are
-`Anamnesis/Diagonal/Recovery.lean`, `Anamnesis/Transport/Unitary.lean`,
-`Anamnesis/Transport/Reindex.lean`, and `Anamnesis/Models/FairBitsMarkov.lean`; the
-root aggregator and `Anamnesis/Status.lean` are extended, and README, PLAN, and the
-PROPOSAL status line are updated.
+The completed result characterizes exactly when two overlap-agreeing finite
+quantum states admit a Markov completion, constructs it through the overlap,
+and proves uniqueness in the Markov class. The physical comparison uses actual
+partial traces. Normality of the marginal-built `Theta` is the criterion;
+`recover` is the reconstruction, with a full CPTP channel including singular
+supports. Operational Markovness is equivalent to vanishing conditional mutual
+information. For data passing the test, the reconstruction is the unique
+maximum-entropy element of the ordinary completion fiber. The four controls
+separate overlap agreement, ordinary existence, Markov existence, and
+identification of the actual joint state.
 
-## N4.1 — Diagonal specialization
+The governing contract is PROPOSAL; [PLAN.md](PLAN.md) owns conventions,
+source provenance, the proof route and closure map; [README.md](README.md)
+presents the public results. `Anamnesis/Status.lean` checks the declared types.
+This file is the sole coordination artifact. Earlier rounds live in version
+history.
 
-Module `Anamnesis/Diagonal/Recovery.lean`, all at arbitrary finite index types
-`{ιA ιB ιC : Type} [Fintype] [DecidableEq]` (and `{ι : Type}` for the calibration):
+The independently accepted foundation is N0 at `e0f492e2` (acceptance
+`a5931495`), N1 at `9a2fa60f` (`610c0563`), N2 at
+`f08521faf050f129aecf7d33b888430dcab27b73` (`68eefc77`), and N3 at
+`00aa5e68562d357dc10491913daa6e86c1deabb9` (`1b101a37`). N4 preserves their
+Lean definitions and proofs. It adds four proof modules, extends the root and
+Status manifest, and closes the exposition.
 
-```lean
-theorem recover_diagonalDatum (d : ClassicalDatum ιA ιB ιC) :
-    recover (diagonalDatum d) = diagonalEmbed (glue d)
-theorem isStarNormal_Theta_diagonalDatum (d : ClassicalDatum ιA ιB ιC) :
-    IsStarNormal (Theta (diagonalDatum d))
-theorem condIndep_iff_markov_diagonalEmbed (p : Dist (ιA × ιB × ιC)) :
-    CondIndep p ↔ Markov (diagonalEmbed p)
-theorem vonNeumannEntropy_diagonalEmbed (p : Dist ι) :
-    vonNeumannEntropy (diagonalEmbed p) = ∑ i, Real.negMulLog (p.val i)
-```
+The dependency pins are unchanged: Amalgam
+`3c4d560721018ede2f9af7e01e91e95cfb076a1e`, inherited mathlib
+`0df444a360eaa60ab8c11dca51a86af692955474` (v4.33.1), and
+`leanprover/lean4:v4.33.1`. The sibling Amalgam project was left untouched.
+The operational definition of Markovness, actual comparison fibers, spectral
+pseudo-inverses, marginal-calibrated trace supplement, and finite exact scope
+remain the accepted mathematical choices.
 
-`recover_diagonalDatum` is proved through `Theta_diagonalDatum`, which computes the
-production `Theta` of an embedded datum as the diagonal matrix with entries
-`√pBC(b,c) · (if 0 < pB b then (√pB b)⁻¹ else 0) · √pAB(a,b)`, from `sqrt_diagonal`,
-`invSqrt_diagonal`, and `gamma_diagonalDatum`; the private entry lemma matches
-`glue_apply` in both branches, so the zero-mass branch is covered by the same theorem
-and no full-support hypothesis appears. `CondIndep` and `Markov` are the existing
-definitions; the equivalence goes through `glue_compare_of_condIndep`,
-`compare_diagonalEmbed`, `markov_recover`, `Markov.recover_compare`, and
-`diagonalEmbed_injective`. The entropy calibration uses `vonNeumannEntropy_eq_neg_trace`
-and `matLog_diagonal`; `Real.negMulLog_zero` supplies `0 log 0 = 0`. Also exported:
-`gamma_diagonalDatum`, `Theta_diagonalDatum`, `markov_diagonalEmbed_glue`,
-`recover_compare_diagonalEmbed`, `cmi_diagonalEmbed_eq_zero_iff`.
+## N4 findings and verdict
 
-## N4.2 — The two remaining controls
+**N4.1 — MET.** `Diagonal/Recovery.lean` computes the production `Theta` on
+arbitrary classical data and proves `recover_diagonalDatum` in both branches
+of the overlap mass. No strict-positivity assumption is introduced.
+`isStarNormal_Theta_diagonalDatum`,
+`condIndep_iff_markov_diagonalEmbed`, and
+`vonNeumannEntropy_diagonalEmbed` establish normality, the equivalence of the
+existing predicates, and Shannon calibration with zero entries included.
+The proofs use the actual marginal and reconstruction laws.
 
-Module `Anamnesis/Models/FairBitsMarkov.lean`, on the existing `fairDatum : Datum Bool Bool Bool` (constant value `false` inside the two-element `B`), `indep`, `corr`, and the
-FairBitsRecovery certificates:
+**N4.2 — MET.** `Models/FairBitsMarkov.lean` extends the existing Bool-indexed
+control. `fair_control` includes normality, a non-positive-definite overlap,
+exact reconstruction, both marginals, Markovness, and
+`Nonempty (Unique (MarkovCompletion fairDatum))`. `fair_support_branch`
+retains the unit-trace off-support input on which the support formula vanishes
+and the full channel returns the supplied marginal. `fair_selection` exhibits
+two distinct joints in one actual fiber, proves the two Markov verdicts through
+the diagonal bridge, and proves reconstruction selects the independent joint.
+The accepted Bell and W controls are preserved.
 
-```lean
-theorem fair_control :
-    IsStarNormal (Theta fairDatum) ∧ ¬ (gamma fairDatum).PosDef
-      ∧ recover fairDatum = diagonalEmbed indep
-      ∧ marginalAB (recover fairDatum) = fairDatum.sigma
-      ∧ marginalBC (recover fairDatum) = fairDatum.tau
-      ∧ Markov (recover fairDatum) ∧ Nonempty (Unique (MarkovCompletion fairDatum))
-theorem fair_support_branch :
-    outsideInput ≠ 0 ∧ outsideInput.trace = 1 ∧ petzCandidate fairDatum outsideInput = 0
-      ∧ petzChannel fairDatum outsideInput = fairDatum.tau.val
-theorem fair_selection :
-    diagonalEmbed indep ≠ diagonalEmbed corr
-      ∧ compare (diagonalEmbed indep) = compare (diagonalEmbed corr)
-      ∧ Markov (diagonalEmbed indep) ∧ ¬ Markov (diagonalEmbed corr)
-      ∧ recover (compare (diagonalEmbed corr)) = diagonalEmbed indep
-```
+**N4.3 — MET.** `Transport/Unitary.lean` and `Transport/Reindex.lean` implement
+actual local conjugation and relabelling. Their marginal and comparison squares
+commute, `Theta` transforms covariantly, and recovery commutes with transport
+without assuming normality. Normality, entropy, conditional mutual information
+and operational Markovness have the stated invariance laws. Ordinary fibers
+transport through Amalgam's `Function.Pullback.fiberLiftCongr`, with explicit
+underlying-state computation laws; restriction gives the Markov-fiber
+equivalences, and `markovEquiv` is natural. The orthonormal-coordinate account
+explains how these laws give coordinate independence for the fixed subsystem
+decomposition. It does not require a separate basis-free operator library.
 
-Each conjunct is its own theorem (`recover_fairDatum`, `isStarNormal_Theta_fairDatum`,
-`marginalAB_recover_fairDatum`, `marginalBC_recover_fairDatum`, `markov_recover_fairDatum`,
-`fair_markovCompletion_unique`, `markov_diagonalEmbed_indep`, `not_markov_diagonalEmbed_corr`,
-`cmi_diagonalEmbed_corr_ne_zero`, `recover_compare_diagonalEmbed_corr`), obtained from N4.1
-and N3's criterion: the Markov conclusions come through `condIndep_iff_markov_diagonalEmbed`
-applied to `condIndep_indep` and `not_condIndep_corr`, not from numerics. The singularity
-certificate `gamma_fairDatum_not_posDef` and the off-support input remain visible in
-`fair_control` and `fair_support_branch`. Bell and W are retained unchanged; the
-four-control table in README and the `### The four controls` rows in Status point to
-`Models.bell_completion_isEmpty`, `Models.w_separation`, `Models.fair_control`, and
-`Models.fair_selection`.
+**N4.4 — MET.** PLAN's closure map covers the proposal obligations, names the
+compiled declarations and modules, and locates their typed examples. Its
+section-12 table closes the physical comparison and classical specialization,
+the singular-support criterion and round trips, the entropy bridge and fiber
+results, the four controls, and the support/transport/dependency audit. README
+leads with the comparison, criterion, reconstruction and entropy gap, and
+presents all four controls through the production API.
 
-## N4.3 — Coordinate transport
+The Bool controls are the existing family that N4 was directed to extend;
+introducing a second Fin 2 family would add no obligation. Splitting transport
+into two modules and renaming the corresponding lemmas preserves the intended
+interfaces and is accepted. The Descent recognition in PLAN fulfills the
+exposition requirement; no unused Descent dependency or additional README
+section is required. The exported `supportProj_conj` companion does not create
+an additional completion condition.
 
-Module `Anamnesis/Transport/Unitary.lean`, for `U : Matrix.unitaryGroup ιA ℂ`, `V`, `W`
-likewise, at arbitrary finite index types. `conjDensity U ρ` has value `U ρ U*`;
-`localUnitary U V W` is the unitary with matrix `U ⊗ₖ (V ⊗ₖ W)` (`localUnitary_coe`);
-`conjLocal U V W ρ := conjDensity (localUnitary U V W) ρ`; `conjDatum U V W d` conjugates
-`σ` by `U ⊗ₖ V` and `τ` by `V ⊗ₖ W`, and `conjDatum_eq_congr` identifies it with Amalgam's
-`Function.Pullback.congr` of the three conjugation equivalences.
+The following prose issues were resolved during review:
 
-```lean
-theorem marginalAB_conjLocal … : marginalAB (conjLocal U V W ρ) = conjDensity (pairUnitary U V) (marginalAB ρ)
-theorem marginalBC_conjLocal … ; theorem marginalB_conjLocal …
-theorem compare_conjLocal (U V W) (ρ) : compare (conjLocal U V W ρ) = conjDatum U V W (compare ρ)
-theorem Theta_conjDatum (U V W) (d) :
-    Theta (conjDatum U V W d) = ↑(localUnitary U V W) * Theta d * star ↑(localUnitary U V W)
-theorem isStarNormal_Theta_conjDatum_iff (U V W) (d) :
-    IsStarNormal (Theta (conjDatum U V W d)) ↔ IsStarNormal (Theta d)
-theorem recover_conjDatum (U V W) (d) : recover (conjDatum U V W d) = conjLocal U V W (recover d)
-theorem vonNeumannEntropy_conjDensity (U) (ρ : Density ι) : vonNeumannEntropy (conjDensity U ρ) = vonNeumannEntropy ρ
-theorem cmi_conjLocal (U V W) (ρ) : cmi (conjLocal U V W ρ) = cmi ρ
-theorem markov_conjLocal_iff (U V W) (ρ) : Markov (conjLocal U V W ρ) ↔ Markov ρ
-theorem conjLocal_conjLocal_inv … : conjLocal U⁻¹ V⁻¹ W⁻¹ (conjLocal U V W ρ) = ρ
-theorem conjDatum_conjDatum_inv … : conjDatum U⁻¹ V⁻¹ W⁻¹ (conjDatum U V W d) = d
-def completionCongr (U V W) (d) : Completion d ≃ Completion (conjDatum U V W d)
-theorem completionCongr_apply_coe … : ↑(completionCongr U V W d ρ) = conjLocal U V W ↑ρ
-def markovCompletionCongr (U V W) (d) : MarkovCompletion d ≃ MarkovCompletion (conjDatum U V W d)
-theorem markovCompletionCongr_apply_coe … = conjLocal U V W ↑↑ρ
-theorem markovEquiv_conjLocal (U V W) (ρ : {ρ // Markov ρ}) :
-    (markovEquiv ⟨conjLocal U V W ρ.val, _⟩).val = conjDatum U V W (markovEquiv ρ).val
-```
+- Restore the normality hypotheses in the closure-map round-trip and entropy
+  rows. Qualify finite Umegaki interpretation by positivity and support inclusion.
+- Distinguish absence of full-rank assumptions on input states from
+  positive-definiteness hypotheses on auxiliary shifted resolvents. Distribution
+  entries remain nonnegative; the diagonal bridge permits them to vanish.
+- Describe coordinate transport as covariance of data and operations and
+  invariance of the named predicates and scalars. It is not an assertion that
+  every exported object is literally unchanged.
+- Correct the module of `resolvent_transfer_of_eq`, distinguish mathlib's
+  pullback type from Amalgam's comparison API, and name the actual spectral
+  reindexing inputs and entropy-calibration source module.
+- Match the fair-bit uniqueness proposition exactly, distinguish the Bell
+  obstruction from its nonsurjectivity consequence, and qualify the trace-law
+  and module-boundary descriptions.
+- Replace stale submission/design-only status with the completed proof record
+  and this acceptance.
 
-`recover_conjDatum` has no normality hypothesis. `completionCongr` is
-`Function.Pullback.fiberLiftCongr` for the marginalization square with the conjugation
-equivalences, so the fiber transport is Amalgam's; `compare_conjLocal` is its `congr_lift`.
+These were documentation corrections, not narrowed proof obligations. No
+blocking finding remains.
 
-Module `Anamnesis/Transport/Reindex.lean` states the same laws for relabellings
-`eA : ιA ≃ ιA'`, `eB`, `eC` (no `Nonempty` hypotheses): `reindexDensity e ρ` with value
-`Matrix.reindex e e ρ.val`, `localEquiv eA eB eC = eA.prodCongr (eB.prodCongr eC)`,
-`reindexLocal`, `reindexDatum` (defined as `Function.Pullback.congr`, so
-`reindexDatum_sigma`/`_tau` are `rfl`), and
+## Independent verification
 
-```lean
-theorem compare_reindexLocal … : compare (reindexLocal eA eB eC ρ) = reindexDatum eA eB eC (compare ρ)
-theorem Theta_reindexDatum … : Theta (reindexDatum eA eB eC d) = Matrix.reindex (localEquiv eA eB eC) (localEquiv eA eB eC) (Theta d)
-theorem isStarNormal_Theta_reindexDatum_iff … ; theorem recover_reindexDatum …
-theorem vonNeumannEntropy_reindexDensity … ; theorem cmi_reindexLocal … ; theorem markov_reindexLocal_iff …
-theorem reindexDatum_symm_reindexDatum … : reindexDatum eA.symm eB.symm eC.symm (reindexDatum eA eB eC d) = d
-def completionReindex … : Completion d ≃ Completion (reindexDatum eA eB eC d)   -- fiberLiftCongr
-def markovCompletionReindex … ; theorem markovEquiv_reindexLocal …
-```
+The review inspected all four new proof modules, the new Status sections,
+the README changes, and the closure map against the governing obligations.
+It reused the unchanged N0–N3 proof reviews, and reran the closing checks
+against the submitted implementation:
 
-with the computation laws `completionReindex_apply_coe` and
-`markovCompletionReindex_apply_coe`. Both directions of every invariance follow from the
-inverse unitaries or inverse equivalences, recorded by the `_inv`/`_symm` round trips.
-README's "Coordinates" paragraph explains orthonormal coordinates on finite-dimensional
-complex Hilbert spaces, unitarity of coordinate changes, and how these laws establish
-independence of the choice; no change of subsystem decomposition is claimed.
+- `nix develop -c lake build`: success, 3124 jobs, no warnings.
+- `nix flake check`: all seven configured checks pass. The initial reviewer run
+  built five checks and reused two cached results; this is not a claim that all
+  seven were force-rebuilt. Formatting and flake checks were also run after
+  the review documentation edits.
+- `uv run scripts/witnesses.py`: 94/94 exact checks, exit zero. These certify
+  the stated matrix and scalar arithmetic, not channel or Markov theorems.
+- The source scan found no `sorry`, `admit`, added `axiom`, `native_decide`,
+  `unsafe`, or `implemented_by` in the project Lean files.
+- A disposable probe importing the root ran `#print axioms` on the 78
+  declarations listed below. Every result contained only `propext`,
+  `Classical.choice`, and `Quot.sound`.
+- The written-identifier resolver found no missing or unused direct project
+  imports in the four new modules and Status. Comments were excluded; resolved
+  Anamnesis/Amalgam references were compared with direct imports. The reviewer
+  made compiler failures and audit findings fail the disposable harness.
+  Mathlib transitive edges and inferred dependencies are outside this scan's
+  claim. The actual proof imports were also inspected.
+- A separate compiled-environment query resolved the closure-map declaration
+  references; module attributions were checked and corrected as described above.
+- Status contains 441 typed examples. Their agreement with the prose was
+  inspected; compilation does not itself establish prose coverage.
 
-## N4.4 — Closure audit and public account
-
-PLAN's "Source-to-obligation map" is the closure map: its table has 58 obligation rows covering every required item of PROPOSAL sections 4–8 together with the section 2 Descent recognition, each naming the compiled declarations, the module, the Status section, and a classification as exported endpoint, consumed intermediate, or reconnaissance, and the subsection "Closure of PROPOSAL section 12" discharges the five completion conditions individually; no row is planned. Two name-level departures from PLAN's planned signatures are recorded there rather than hidden: controls 3 and 4 live on the existing `fairDatum : Datum Bool Bool Bool` instead of a new `Fin 2` family, and transport is two modules with three lemmas renamed to their `_iff`/`_reindexLocal` forms. README is
-curated around the comparison, the criterion, both round trips, the entropy gap, and the
-four controls, with the singular-support and coordinate conventions stated, the module
-table extended, the scope boundary in "What is not claimed", and "Status" stating that Lean
-checks the typed examples in `Anamnesis/Status.lean` while correspondence between examples
-and prose is a review matter. PROPOSAL line 11 reads "N4 submitted for review".
-
-## Verification
-
-On the candidate:
-
-- `nix develop -c lake build`: 3124 jobs, success, no warnings.
-- `nix fmt`: no changes. `nix flake check`: all seven checks pass (each of the seven check derivations was also built explicitly with `nix build --no-link`, so none of the results is a cached reuse).
-- `uv run scripts/witnesses.py`: 94/94, exit 0.
-- Project Lean sources contain no `sorry`, `axiom`, `admit`, `native_decide`, `unsafe`,
-  `implemented_by`; no unfinished-work markers.
-- Axiom audit from a scratch file importing the root on the 78 declarations listed below:
-  every one depends only on `propext`, `Classical.choice`, `Quot.sound` (or a subset).
-- Direct-import audit: the identifier-to-module resolver used for N3 (comments stripped,
-  every written identifier resolved in the built environment, hits in Anamnesis/Amalgam
-  modules compared with the file's direct imports, reporting missing and unused) was rerun
-  on the four new modules and Status: no missing or unused direct project import. It makes
-  no claim about mathlib transitive imports.
-- `Matrix.Norms.L2Operator` is opened only in `Anamnesis/Channel/CStarBridge.lean` and
-  Status's CStarBridge section.
-- Status contains 441 typed examples; the four new sections match the README
-  headings "The diagonal specialization", "Transport under local unitaries", "Transport
-  under relabelling", "The fair-bit controls".
-- An independent read-only reviewer agent inspected the candidate at `319af025` against REVIEW.md, PROPOSAL sections 4–8 and 12, and PLAN, reran the build, flake checks, witnesses, token search, a 48-declaration axiom audit, and the import resolver, and reported all four obligations MET with verdict "ACCEPTABLE AFTER NON-BLOCKING FIXES"; its six non-blocking items are closed at `cee4f48b`. This is worker-side evidence, not acceptance.
-
-Audited declarations, all under `Anamnesis`:
+Axiom-audit names, all prefixed by `Anamnesis.`:
 
 ```text
-compare Completion completion_equiv
-marginalAB_recover_iff_isStarNormal MarkovCompletion markovCompletion_subsingleton
-markovCompletion_nonempty_iff_isStarNormal nonempty_unique_markovCompletion_iff
-markovEquiv markovEquiv_apply_coe markovEquiv_symm_apply_coe exists_markov_completion_iff
-compare_recover recover_compare recover_compare_of_cmi_eq_zero
-conjTranspose_mul_Theta_compare_of_cmi_eq_zero petzChannel_isChannel recover_eq_channel_apply
-cmi_nonneg markov_iff_cmi_eq_zero relEntropy_map_le petzMap_apply_eq_of_relEntropy_eq
-entropy_gap entropy_le_recover entropy_eq_recover_iff
-Models.bell_completion_isEmpty Models.not_surjective_compare
-Models.w_separation Models.w_control Models.w_markovCompletion_isEmpty
-Models.fair_control Models.fair_support_branch Models.fair_selection Models.recover_fairDatum
-Models.fair_markovCompletion_unique Models.not_markov_diagonalEmbed_corr
+compare
+Completion
+completion_equiv
+marginalAB_recover_iff_isStarNormal
+MarkovCompletion
+markovCompletion_subsingleton
+markovCompletion_nonempty_iff_isStarNormal
+nonempty_unique_markovCompletion_iff
+markovEquiv
+markovEquiv_apply_coe
+markovEquiv_symm_apply_coe
+exists_markov_completion_iff
+compare_recover
+recover_compare
+recover_compare_of_cmi_eq_zero
+conjTranspose_mul_Theta_compare_of_cmi_eq_zero
+petzChannel_isChannel
+recover_eq_channel_apply
+cmi_nonneg
+markov_iff_cmi_eq_zero
+relEntropy_map_le
+petzMap_apply_eq_of_relEntropy_eq
+entropy_gap
+entropy_le_recover
+entropy_eq_recover_iff
+Models.bell_completion_isEmpty
+Models.not_surjective_compare
+Models.w_separation
+Models.w_control
+Models.w_markovCompletion_isEmpty
+Models.fair_control
+Models.fair_support_branch
+Models.fair_selection
+Models.recover_fairDatum
+Models.fair_markovCompletion_unique
+Models.not_markov_diagonalEmbed_corr
 Models.recover_compare_diagonalEmbed_corr
-recover_diagonalDatum isStarNormal_Theta_diagonalDatum condIndep_iff_markov_diagonalEmbed
-vonNeumannEntropy_diagonalEmbed cmi_diagonalEmbed_eq_zero_iff glue CondIndep condIndep_unique
+recover_diagonalDatum
+isStarNormal_Theta_diagonalDatum
+condIndep_iff_markov_diagonalEmbed
+vonNeumannEntropy_diagonalEmbed
+cmi_diagonalEmbed_eq_zero_iff
+glue
+CondIndep
+condIndep_unique
 classical_compare_surjective
-conjLocal conjDatum conjDatum_eq_congr compare_conjLocal Theta_conjDatum
-isStarNormal_Theta_conjDatum_iff recover_conjDatum vonNeumannEntropy_conjDensity cmi_conjLocal
-markov_conjLocal_iff conjLocal_conjLocal_inv conjDatum_conjDatum_inv completionCongr
-completionCongr_apply_coe markovCompletionCongr markovCompletionCongr_apply_coe markovEquiv_conjLocal
-reindexLocal reindexDatum compare_reindexLocal Theta_reindexDatum isStarNormal_Theta_reindexDatum_iff
-recover_reindexDatum vonNeumannEntropy_reindexDensity cmi_reindexLocal markov_reindexLocal_iff
-reindexDatum_symm_reindexDatum completionReindex completionReindex_apply_coe
-markovCompletionReindex markovCompletionReindex_apply_coe markovEquiv_reindexLocal
+conjLocal
+conjDatum
+conjDatum_eq_congr
+compare_conjLocal
+Theta_conjDatum
+isStarNormal_Theta_conjDatum_iff
+recover_conjDatum
+vonNeumannEntropy_conjDensity
+cmi_conjLocal
+markov_conjLocal_iff
+conjLocal_conjLocal_inv
+conjDatum_conjDatum_inv
+completionCongr
+completionCongr_apply_coe
+markovCompletionCongr
+markovCompletionCongr_apply_coe
+markovEquiv_conjLocal
+reindexLocal
+reindexDatum
+compare_reindexLocal
+Theta_reindexDatum
+isStarNormal_Theta_reindexDatum_iff
+recover_reindexDatum
+vonNeumannEntropy_reindexDensity
+cmi_reindexLocal
+markov_reindexLocal_iff
+reindexDatum_symm_reindexDatum
+completionReindex
+completionReindex_apply_coe
+markovCompletionReindex
+markovCompletionReindex_apply_coe
+markovEquiv_reindexLocal
 ```
 
-## Contract mismatches and limitations
+## Closure
 
-No requirement of PROPOSAL sections 4–8 or 12 is left merely planned. Departures from PLAN's planned names are listed in PLAN's signature blocks and closure map (the `Bool`-indexed fair-bit controls in place of a `rankDeficientDatum` family on `Fin 2`, which still realizes a constant `B` value inside a two-element space with a rank-deficient overlap; and the two transport modules with `isStarNormal_Theta_conjDatum_iff`, `markov_conjLocal_iff`, `compare_reindexLocal` in place of the planned names). One judgment call is left to the reviewer: PROPOSAL section 2 asks that the Descent recognition be recorded in the exposition; it is recorded in PLAN's "Descent recognition" section and as a reconnaissance row of the closure map, with no dependency added, and README does not mention it. `Anamnesis/Transport/Unitary.lean` also carries `supportProj_conj`, a companion lemma consumed by nothing, classified as such in PLAN.
-
-The finite exact scope is preserved. Approximate recovery, dynamics, classification of
-arbitrary marginal fibers, complexity bounds, uniqueness of recovery channels, a general
-quantum marginal decision procedure, and a theory of subjects are outside the declared
-scope and are not recorded as debt. No further milestone is proposed.
+No worker action remains. The declared finite exact reconstruction scope is
+COMPLETE. Approximate recovery, dynamics, infinite-dimensional systems,
+complexity, and classification of arbitrary marginal fibers remain outside
+PROPOSAL section 12; they are new questions rather than open milestones.

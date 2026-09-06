@@ -51,15 +51,15 @@ explicitly.
 
 The second convention is coordinates. Operators are matrices over finite index
 types, in the fixed right-associated tensor order `ιA × (ιB × ιC)`, and the
-transport laws below prove that the exported notions do not depend on that
-choice.
+transport laws below show that the core reconstruction statements are
+independent of the orthonormal bases and index labels chosen for those factors.
 
 ## Where things are
 
 | File | Role |
 | --- | --- |
 | [PROPOSAL.md](PROPOSAL.md) | The enduring contract: objects, definitions, milestones, review discipline |
-| [PLAN.md](PLAN.md) | The proof plan: conventions, API inventory, source-to-obligation map, proof route, planned signatures, witness calculations |
+| [PLAN.md](PLAN.md) | The proof record: conventions, API inventory, closure map, proof route, theorem interfaces, witness calculations |
 | `REVIEW.md` | The single active coordination artifact |
 | `Anamnesis/State.lean` | `Density`, the structure of lawful states |
 | `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight`, the tripartite marginals, and the commuting square |
@@ -104,12 +104,12 @@ A state on a finite index type is `Anamnesis.Density`, a structure carrying a
 matrix `val : Matrix ι ι ℂ` together with two named laws, `posSemidef` and
 `trace_eq_one`. The trace is mathlib's unnormalized `Matrix.trace`, so the
 identity has trace `Fintype.card ι`. Equality of states is equality of matrices,
-by the generated `@[ext]` lemma and `Density.val_injective`. No invertibility,
-faithfulness, or full-support hypothesis appears anywhere below, so singular
-states are included throughout. Every index type carries `[Fintype]` and
-`[DecidableEq]`. Only `Density.uniform`, the maximally mixed state, additionally
-needs `[Nonempty ι]`; on an empty index type every matrix has trace zero, which
-is `Density.instIsEmpty`.
+by the generated `@[ext]` lemma and `Density.val_injective`. The state, marginal
+and reconstruction results include singular states without a full-rank
+hypothesis on their state arguments. Every index type carries `[Fintype]` and
+`[DecidableEq]`. `Density.uniform`, the maximally mixed state, additionally
+needs `[Nonempty ι]`; on an empty index type every matrix has trace zero, so
+`Density.instIsEmpty` says no density operator exists.
 
 The two partial traces of a matrix on a binary product index `m × n` are
 `Anamnesis.traceRight`, which sums out the right factor, and
@@ -1037,7 +1037,8 @@ vonNeumannEntropy (diagonalEmbed p) = ∑ i, Real.negMulLog (p.val i)
 
 which identifies the spectral definition with finite Shannon entropy, zeros
 included: `Real.negMulLog_zero` is the same `0 log 0 = 0` convention on both
-sides, and no positivity hypothesis on the entries is used.
+sides. Distribution entries are nonnegative by definition; no strict-positivity
+hypothesis is required.
 `Anamnesis.cmi_diagonalEmbed_eq_zero_iff` records the consequence that
 conditional mutual information of a diagonal state vanishes exactly on
 conditionally independent distributions.
@@ -1144,15 +1145,13 @@ Hilbert-space statement of the problem. A finite-dimensional complex Hilbert
 space admits an orthonormal basis, and a choice of one identifies its operators
 with matrices over a finite index type; any two orthonormal bases of the same
 space are related by a unitary, and any two index types used to enumerate one
-basis are related by an equivalence. The laws above show that every notion this
-development exports is unchanged by both moves in both directions: the datum and
-the comparison, the normality criterion, the reconstruction, operational
-Markovness, conditional mutual information, and the two completion fibers with
-the equivalence between Markov states and admissible data. So the exported
-statements are statements about the operators, not about the coordinates chosen
-to write them. The subsystem decomposition itself is fixed throughout: nothing
-here claims invariance under a change of which tensor factors are called `A`,
-`B` and `C`.
+basis are related by an equivalence. Under these changes the datum, comparison
+and reconstruction transport consistently; normality, operational Markovness
+and conditional mutual information are invariant. The two completion fibers
+transport by equivalences, and `markovEquiv` commutes with those actions. These
+core reconstruction statements therefore describe the operators independently
+of the coordinates used to write them, for the fixed subsystem decomposition
+into `A`, `B` and `C`.
 
 ## The fair-bit controls
 
@@ -1170,8 +1169,8 @@ not positive definite. Both actual marginal laws hold, by
 `Anamnesis.Models.marginalAB_recover_fairDatum` and
 `marginalBC_recover_fairDatum`; the recovered state is operationally Markov, by
 `Anamnesis.Models.markov_recover_fairDatum`; and it is the only Markov
-completion, by `Anamnesis.Models.fair_markovCompletion_unique`, which supplies a
-`Unique (MarkovCompletion fairDatum)`. `Anamnesis.Models.fair_control` conjoins
+completion, by `Anamnesis.Models.fair_markovCompletion_unique`, which proves
+`Nonempty (Unique (MarkovCompletion fairDatum))`. `Anamnesis.Models.fair_control` conjoins
 the seven.
 
 The support branch stays visible in that account.
@@ -1202,9 +1201,9 @@ recovery API.
 
 | Control | Certificate |
 | --- | --- |
-| Overlap agreement without a joint state | `Models.bellDatum` is a term of the production `Datum` type, so the overlap equation holds, and `Models.bell_completion_isEmpty` is `IsEmpty (Completion bellDatum)`, restated as `Models.not_surjective_compare` |
+| Overlap agreement without a joint state | `Models.bellDatum` is a term of the production `Datum` type, so the overlap equation holds, and `Models.bell_completion_isEmpty` is `IsEmpty (Completion bellDatum)`, implying `Models.not_surjective_compare` |
 | Joint state without a Markov completion | `Models.w_separation` is `Nonempty (Completion wDatum) ∧ IsEmpty (MarkovCompletion wDatum)`, from `Models.compare_wState` and the exact `1/4` and `1/6` entries of `Models.Theta_mul_conjTranspose_wDatum_001` and `Models.conjTranspose_mul_Theta_wDatum_001` |
-| Markov completion and exact reconstruction | `Models.fair_control` conjoins normality, the rank-deficient overlap, `recover fairDatum = diagonalEmbed indep`, both marginal laws, `Markov (recover fairDatum)`, and `Unique (MarkovCompletion fairDatum)`; `Models.fair_support_branch` keeps the support branch visible |
+| Markov completion and exact reconstruction | `Models.fair_control` conjoins normality, the rank-deficient overlap, `recover fairDatum = diagonalEmbed indep`, both marginal laws, `Markov (recover fairDatum)`, and `Nonempty (Unique (MarkovCompletion fairDatum))`; `Models.fair_support_branch` keeps the support branch visible |
 | Markov completion does not determine the actual joint state | `Models.fair_selection` conjoins distinctness of the two joints, equality of their comparison data, Markovness of the independent one, non-Markovness of the correlated one, and `recover (compare (diagonalEmbed corr)) = diagonalEmbed indep` |
 
 ## What is not claimed
@@ -1238,8 +1237,8 @@ three index types. They do not classify states up to a change of the subsystem
 decomposition, and no such classification is attempted.
 
 The four controls are exact theorems about the named data. They do not claim
-minimality of dimension, and the exploratory script that located them certifies
-arithmetic only. No algorithm for maximizing entropy over quantum marginal
+minimality of dimension, and the witness script certifies their arithmetic
+only. No algorithm for maximizing entropy over quantum marginal
 constraints is supplied, and no general quantum marginal decision procedure is
 claimed.
 
@@ -1308,5 +1307,6 @@ probability mass functions.
 The manifest is imported only by the root `Anamnesis` aggregator, so a full build
 checks it.
 
-The scope declared in [PROPOSAL.md](PROPOSAL.md) section 12 is submitted for
-review; the project reviewer owns that verdict.
+The finite exact scope declared in [PROPOSAL.md](PROPOSAL.md) section 12 is
+complete. [PLAN.md](PLAN.md#source-to-obligation-map) maps its obligations to
+compiled declarations; `REVIEW.md` records the independent acceptance and checks.

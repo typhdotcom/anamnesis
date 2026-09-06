@@ -4,13 +4,13 @@
 
 ## Status and purpose
 
-This is the founding proposal for a new Lean 4 project, `anamnesis`, with
-namespace `Anamnesis`. It specifies work to implement and prove. No Anamnesis
-theorem is claimed here.
+This is the founding contract for the Lean 4 project `anamnesis`, with
+namespace `Anamnesis`. It specifies the objects, proof obligations and scope;
+[README.md](README.md) presents the implemented results.
 
 Built status: N0 accepted at `e0f492e2`; N1 accepted at `9a2fa60f`;
-N2 accepted at `f08521fa`; N3 accepted at `00aa5e68`; N4 submitted for review.
-The proof plan is
+N2 accepted at `f08521fa`; N3 accepted at `00aa5e68`; N4 accepted at `cee4f48b`.
+The declared scope in section 12 is COMPLETE. The proof record is
 [PLAN.md](PLAN.md); the coordination artifact is `REVIEW.md`.
 
 The central question is:
