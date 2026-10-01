@@ -747,7 +747,7 @@ divergence on operators.
 
 This is the durable closure map. Every required item of PROPOSAL sections 4–8
 has a row, with the section 2 Descent recognition added at the end; the five
-completion conditions of PROPOSAL section 12 are collected in the subsection
+completion conditions of PROPOSAL section 11 are collected in the subsection
 after the table. Section numbers in the first column are PROPOSAL sections. The third column names the compiled declarations and the
 module that carries them, all under the `Anamnesis` namespace, with `Models.` on
 the witness-specific ones. The fourth column names the section of
@@ -821,7 +821,7 @@ that closed the row, and one of three classifications:
 | Finite index types cover the stated Hilbert-space generality: relabelling preserves comparison, recovery, the criterion and Markovness in both directions (8) | Absent; `Matrix.charpoly_reindex`, `Matrix.posSemidef_submatrix_equiv`, `Matrix.submatrix_mul_equiv` and `Equiv.prodCongr` are the mathlib tools | `reindexDensity`, `reindexDensityEquiv`, `localEquiv`, `reindexLocal`, `reindexDatum`, `traceLeftDensity_reindexDensity`, `traceRightDensity_reindexDensity`, `marginalAB_reindexLocal`, `marginalBC_reindexLocal`, `marginalB_reindexLocal`, `compare_reindexLocal`, `gamma_reindexDatum`, `Theta_reindexDatum`, `isStarNormal_Theta_reindexDatum_iff`, `recover_reindexDatum`, `vonNeumannEntropy_reindexDensity`, `cmi_reindexLocal`, `markov_reindexLocal_iff`, `completionReindex`, `markovCompletionReindex`, `markovEquiv_reindexLocal`, `reindexDatum_symm_reindexDatum` — `Transport/Reindex.lean`; the spectral reindexing inputs `sqrt_submatrix_equiv` — `Quantum/Matrix.lean`; `invSqrt_submatrix_equiv` — `Spectral.lean`; `vonNeumannEntropy_submatrix_equiv` — `Entropy.lean` | Transport under relabelling | LOCAL implemented, N4, endpoint |
 | The Descent recognition: `cmi` is the lattice defect of the marginal entropies on the square with bottom `B`, sides `AB` and `BC`, and top `ABC` (2) | `Descent.defect K a b = K a + K b - K (a ⊓ b) - K (a ⊔ b)` in `/home/typh/dev/descent/Descent/Core/Defect.lean` | Recorded in [Descent recognition](#descent-recognition) below. `cmi` is defined directly; no dependency on Descent is added, since none is consumed | Entropy | reconnaissance, N0 |
 
-### Closure of PROPOSAL section 12
+### Closure of PROPOSAL section 11
 
 The declared scope is complete when the five conditions below hold. Each names
 the compiled declarations that discharge it; all are implemented, and none is

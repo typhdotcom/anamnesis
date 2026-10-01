@@ -10,7 +10,7 @@ namespace `Anamnesis`. It specifies the objects, proof obligations and scope;
 
 Built status: N0 accepted at `e0f492e2`; N1 accepted at `9a2fa60f`;
 N2 accepted at `f08521fa`; N3 accepted at `00aa5e68`; N4 accepted at `cee4f48b`.
-The declared scope in section 12 is COMPLETE. The proof record is
+The declared scope in section 11 is COMPLETE. The proof record is
 [PLAN.md](PLAN.md); the coordination artifact is `REVIEW.md`.
 
 The central question is:
@@ -591,30 +591,7 @@ formula is not automatically a polynomial-time algorithm, a numerical
 tolerance test is not exact normality, and a named recovery operation is
 not a unique channel unless that stronger statement is proved.
 
-## 11. Role in the larger consciousness investigation
-
-The motivating investigation concerns how overlapping perspectives can
-constrain or recover a shared world. Anamnesis provides a physical instance
-of that question, with density operators, marginalization, and admissible
-operations specified independently of their eventual interpretation.
-
-A later consciousness model must say what represents a perspective, what
-information it has access to, what the overlap represents, and whether its
-reconstruction target is a physical state, an inferred state, or experienced
-content. Those semantic commitments are not established by a quantum
-Markov theorem alone.
-
-Keep three boundaries visible in explanations of the result:
-
-- The recovery channel uses supplied information about the other marginal.
-- A unique Markov completion need not be the actual joint state.
-- Exact recoverability and irreducible joint information are different
-  properties; their roles in a theory of experience require an argument.
-
-The name Anamnesis gives the program its question about recovery. It does
-not assume that every forgotten distinction can be restored.
-
-## 12. Completion and the research horizon
+## 11. Completion and the research horizon
 
 The declared scope is complete when:
 
@@ -631,12 +608,12 @@ The declared scope is complete when:
 
 This program does not classify all states in every quantum marginal fiber.
 Approximate recovery, noisy tomography, many-body trees or cycles, dynamics,
-infinite-dimensional systems, computational complexity, and a substantive
-theory of subjects require new questions. They do not become automatic debt
-of the finite exact reconstruction theorem.
+infinite-dimensional systems, and computational complexity require new
+questions. They do not become automatic debt of the finite exact
+reconstruction theorem.
 
 The final result should let a reader answer three questions without changing
 the meaning of any word halfway through:
 
-> Do these perspectives agree? Can they belong to one state? Can that state
+> Do these marginals agree? Can they belong to one state? Can that state
 > be recovered exactly through their overlap, under the declared class?

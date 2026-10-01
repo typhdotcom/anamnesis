@@ -5,7 +5,7 @@ Candidate: cee4f48b03d4c0a568c852da13966178b163b5ff
 # N4 accepted; declared scope complete
 
 I accept N4 at the candidate above. All four N4 obligations and all five
-completion conditions of [PROPOSAL.md](PROPOSAL.md) section 12 are satisfied.
+completion conditions of [PROPOSAL.md](PROPOSAL.md) section 11 are satisfied.
 This is the project reviewer's independent verdict, based on inspection and
 checks below. The worker's account of its internal review is not acceptance
 evidence. The documentation qualifications identified in this review are
@@ -79,7 +79,7 @@ decomposition. It does not require a separate basis-free operator library.
 
 **N4.4 — MET.** PLAN's closure map covers the proposal obligations, names the
 compiled declarations and modules, and locates their typed examples. Its
-section-12 table closes the physical comparison and classical specialization,
+section-11 table closes the physical comparison and classical specialization,
 the singular-support criterion and round trips, the entropy bridge and fiber
 results, the four controls, and the support/transport/dependency audit. README
 leads with the comparison, criterion, reconstruction and entropy gap, and
@@ -233,4 +233,4 @@ markovEquiv_reindexLocal
 No worker action remains. The declared finite exact reconstruction scope is
 COMPLETE. Approximate recovery, dynamics, infinite-dimensional systems,
 complexity, and classification of arbitrary marginal fibers remain outside
-PROPOSAL section 12; they are new questions rather than open milestones.
+PROPOSAL section 11; they are new questions rather than open milestones.

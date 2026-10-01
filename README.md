@@ -1211,7 +1211,7 @@ recovery API.
 The scope is finite and exact. Approximate or noisy recovery, dynamics, a
 classification of arbitrary quantum marginal fibers, complexity bounds,
 uniqueness of a recovery channel, a general decision procedure for quantum
-marginal problems, and a theory of subjects are outside the declared question
+marginal problems are outside the declared question
 rather than debt left behind by it. Nothing below is weakened to make room for
 them.
 
@@ -1307,6 +1307,6 @@ probability mass functions.
 The manifest is imported only by the root `Anamnesis` aggregator, so a full build
 checks it.
 
-The finite exact scope declared in [PROPOSAL.md](PROPOSAL.md) section 12 is
+The finite exact scope declared in [PROPOSAL.md](PROPOSAL.md) section 11 is
 complete. [PLAN.md](PLAN.md#source-to-obligation-map) maps its obligations to
 compiled declarations; `REVIEW.md` records the independent acceptance and checks.
