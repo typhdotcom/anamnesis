@@ -1,4 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: 8198f33
+_commit: 268f946
 _src_path: ssh://git@git.typh.com:2222/typh/project-template.git
 project_name: anamnesis
+upstream: ''
