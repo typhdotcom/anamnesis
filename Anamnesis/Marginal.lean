@@ -196,7 +196,7 @@ theorem trace_traceRight_mul [Fintype m] [Fintype n] [DecidableEq n]
     (traceRight M * X).trace = (M * (X ⊗ₖ (1 : Matrix n n ℂ))).trace := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, traceRight_apply,
     Fintype.sum_prod_type, Matrix.kronecker_apply, Matrix.one_apply, Finset.sum_mul,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
 
 /-- The left partial trace is adjoint to left identity extension for the trace pairing. -/

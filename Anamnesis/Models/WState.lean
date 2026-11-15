@@ -11,7 +11,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Star.SelfAdjoint
 import Mathlib.Analysis.Complex.Order
 import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Matrix.Diagonal
@@ -280,11 +280,11 @@ theorem invSqrt_gamma_wDatum : invSqrt (gammaIsHermitian wDatum)
   fin_cases i
   · show ((if (0 : ℝ) < 2 / 3 then (Real.sqrt (2 / 3))⁻¹ else 0 : ℝ) : ℂ)
         = (Real.sqrt 6 : ℂ) / 2
-    rw [if_pos (by norm_num : (0 : ℝ) < 2 / 3), invSqrt_two_thirds, Complex.ofReal_div]
+    rw [ite_eq_left (by norm_num : (0 : ℝ) < 2 / 3), invSqrt_two_thirds, Complex.ofReal_div]
     norm_num
   · show ((if (0 : ℝ) < 1 / 3 then (Real.sqrt (1 / 3))⁻¹ else 0 : ℝ) : ℂ)
         = (Real.sqrt 3 : ℂ)
-    rw [if_pos (by norm_num : (0 : ℝ) < 1 / 3), invSqrt_one_third]
+    rw [ite_eq_left (by norm_num : (0 : ℝ) < 1 / 3), invSqrt_one_third]
 
 /-! ### The recovery operator of the W datum -/
 

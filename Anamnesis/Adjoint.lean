@@ -208,7 +208,7 @@ theorem vecOf_id : vecOf (LinearMap.id : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι 
   by_cases h : p = q
   · subst h
     simp
-  · rw [if_neg (fun hc : q.1 = p.1 ∧ q.2 = p.2 => h (Prod.ext hc.1.symm hc.2.symm)), if_neg h]
+  · rw [ite_eq_right (fun hc : q.1 = p.1 ∧ q.2 = p.2 => h (Prod.ext hc.1.symm hc.2.symm)), ite_eq_right h]
 
 omit [DecidableEq κ] in
 theorem hsInner_vecOf_mulVec (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (X : Matrix ι ι ℂ)

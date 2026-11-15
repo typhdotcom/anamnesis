@@ -453,7 +453,7 @@ theorem overlapWeight_eq_zero (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
           * (star (hρ.1.eigenvectorUnitary : Matrix ι ι ℂ)
             * (hσ.1.eigenvectorUnitary : Matrix ι ι ℂ)) := by simp only [Matrix.mul_assoc]
   have hentry := congrFun (congrFun key i) j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, hj, if_pos rfl] at hentry
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, hj, ite_eq_left rfl] at hentry
   have hane : ((hρ.1.eigenvalues i : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hi
   have hT : (star (hρ.1.eigenvectorUnitary : Matrix ι ι ℂ)
       * (hσ.1.eigenvectorUnitary : Matrix ι ι ℂ)) i j = 0 := by

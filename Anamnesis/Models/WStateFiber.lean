@@ -4,7 +4,7 @@ import Anamnesis.Comparison
 import Anamnesis.Entropy
 import Anamnesis.Markov
 import Anamnesis.Models.WState
-import Mathlib.Logic.IsEmpty.Basic
+import Mathlib.Basic.IsEmpty.Basic
 
 /-!
 # The W fiber: a completed datum with no Markov completion

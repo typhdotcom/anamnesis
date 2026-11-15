@@ -12,7 +12,7 @@ import Anamnesis.Recovery
 import Anamnesis.State
 import Anamnesis.Support
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Data.Complex.BigOperators
+import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Data.Matrix.Diagonal
 import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose

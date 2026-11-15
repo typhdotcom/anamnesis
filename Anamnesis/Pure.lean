@@ -144,13 +144,13 @@ private theorem conjTranspose_mul_vecIso (ψ : ιA × ιB → ℂ) :
     intro a
     rw [Fintype.sum_prod_type]
     rcases eq_or_ne c c' with rfl | hne
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       refine Finset.sum_congr rfl fun b _ => ?_
       simp only [Matrix.conjTranspose_apply, vecIso_apply, apply_ite (star : ℂ → ℂ), star_zero,
         ite_mul, zero_mul, mul_ite, mul_zero]
       rw [Finset.sum_ite_eq' Finset.univ c]
       simp
-    · rw [if_neg hne]
+    · rw [ite_eq_right hne]
       refine Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun d _ => ?_
       simp only [Matrix.conjTranspose_apply, vecIso_apply]
       split_ifs with h1 h2 <;> simp_all
@@ -173,7 +173,7 @@ private theorem vecIso_mul_mul_conjTranspose (ψ : ιA × ιB → ℂ) (ω : Mat
   rw [Matrix.mul_apply]
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, vecIso_apply, ite_mul, zero_mul,
     mul_ite, mul_zero, apply_ite (star : ℂ → ℂ), star_zero,
-    Finset.sum_ite_eq Finset.univ, Finset.mem_univ, if_true]
+    Finset.sum_ite_eq Finset.univ, Finset.mem_univ, ite_true]
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.prodAssoc_symm_apply,
     Matrix.kronecker_apply, Matrix.vecMulVec_apply, Pi.star_apply]
   ring
@@ -226,7 +226,7 @@ theorem pure_extension_factors {σ : Density (ιA × ιB)} (hσ : IsPure σ)
         rw [Matrix.star_mulVec, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
           Matrix.vecMul_vecMul, hQH, ← Matrix.mul_assoc, hQρQ]
         simp
-      have := (ρ.posSemidef.dotProduct_mulVec_zero_iff (Q *ᵥ x)).mp hdot
+      have := (ρ.posSemidef.dotProduct_mulVec_zero_iff (x := Q *ᵥ x)).mp hdot
       rwa [Matrix.mulVec_mulVec] at this
     have := Matrix.mulVec_injective (α := ℂ) (m := ιA × ιB × ιC) (n := ιA × ιB × ιC)
     apply this

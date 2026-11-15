@@ -53,8 +53,8 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Logic.Equiv.Prod
-import Mathlib.Logic.IsEmpty.Basic
-import Mathlib.Logic.Unique
+import Mathlib.Basic.IsEmpty.Basic
+import Mathlib.Basic.Unique
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Probability.ProbabilityMassFunction.Basic

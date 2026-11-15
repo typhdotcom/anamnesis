@@ -2,7 +2,7 @@ import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Complex.Order
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -61,7 +61,7 @@ theorem posSemidef_iff_re_form_nonneg {Z : Matrix p p ℂ} :
 /-- A positive semidefinite matrix annihilates any vector on which its form vanishes. -/
 theorem PosSemidef.mulVec_eq_zero_of_form {M : Matrix p p ℂ} (hM : M.PosSemidef) {w : p → ℂ}
     (h : star w ⬝ᵥ (M *ᵥ w) = 0) : M *ᵥ w = 0 :=
-  (hM.dotProduct_mulVec_zero_iff w).mp h
+  (hM.dotProduct_mulVec_zero_iff (x := w)).mp h
 
 /-- Expansion of the form of a matrix at a linear combination of two vectors. -/
 private theorem form_sub_smul {Z : Matrix p p ℂ} (u v : p → ℂ) (β γ : ℂ) :
@@ -107,7 +107,7 @@ theorem PosSemidef.norm_form_sq_le {Z : Matrix p p ℂ} (hZ : Z.PosSemidef) (u v
   rw [ha, hb, Complex.ofReal_re, Complex.ofReal_re]
   rcases eq_or_lt_of_le hbnn with hb0 | hbpos
   · have h0 : star v ⬝ᵥ (Z *ᵥ v) = 0 := by rw [hb, ← hb0, Complex.ofReal_zero]
-    rw [(hZ.dotProduct_mulVec_zero_iff v).mp h0]
+    rw [(hZ.dotProduct_mulVec_zero_iff (x := v)).mp h0]
     simp [← hb0]
   · refine cs_of_expand hbpos ?_
     have hE := hZ.dotProduct_mulVec_nonneg ((b : ℂ) • u - (starRingEnd ℂ (star u ⬝ᵥ Z *ᵥ v)) • v)

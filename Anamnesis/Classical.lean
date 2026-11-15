@@ -2,7 +2,7 @@ import Amalgam.Core.Comparison
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Set.Prod
 
 /-!
@@ -312,19 +312,19 @@ theorem glue_apply' (d : ClassicalDatum ιA ιB ιC) (a : ιA) (b : ιB) (c : ι
       else d.pAB.val (a, b) * d.pBC.val (b, c) / d.pAB.marginLeft.val b := by
   rw [glue_apply]
   by_cases hb : d.pAB.marginLeft.val b = 0
-  · rw [if_pos hb, if_neg (by rw [hb]; exact lt_irrefl 0)]
-  · rw [if_neg hb, if_pos (lt_of_le_of_ne (d.pAB.marginLeft.nonneg b) (Ne.symm hb))]
+  · rw [ite_eq_left hb, ite_eq_right (by rw [hb]; exact lt_irrefl 0)]
+  · rw [ite_eq_right hb, ite_eq_left (lt_of_le_of_ne (d.pAB.marginLeft.nonneg b) (Ne.symm hb))]
 
 /-- The gluing formula where the overlap has positive mass. -/
 theorem glue_apply_of_pos {d : ClassicalDatum ιA ιB ιC} {b : ιB}
     (hb : 0 < d.pAB.marginLeft.val b) (a : ιA) (c : ιC) :
     (glue d).val (a, b, c) = d.pAB.val (a, b) * d.pBC.val (b, c) / d.pAB.marginLeft.val b := by
-  rw [glue_apply, if_pos hb]
+  rw [glue_apply, ite_eq_left hb]
 
 /-- The gluing formula where the overlap has zero mass. -/
 theorem glue_apply_of_eq_zero {d : ClassicalDatum ιA ιB ιC} {b : ιB}
     (hb : d.pAB.marginLeft.val b = 0) (a : ιA) (c : ιC) : (glue d).val (a, b, c) = 0 := by
-  rw [glue_apply', if_pos hb]
+  rw [glue_apply', ite_eq_left hb]
 
 /-- The glued distribution has the supplied `AB` observation. -/
 @[simp]

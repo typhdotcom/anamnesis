@@ -78,7 +78,7 @@ theorem pinv_eq_invSqrt_mul_invSqrt (hA : A.PosSemidef) :
   refine cfc_congr fun x hx => ?_
   rcases (spectrum_nonneg_of_nonneg hA.nonneg hx).lt_or_eq with hpos | hzero
   · have hs : Real.sqrt x ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hpos)
-    rw [if_neg hpos.ne', if_pos hpos, ← Real.sqrt_inv, ← Real.sqrt_mul (by positivity),
+    rw [ite_eq_right hpos.ne', ite_eq_left hpos, ← Real.sqrt_inv, ← Real.sqrt_mul (by positivity),
       Real.sqrt_mul_self (by positivity)]
   · simp [← hzero]
 
@@ -460,7 +460,7 @@ theorem deltaFun_sqrt_mulVec_vec_sqrt (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef
     · have hbpos : 0 < hσ.1.eigenvalues j := (hσ.eigenvalues_nonneg j).lt_of_ne (Ne.symm hbj)
       have hreal : Real.sqrt (deltaEigen hρ.1 hσ.1 (i, j)) * Real.sqrt (hσ.1.eigenvalues j)
           = Real.sqrt (hρ.1.eigenvalues i) := by
-        simp only [deltaEigen, if_neg hbj]
+        simp only [deltaEigen, ite_eq_right hbj]
         rw [Real.sqrt_mul (hρ.eigenvalues_nonneg i), mul_assoc,
           ← Real.sqrt_mul (inv_nonneg.mpr hbpos.le), inv_mul_cancel₀ hbj, Real.sqrt_one, mul_one]
       rw [hreal]
@@ -549,8 +549,8 @@ theorem deltaFun_eq_sum_deltaProj_of_subset (hρ : ρ.IsHermitian) (hσ : σ.IsH
   refine deltaFun_congr fun p => ?_
   have hmem : deltaEigen hρ hσ p ∈ S := hS (Finset.mem_image_of_mem _ (Finset.mem_univ p))
   rw [Finset.sum_eq_single_of_mem (deltaEigen hρ hσ p) hmem
-      (fun b _ hb => by rw [if_neg (Ne.symm hb), mul_zero]),
-    if_pos rfl, mul_one]
+      (fun b _ hb => by rw [ite_eq_right (Ne.symm hb), mul_zero]),
+    ite_eq_left rfl, mul_one]
 
 theorem deltaFun_eq_sum_deltaProj (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (f : ℝ → ℝ) :
     deltaFun hρ hσ f
@@ -587,7 +587,7 @@ theorem resolventForm_eq_resolventSum (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef
     have hden : 0 < hρ.1.eigenvalues i + hσ.1.eigenvalues j * t := by
       have h1 := hρ.eigenvalues_nonneg i
       nlinarith [mul_pos hbpos ht]
-    simp only [deltaEigen, if_neg hbj]
+    simp only [deltaEigen, ite_eq_right hbj]
     field_simp
 
 end Delta

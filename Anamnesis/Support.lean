@@ -80,7 +80,7 @@ theorem invSqrt_posSemidef (hA : A.IsHermitian) : (invSqrt hA).PosSemidef :=
   Matrix.LE.le.posSemidef
     (cfc_nonneg fun x _ => by
       by_cases hx : 0 < x
-      · simp only [hx, if_true]
+      · simp only [hx, ite_true]
         exact inv_nonneg.mpr (Real.sqrt_nonneg x)
       · simp [hx])
 
@@ -154,7 +154,7 @@ theorem invSqrt_mul_self_mul_invSqrt (hA : A.PosSemidef) :
   refine cfc_congr fun x hx => ?_
   rcases (spectrum_nonneg_of_nonneg hA.nonneg hx).lt_or_eq with hpos | hzero
   · have hs : Real.sqrt x ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hpos)
-    rw [if_pos hpos, if_neg hpos.ne']
+    rw [ite_eq_left hpos, ite_eq_right hpos.ne']
     calc (Real.sqrt x)⁻¹ * x * (Real.sqrt x)⁻¹
         = (Real.sqrt x)⁻¹ * (Real.sqrt x * Real.sqrt x) * (Real.sqrt x)⁻¹ := by
           rw [Real.mul_self_sqrt hpos.le]
@@ -245,7 +245,7 @@ theorem supportProj_diagonal (v : ι → ℝ) :
     refine congrArg Matrix.diagonal (funext fun i => ?_)
     by_cases hv : v i = 0
     · simp [hv]
-    · rw [if_neg hv, if_neg hv, ← Complex.ofReal_mul, mul_inv_cancel₀ hv]
+    · rw [ite_eq_right hv, ite_eq_right hv, ← Complex.ofReal_mul, mul_inv_cancel₀ hv]
 
 /-- The pseudo-inverse square root of a nonnegative real diagonal matrix is diagonal, entrywise. -/
 theorem invSqrt_diagonal {v : ι → ℝ} (hv : ∀ i, 0 ≤ v i) :

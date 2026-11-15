@@ -15,9 +15,9 @@ Lean declarations supply the proofs; the prose explains their scope and route.
 
 | Component | Revision |
 | --- | --- |
-| Lean toolchain | `leanprover/lean4:v4.33.1` |
-| mathlib | `0df444a360eaa60ab8c11dca51a86af692955474` (v4.33.1) |
-| Amalgam | `3c4d560721018ede2f9af7e01e91e95cfb076a1e`, Apache-2.0 |
+| Lean toolchain | `leanprover/lean4:v4.34.1` |
+| mathlib | `d13f23b723b8a846827a245b89c10fc7d3f11612` (v4.34.1) |
+| Amalgam | `53064c47fe8b8e10f8e3055cf26381f6a1462109`, Apache-2.0 |
 
 Amalgam is required by git in `lakefile.toml` and mathlib is inherited from it,
 so both projects elaborate against one mathlib. Every mathlib path below is

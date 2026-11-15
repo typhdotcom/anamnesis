@@ -199,7 +199,7 @@ protected theorem SuppLE.map {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ
     have hs := hΦ _ hc
     rwa [map_sub, map_smul] at hs
   intro v hv
-  refine ((hΦ _ hρ).dotProduct_mulVec_zero_iff v).mp ?_
+  refine ((hΦ _ hρ).dotProduct_mulVec_zero_iff (x := v)).mp ?_
   have hne : (0 : ℂ) ≤ -(star v ⬝ᵥ (Φ ρ) *ᵥ v) := by
     have hle := hmap.dotProduct_mulVec_nonneg v
     rwa [Matrix.sub_mulVec, Matrix.smul_mulVec, hv, smul_zero, zero_sub, dotProduct_neg] at hle

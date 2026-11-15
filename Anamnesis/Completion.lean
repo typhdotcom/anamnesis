@@ -8,7 +8,7 @@ import Anamnesis.State
 import Mathlib.Algebra.Star.SelfAdjoint
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Logic.Equiv.Defs
-import Mathlib.Logic.Unique
+import Mathlib.Basic.Unique
 
 /-!
 # The conditional law, the Markov fiber, and the entropy gap
