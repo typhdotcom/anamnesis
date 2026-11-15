@@ -16,6 +16,7 @@ import Anamnesis.Extension
 import Anamnesis.Marginal
 import Anamnesis.Markov
 import Anamnesis.Models.Bell
+import Anamnesis.Models.Cat
 import Anamnesis.Models.FairBits
 import Anamnesis.Models.FairBitsMarkov
 import Anamnesis.Models.FairBitsRecovery
@@ -42,6 +43,7 @@ import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Matrix.Diagonal
@@ -2687,9 +2689,81 @@ example :
 
 end FairBitControls
 
-/-! ## The four controls -/
+/-! ## The cat family -/
 
-section FourControls
+section CatFamily
+
+/-- The cat state is pure. -/
+example (p : unitInterval) : IsPure (Models.catState p) :=
+  Models.isPure_catState p
+
+/-- The cat state and the dephased mixture supply the same datum. -/
+example (p : unitInterval) :
+    Anamnesis.compare (Models.catState p)
+      = Anamnesis.compare (diagonalEmbed (Models.catDist p)) :=
+  Models.compare_catState p
+
+/-- The cat datum passes the normality test. -/
+example (p : unitInterval) : IsStarNormal (Theta (Models.catDatum p)) :=
+  Models.isStarNormal_Theta_catDatum p
+
+/-- The reconstruction of the cat datum is the dephased mixture. -/
+example (p : unitInterval) :
+    recover (Models.catDatum p) = diagonalEmbed (Models.catDist p) :=
+  Models.recover_catDatum p
+
+/-- The cat datum has exactly one Markov completion. -/
+example (p : unitInterval) : Nonempty (Unique (MarkovCompletion (Models.catDatum p))) :=
+  Models.cat_markovCompletion_unique p
+
+/-- The conditional mutual information of the cat state is the binary entropy of its weight. -/
+example (p : unitInterval) : cmi (Models.catState p) = Real.binEntropy p :=
+  Models.cmi_catState p
+
+/-- The cat state is Markov exactly at the endpoints. -/
+example (p : unitInterval) : Markov (Models.catState p) ↔ (p : ℝ) = 0 ∨ (p : ℝ) = 1 :=
+  Models.markov_catState_iff p
+
+/-- Reconstruction returns the cat state exactly at the endpoints. -/
+example (p : unitInterval) :
+    recover (Models.catDatum p) = Models.catState p ↔ (p : ℝ) = 0 ∨ (p : ℝ) = 1 :=
+  Models.recover_catDatum_eq_iff p
+
+/-- The overlap of the cat vector with the reconstruction. -/
+example (p : unitInterval) :
+    star (Models.catVector p) ⬝ᵥ (recover (Models.catDatum p)).val *ᵥ Models.catVector p
+      = (((p : ℝ) ^ 2 + (1 - (p : ℝ)) ^ 2 : ℝ) : ℂ) :=
+  Models.catVector_recover_catVector p
+
+/-- The same overlap as a trace pairing. -/
+example (p : unitInterval) :
+    ((recover (Models.catDatum p)).val * (Models.catState p).val).trace
+      = (((p : ℝ) ^ 2 + (1 - (p : ℝ)) ^ 2 : ℝ) : ℂ) :=
+  Models.trace_recover_mul_catState p
+
+/-- The GHZ member has amplitude `1/√2` on `000` and `111`. -/
+example (x : Bool × Bool × Bool) :
+    Models.catVector Models.catHalf x
+      = if x.1 = x.2.1 ∧ x.2.1 = x.2.2 then (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) else 0 :=
+  Models.catVector_catHalf x
+
+/-- The GHZ state has conditional mutual information `log 2` and is not Markov. -/
+example : cmi Models.ghzState = Real.log 2 ∧ ¬ Markov Models.ghzState :=
+  ⟨Models.cmi_ghzState, Models.not_markov_ghzState⟩
+
+/-- Reconstruction from the GHZ observations and its overlap `1/2`. -/
+example :
+    recover (Models.catDatum Models.catHalf) = diagonalEmbed (Models.catDist Models.catHalf)
+      ∧ star (Models.catVector Models.catHalf)
+          ⬝ᵥ (recover (Models.catDatum Models.catHalf)).val *ᵥ Models.catVector Models.catHalf
+          = 1 / 2 :=
+  Models.recover_ghz
+
+end CatFamily
+
+/-! ## The five controls -/
+
+section FiveControls
 
 /-- Control 1: overlap agreement does not suffice, the Bell fiber is empty. -/
 example : IsEmpty (Completion Models.bellDatum) :=
@@ -2719,7 +2793,20 @@ example :
       ∧ recover (Anamnesis.compare (diagonalEmbed Models.corr)) = diagonalEmbed Models.indep :=
   Models.fair_selection
 
-end FourControls
+/-- Control 5: along the cat family, the unique Markov completion of a pure joint state is its
+dephasing, at conditional mutual information `Real.binEntropy p`. -/
+example {p : unitInterval} (h₀ : 0 < (p : ℝ)) (h₁ : (p : ℝ) < 1) :
+    Anamnesis.compare (Models.catState p) = Anamnesis.compare (diagonalEmbed (Models.catDist p))
+      ∧ IsStarNormal (Theta (Models.catDatum p))
+      ∧ recover (Models.catDatum p) = diagonalEmbed (Models.catDist p)
+      ∧ Markov (recover (Models.catDatum p)) ∧ ¬ Markov (Models.catState p)
+      ∧ recover (Models.catDatum p) ≠ Models.catState p
+      ∧ cmi (Models.catState p) = Real.binEntropy p
+      ∧ star (Models.catVector p) ⬝ᵥ (recover (Models.catDatum p)).val *ᵥ Models.catVector p
+          = (((p : ℝ) ^ 2 + (1 - (p : ℝ)) ^ 2 : ℝ) : ℂ) :=
+  Models.cat_selection h₀ h₁
+
+end FiveControls
 
 /-! ## Amalgam fibers -/
 

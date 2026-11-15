@@ -33,8 +33,8 @@ back, and both round trips proved: `Anamnesis.compare_recover` and
 reconstruction by its conditional mutual information, which makes the
 reconstruction the unique maximum-entropy element of that fiber.
 
-Four controls separate the claimed distinctions, and
-[the table below](#the-four-controls) names their certificates.
+Five controls separate the claimed distinctions, and
+[the table below](#the-five-controls) names their certificates.
 
 Two conventions are stated here because they change what the theorems mean.
 The production `Theta`, `recover`, `petzCandidate`, and `petzChannel` include
@@ -92,8 +92,9 @@ independent of the orthonormal bases and index labels chosen for those factors.
 | `Anamnesis/Models/Bell.lean` | The Bell datum: overlap agreement with an empty completion fiber |
 | `Anamnesis/Models/WState.lean` | The W datum: the exact `1/4` and `1/6` entries and failure of normality |
 | `Anamnesis/Models/WStateFiber.lean` | The W separation: a nonempty completion fiber and an empty Markov fiber |
+| `Anamnesis/Models/Cat.lean` | The two-branch cat family: dephased reconstruction, binary-entropy `cmi`, and the GHZ member |
 | `Anamnesis/Status.lean` | Typed manifest mirroring every load-bearing claim below |
-| `scripts/witnesses.py` | Exact sympy arithmetic for the W-state certificate and the singular-support branch |
+| `scripts/witnesses.py` | Exact sympy arithmetic for the W-state certificate, the singular-support branch, and the cat family at `p = 1/3` and `p = 1/2` |
 
 ## Density operators and partial traces
 
@@ -1191,7 +1192,53 @@ own observations returns the independent one, by
 is therefore not a claim to have identified the joint state that produced the
 observations.
 
-## The four controls
+## The cat family
+
+`Anamnesis.Models.catState p`, for `p : unitInterval`, is the pure three-qubit
+state of `√p |000⟩ + √(1 - p) |111⟩` on `Bool × Bool × Bool`, with `false` the
+first basis vector; it is pure by `Anamnesis.Models.isPure_catState`. Both of
+its supplied observations are diagonal, and they are those of the dephased
+mixture `Anamnesis.Models.catDist p`, weight `p` at `000` and `1 - p` at `111`:
+`Anamnesis.Models.compare_catState` is
+
+```lean
+compare (catState p) = compare (diagonalEmbed (catDist p))
+```
+
+so the diagonal specialization carries the rest. The datum
+`Anamnesis.Models.catDatum p` passes the normality test, by
+`Anamnesis.Models.isStarNormal_Theta_catDatum`; its reconstruction is the
+dephased mixture, by `Anamnesis.Models.recover_catDatum`; and that is its only
+Markov completion, by `Anamnesis.Models.cat_markovCompletion_unique`. The
+overlap state is `diag (p, 1 - p)`, of full rank for `0 < p < 1` and rank one at
+the endpoints, which the same statements cover.
+
+`Anamnesis.Models.cmi_catState` is `cmi (catState p) = Real.binEntropy p`, the
+binary Shannon entropy in natural logarithm, since the cat is pure and its
+`AB`, `BC` and `B` marginals all have spectrum `(p, 1 - p)`. Hence
+`Anamnesis.Models.markov_catState_iff`: the cat is Markov exactly when `p = 0`
+or `p = 1`, and `Anamnesis.Models.recover_catDatum_eq_iff` says reconstruction
+returns it exactly then. For every `0 < p < 1` the reconstruction is a different
+state, `Anamnesis.Models.recover_catDatum_ne`. Its overlap with the cat vector is
+`Anamnesis.Models.catVector_recover_catVector`,
+
+```text
+⟨ψ_p| recover (catDatum p) |ψ_p⟩ = p² + (1 - p)²
+```
+
+with the trace-pairing form `Anamnesis.Models.trace_recover_mul_catState`.
+`Anamnesis.Models.cat_selection` conjoins the comparison, normality,
+reconstruction, Markovness of the reconstruction and non-Markovness of the cat,
+their distinctness, the entropy, and the overlap, for `0 < p < 1`.
+
+At `p = 1/2`, `Anamnesis.Models.ghzState` is the GHZ state, with amplitude
+`1/√2` on `000` and `111` by `Anamnesis.Models.catVector_catHalf`.
+`Anamnesis.Models.cmi_ghzState` gives `cmi ghzState = Real.log 2`,
+`Anamnesis.Models.not_markov_ghzState` the failure of Markovness, and
+`Anamnesis.Models.recover_ghz` the even mixture of `000` and `111` with overlap
+`1/2`.
+
+## The five controls
 
 Each row is a compiled certificate through the production comparison and
 recovery API.
@@ -1202,6 +1249,7 @@ recovery API.
 | Joint state without a Markov completion | `Models.w_separation` is `Nonempty (Completion wDatum) ∧ IsEmpty (MarkovCompletion wDatum)`, from `Models.compare_wState` and the exact `1/4` and `1/6` entries of `Models.Theta_mul_conjTranspose_wDatum_001` and `Models.conjTranspose_mul_Theta_wDatum_001` |
 | Markov completion and exact reconstruction | `Models.fair_control` conjoins normality, the rank-deficient overlap, `recover fairDatum = diagonalEmbed indep`, both marginal laws, `Markov (recover fairDatum)`, and `Nonempty (Unique (MarkovCompletion fairDatum))`; `Models.fair_support_branch` keeps the support branch visible |
 | Markov completion does not determine the actual joint state | `Models.fair_selection` conjoins distinctness of the two joints, equality of their comparison data, Markovness of the independent one, non-Markovness of the correlated one, and `recover (compare (diagonalEmbed corr)) = diagonalEmbed indep` |
+| The same, for a pure joint state along a one-parameter family | `Models.cat_selection` conjoins, for `0 < p < 1`, `compare (catState p) = compare (diagonalEmbed (catDist p))`, normality, `recover (catDatum p) = diagonalEmbed (catDist p)`, Markovness of that reconstruction, non-Markovness of `catState p`, their distinctness, `cmi (catState p) = Real.binEntropy p`, and the overlap `p² + (1 - p)²` |
 
 ## What is not claimed
 
@@ -1233,7 +1281,7 @@ The transport laws are stated for local unitaries and for relabelling of the
 three index types. They do not classify states up to a change of the subsystem
 decomposition, and no such classification is attempted.
 
-The four controls are exact theorems about the named data. They do not claim
+The five controls are exact theorems about the named data. They do not claim
 minimality of dimension, and the witness script certifies their arithmetic
 only. No algorithm for maximizing entropy over quantum marginal
 constraints is supplied, and no general quantum marginal decision procedure is
@@ -1301,7 +1349,7 @@ uv run scripts/witnesses.py
 `nix flake check` runs formatting, Nix linting, secret scanning, shell and
 workflow checks, and the unfinished-work marker check. The witness script prints
 one `PASS` line per named check, exits nonzero if any fails, and currently
-reports 94 of 94 checks passing. Every check is exact: rational and radical
+reports 114 of 114 checks passing. Every check is exact: rational and radical
 arithmetic compared symbolically, with no floating-point decision. The checks
 are matrix and scalar identities about concrete data. Complete positivity, CPTP
 status, and Markovness are proved in Lean and are not established there.
@@ -1337,4 +1385,4 @@ partial traces, with the classical specialization; the Markov completion
 criterion in arbitrary finite dimension, singular states included, with a CPTP
 recovery operation and both round trips; the conditional-mutual-information
 meaning of Markovness, completion uniqueness, and the entropy-gap law; and the
-four controls, each separating its distinction through the same API.
+five controls, each separating its distinction through the same API.

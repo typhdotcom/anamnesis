@@ -811,6 +811,44 @@ def check_nondiagonal_singular(rep: Report) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Check 7: the cat family
+# ---------------------------------------------------------------------------
+
+
+def check_cat(rep: Report, p: sp.Expr) -> None:
+    rep.section(f"Cat state sqrt(p)|000> + sqrt(1-p)|111>, p = {p}")
+    q = 1 - p
+    psi = sp.sqrt(p) * ket(8, 0) + sp.sqrt(q) * ket(8, 7)
+    rho = projector(psi)
+    sigma_ab = ptrace_last(rho, 4, 2)
+    tau_bc = ptrace_first(rho, 2, 4)
+    rep.check("rho is a density operator", is_density(rho))
+    rep.check("sigma_AB = diag(p, 0, 0, 1-p)", eq(sigma_ab, diag([p, 0, 0, q])))
+    rep.check("tau_BC = diag(p, 0, 0, 1-p)", eq(tau_bc, diag([p, 0, 0, q])))
+    d = Datum("cat", sigma_ab, tau_bc, (2, 2, 2))
+    rep.check("overlap agreement holds", d.overlap_agreement)
+    rep.check("gamma_B = diag(p, 1-p)", eq(d.gamma_b, diag([p, q])))
+    rep.check("Theta is normal", d.normal)
+    dephased = diag([p, 0, 0, 0, 0, 0, 0, q])
+    rep.check("r_d is the dephased mixture", eq(d.r_d, dephased))
+    rep.check("r_d differs from rho", not eq(d.r_d, rho))
+    cmi = sp.simplify(
+        von_neumann_entropy(sigma_ab)
+        + von_neumann_entropy(tau_bc)
+        - von_neumann_entropy(d.gamma_b)
+        - von_neumann_entropy(rho)
+    )
+    rep.value("I(A:C|B)", cmi)
+    rep.check(
+        "I(A:C|B) = -p log p - (1-p) log(1-p)",
+        eq(cmi, -p * sp.log(p) - q * sp.log(q)),
+    )
+    overlap = simp((psi.H * d.r_d * psi)[0, 0])
+    rep.value("<psi| r_d |psi>", overlap)
+    rep.check("<psi| r_d |psi> = p^2 + (1-p)^2", eq(overlap, p**2 + q**2))
+
+
+# ---------------------------------------------------------------------------
 
 
 def main() -> None:
@@ -823,6 +861,8 @@ def main() -> None:
     check_rank_deficient(rep)
     check_classical_specialization(rep)
     check_nondiagonal_singular(rep)
+    check_cat(rep, R(1, 3))
+    check_cat(rep, R(1, 2))
 
     rep.section("Summary")
     passed = sum(1 for _, ok in rep.results if ok)

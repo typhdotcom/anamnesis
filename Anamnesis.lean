@@ -13,6 +13,7 @@ import Anamnesis.Extension
 import Anamnesis.Marginal
 import Anamnesis.Markov
 import Anamnesis.Models.Bell
+import Anamnesis.Models.Cat
 import Anamnesis.Models.FairBits
 import Anamnesis.Models.FairBitsMarkov
 import Anamnesis.Models.FairBitsRecovery
