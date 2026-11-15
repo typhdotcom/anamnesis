@@ -4,7 +4,7 @@
 #     "sympy>=1.14.0",
 # ]
 # ///
-"""Exact witness calculations for the Anamnesis N0 milestone.
+"""Exact witness calculations for Anamnesis.
 
 Every quantity here is computed in exact arithmetic (sympy rationals and
 radicals). No floating-point tolerance is used anywhere and no check is
@@ -16,11 +16,11 @@ What the checks are. They are matrix and scalar identities about the
 concrete data below: overlap agreement, square roots, the normality equation
 for ``Theta``, the marginals of ``r_d``, the trace of ``R_d^0`` and ``R_d``,
 and their action on named inputs. Complete positivity, CPTP status, and
-operational Markovness are nowhere established here; they are Lean
-obligations, and the notes below say so where the surrounding mathematics
+operational Markovness are nowhere established here; they are proved in
+Lean, and the notes below say so where the surrounding mathematics
 would otherwise suggest them.
 
-Conventions, following PROPOSAL.md sections 4-7:
+Conventions:
 
 * Fixed tensor-factor order ``A, B, C``. Product bases are lexicographic, so
   a tripartite index is ``a * dB * dC + b * dC + c`` and ``|abc>`` for qubits
@@ -393,8 +393,8 @@ def check_w_state(rep: Report) -> None:
     tau_bc = ptrace_first(rho_w, 2, 4)
     expected = Mat([[1, 0, 0, 0], [0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]) / 3
     rep.matrix("sigma_AB = Tr_C rho_W", sigma_ab)
-    rep.check("Tr_C rho_W equals the proposal's matrix", eq(sigma_ab, expected))
-    rep.check("Tr_A rho_W equals the proposal's matrix", eq(tau_bc, expected))
+    rep.check("Tr_C rho_W equals the expected matrix", eq(sigma_ab, expected))
+    rep.check("Tr_A rho_W equals the expected matrix", eq(tau_bc, expected))
 
     d = Datum("W", sigma_ab, tau_bc, (dA, dB, dC))
     rep.check("overlap agreement Tr_A sigma_AB = Tr_C tau_BC", d.overlap_agreement)
@@ -758,7 +758,7 @@ def check_nondiagonal_singular(rep: Report) -> None:
         "three-dimensional B, so gamma_B is singular and the extended "
         "marginals do not commute. The joint state sigma_AB (x) rho_C is a "
         "product across the AB | C cut, so the criterion predicts a passing "
-        "normality test. Markovness itself is a Lean obligation, not a "
+        "normality test. Markovness itself is proved in Lean; it is not a "
         "conclusion of the checks below."
     )
     dA, dB, dC = 2, 3, 2
@@ -815,7 +815,7 @@ def check_nondiagonal_singular(rep: Report) -> None:
 
 def main() -> None:
     rep = Report()
-    print("Anamnesis N0 - exact witness calculations")
+    print("Anamnesis - exact witness calculations")
     print("All arithmetic is exact; no numerical tolerance is used.")
     check_w_state(rep)
     check_bell(rep)

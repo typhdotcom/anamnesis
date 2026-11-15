@@ -25,8 +25,8 @@ lift and Amalgam's fiber API applies verbatim:
   pointwise existence and uniqueness criteria for completions of a given datum.
 
 Nothing here assumes invertibility, faithfulness, or full support, and nothing here asserts that
-any particular datum has a completion: existence and uniqueness are the content of the later
-milestones.
+any particular datum has a completion: existence and uniqueness are the content of later
+modules.
 -/
 
 open Matrix

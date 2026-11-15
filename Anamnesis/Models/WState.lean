@@ -330,7 +330,7 @@ private theorem theta_col (x : Fin 2 × Fin 2 × Fin 2) :
       wS, wD, wPair_apply, Matrix.diagonal_apply] <;>
     linear_combination (Real.sqrt 3 : ℂ) / 36 * sqrt_six_sq_complex
 
-/-- The proposal's first exact entry: `⟨001| Θ Θ* |001⟩ = 1/4`. -/
+/-- The first exact entry: `⟨001| Θ Θ* |001⟩ = 1/4`. -/
 theorem Theta_mul_conjTranspose_wDatum_001 :
     (Theta wDatum * (Theta wDatum)ᴴ) wIndex001 wIndex001 = 1 / 4 := by
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, theta_row, Fintype.sum_prod_type,
@@ -338,7 +338,7 @@ theorem Theta_mul_conjTranspose_wDatum_001 :
   norm_num
   linear_combination (1 : ℂ) / 12 * sqrt_three_sq_complex
 
-/-- The proposal's second exact entry: `⟨001| Θ* Θ |001⟩ = 1/6`. -/
+/-- The second exact entry: `⟨001| Θ* Θ |001⟩ = 1/6`. -/
 theorem conjTranspose_mul_Theta_wDatum_001 :
     ((Theta wDatum)ᴴ * Theta wDatum) wIndex001 wIndex001 = 1 / 6 := by
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, theta_col, Fintype.sum_prod_type,

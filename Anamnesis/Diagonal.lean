@@ -34,7 +34,7 @@ and classical completions to the quantum comparison and its completion fiber.
 
 Nothing here is about a particular distribution: these are the transport laws, and the strict
 independent/correlated control that uses them lives in `Anamnesis/Models/FairBits.lean`. Nothing
-here concerns Markovness, recovery maps, or entropy, which are later milestones.
+here concerns Markovness, recovery maps, or entropy, which are treated in other modules.
 -/
 
 open Matrix

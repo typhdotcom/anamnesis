@@ -1,5 +1,5 @@
 name = "anamnesis"
-version = "0.1.0"
+version = "0.1.1"
 keywords = ["math", "quantum-information", "linear-algebra", "entropy"]
 homepage = "https://github.com/typhdotcom/anamnesis"
 description = "Exact recovery from overlapping states"
@@ -15,7 +15,7 @@ autoImplicit = false
 [[require]]
 name = "amalgam"
 git = "https://git.typh.com/typh/amalgam.git"
-rev = "53064c47fe8b8e10f8e3055cf26381f6a1462109"
+rev = "c8bf07354a12831b11031faff3c5003740482ba3"
 
 [[lean_lib]]
 name = "Anamnesis"

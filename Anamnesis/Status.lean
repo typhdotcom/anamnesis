@@ -1116,8 +1116,8 @@ section Recovery
 variable {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
   [Fintype ιC] [DecidableEq ιC]
 
-/-- The recovery operator, with the identity extensions written out in the proposal's factor
-order. -/
+/-- The recovery operator, with the identity extensions written out in the fixed factor
+order `A, B, C`. -/
 example (d : Datum ιA ιB ιC) :
     Theta d = extA (sqrt d.tau.val) * extB (invSqrt (gammaIsHermitian d))
       * extC (sqrt d.sigma.val) :=
@@ -2211,12 +2211,12 @@ example : invSqrt (gammaIsHermitian Models.wDatum)
     = Matrix.diagonal ![(Real.sqrt 6 : ℂ) / 2, (Real.sqrt 3 : ℂ)] :=
   Models.invSqrt_gamma_wDatum
 
-/-- The proposal's first exact entry. -/
+/-- The first exact entry. -/
 example :
     (Theta Models.wDatum * (Theta Models.wDatum)ᴴ) Models.wIndex001 Models.wIndex001 = 1 / 4 :=
   Models.Theta_mul_conjTranspose_wDatum_001
 
-/-- The proposal's second exact entry. -/
+/-- The second exact entry. -/
 example :
     ((Theta Models.wDatum)ᴴ * Theta Models.wDatum) Models.wIndex001 Models.wIndex001 = 1 / 6 :=
   Models.conjTranspose_mul_Theta_wDatum_001

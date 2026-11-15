@@ -58,9 +58,6 @@ independent of the orthonormal bases and index labels chosen for those factors.
 
 | File | Role |
 | --- | --- |
-| [PROPOSAL.md](PROPOSAL.md) | The enduring contract: objects, definitions, milestones, review discipline |
-| [PLAN.md](PLAN.md) | The proof record: conventions, API inventory, closure map, proof route, theorem interfaces, witness calculations |
-| `REVIEW.md` | The single active coordination artifact |
 | `Anamnesis/State.lean` | `Density`, the structure of lawful states |
 | `Anamnesis/Marginal.lean` | `traceLeft`, `traceRight`, the tripartite marginals, and the commuting square |
 | `Anamnesis/Comparison.lean` | `Datum`, `compare`, `Completion`, and the fiber identification |
@@ -458,7 +455,7 @@ interface and does not import the bridge.
 
 ## The recovery operation
 
-`Anamnesis.Theta` is the operator of the proposal, with the identity extensions
+`Anamnesis.Theta` is the recovery operator, with the identity extensions
 making the tensor placements explicit and the factors in the right-associated
 order:
 
@@ -965,7 +962,7 @@ The certificate is read off the production definitions. The overlap state is
 common observation is `Anamnesis.Models.sqrt_wMarginal`, with `√3/3` at
 `(00, 00)` and `√6/6` on the `01, 10` block; and the production `invSqrt` of the
 overlap state is `Anamnesis.Models.invSqrt_gamma_wDatum`, `diag (√6/2, √3)`.
-Substituting them into `Theta` gives the proposal's two exact entries,
+Substituting them into `Theta` gives the two exact entries,
 `Anamnesis.Models.Theta_mul_conjTranspose_wDatum_001`:
 
 ```text
@@ -1242,11 +1239,39 @@ only. No algorithm for maximizing entropy over quantum marginal
 constraints is supplied, and no general quantum marginal decision procedure is
 claimed.
 
+## Sources
+
+- **HJPW**: Hayden, Jozsa, Petz, Winter,
+  [*Structure of states which satisfy strong subadditivity of quantum entropy
+  with equality*](https://arxiv.org/abs/quant-ph/0304007). The classical
+  comparison, the equality and recovery connection, and the structure of
+  quantum Markov states; its Theorem 3 and Section V identify the Petz channel
+  as the recovery map.
+- **DGMM**: Di Giorgio, Mateus, Mera,
+  [*Recoverability from direct quantum correlations*](https://arxiv.org/abs/1902.10087),
+  Theorem 2. The normal-operator criterion on the two supplied marginals.
+- **DGM**: Di Giorgio, Mateus,
+  [*On the complexity of finding the maximum entropy compatible quantum
+  state*](https://arxiv.org/abs/2005.13371), Section 4. A consolidated account
+  of recovery and the criterion.
+- **HMPB**: Hiai, Mosonyi, Petz, Bény,
+  [*Quantum f-divergences and error correction*](https://arxiv.org/abs/1008.2529),
+  Rev. Math. Phys. 23 (2011) 691–747. Monotonicity of relative entropy and its
+  equality case: the proof here follows its Theorems 4.3 and 5.1 at
+  `f(x) = x log x`, with every power and inverse taken on the support and no
+  invertibility hypothesis.
+- **Petz 2003**: Petz,
+  [*Monotonicity of quantum relative entropy revisited*](https://arxiv.org/abs/quant-ph/0209053).
+  The same argument under invertibility hypotheses.
+- **Hansen–Pedersen**: the operator Jensen inequality for a contraction. Only
+  the resolvent family is needed, and that case is proved here directly
+  (`Anamnesis.posSemidef_resolvent_jensen`).
+
 ## Dependencies
 
 | Component | Pin |
 | --- | --- |
-| Amalgam | `https://git.typh.com/typh/amalgam.git` at `53064c47fe8b8e10f8e3055cf26381f6a1462109` (v0.1.0) |
+| Amalgam | `https://git.typh.com/typh/amalgam.git` at `c8bf07354a12831b11031faff3c5003740482ba3` (v0.2.0) |
 | mathlib | `d13f23b723b8a846827a245b89c10fc7d3f11612`, v4.34.1, inherited from Amalgam |
 | Lean | `leanprover/lean4:v4.34.1` |
 
@@ -1279,7 +1304,7 @@ one `PASS` line per named check, exits nonzero if any fails, and currently
 reports 94 of 94 checks passing. Every check is exact: rational and radical
 arithmetic compared symbolically, with no floating-point decision. The checks
 are matrix and scalar identities about concrete data. Complete positivity, CPTP
-status, and Markovness are Lean obligations and are not established there.
+status, and Markovness are proved in Lean and are not established there.
 `nu tasks.nu` lists the shorthands for building, caching, formatting, and
 running the flake checks.
 
@@ -1307,6 +1332,9 @@ probability mass functions.
 The manifest is imported only by the root `Anamnesis` aggregator, so a full build
 checks it.
 
-The finite exact scope declared in [PROPOSAL.md](PROPOSAL.md) section 11 is
-complete. [PLAN.md](PLAN.md#source-to-obligation-map) maps its obligations to
-compiled declarations; `REVIEW.md` records the independent acceptance and checks.
+The finite exact scope is complete: the comparison and its fibers through real
+partial traces, with the classical specialization; the Markov completion
+criterion in arbitrary finite dimension, singular states included, with a CPTP
+recovery operation and both round trips; the conditional-mutual-information
+meaning of Markovness, completion uniqueness, and the entropy-gap law; and the
+four controls, each separating its distinction through the same API.

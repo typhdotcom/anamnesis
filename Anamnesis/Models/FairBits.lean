@@ -33,8 +33,8 @@ conditionally independent and one not, and their diagonal embeddings as two dist
 states with the same supplied quantum observations.
 
 Not established here: nothing is claimed about operational quantum Markovness, Petz recovery,
-entropy, or about any reconstruction map selecting one of the two states. Those are the
-obligations of later milestones.
+entropy, or about any reconstruction map selecting one of the two states. Those are
+established in other modules.
 -/
 
 namespace Anamnesis
