@@ -1,22 +1,24 @@
-import Anamnesis.Adjoint
-import Anamnesis.Channel
-import Anamnesis.Entropy
-import Anamnesis.Entropy.Integral
-import Anamnesis.Petz.Resolvent
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Spectral
-import Anamnesis.Support
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Anamnesis.Adjoint
+public import Anamnesis.Channel
+public import Anamnesis.Entropy
+public import Anamnesis.Entropy.Integral
+public import Anamnesis.Petz.Resolvent
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Spectral
+public import Anamnesis.Support
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # The relative modular operator and the contraction of a channel
@@ -38,6 +40,8 @@ the resolvent inequalities of `Anamnesis/Petz/Resolvent.lean` these are monotoni
 resolvent form under a channel (`Anamnesis.resolventForm_map_le`) and, in the equality case, the
 operator identity `Anamnesis.resolvent_transfer_of_eq`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

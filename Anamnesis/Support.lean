@@ -1,15 +1,17 @@
-import Anamnesis.Comparison
-import Anamnesis.Marginal
-import Anamnesis.Quantum.Matrix
-import Anamnesis.State
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Anamnesis.Comparison
+public import Anamnesis.Marginal
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.State
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Support projections and pseudo-inverse square roots
@@ -33,6 +35,8 @@ trace-pairing laws of `Anamnesis/Marginal.lean` this gives
 `Anamnesis.sigma_support` and `Anamnesis.tau_support` for every overlap-agreeing datum, with the
 square-root versions the recovery proof consumes.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

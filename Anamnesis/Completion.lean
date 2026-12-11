@@ -1,14 +1,16 @@
-import Anamnesis.Bridge
-import Anamnesis.Comparison
-import Anamnesis.Entropy
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Recovery
-import Anamnesis.State
-import Mathlib.Algebra.Star.SelfAdjoint
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Basic.Unique
+module
+
+public import Anamnesis.Bridge
+public import Anamnesis.Comparison
+public import Anamnesis.Entropy
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Recovery
+public import Anamnesis.State
+public import Mathlib.Algebra.Star.SelfAdjoint
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Basic.Unique
 
 /-!
 # The conditional law, the Markov fiber, and the entropy gap
@@ -23,6 +25,8 @@ subsingleton, and it is nonempty exactly under the same normality test, so
 deficit is the conditional mutual information, so `Anamnesis.recover d` maximizes entropy on the
 fiber and `Anamnesis.entropy_eq_recover_iff` characterizes the maximizer.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

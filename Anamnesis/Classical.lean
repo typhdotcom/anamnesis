@@ -1,9 +1,11 @@
-import Amalgam.Core.Comparison
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Set.Prod
+module
+
+public import Amalgam.Core.Comparison
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Set.Prod
 
 /-!
 # Classical distributions, gluing, and conditional independence
@@ -49,6 +51,8 @@ distribution witnesses nonemptiness of its index type through `Dist.sum_eq_one`.
 index is right-associated, matching the quantum layer. The common `B` marginal of a datum `d` is
 spelled `d.pAB.marginLeft`, equal to `d.pBC.marginRight` by `ClassicalDatum.overlap`.
 -/
+
+@[expose] public section
 
 namespace Anamnesis
 
@@ -252,12 +256,12 @@ variable {ιA ιB ιC : Type*} [Fintype ιA] [Fintype ιB] [Fintype ιC]
 
 /-- The value of the conditionally independent completion at `(a, b, c)`, with the zero-mass
 branch explicit. -/
-private noncomputable def glueVal (d : ClassicalDatum ιA ιB ιC) (a : ιA) (b : ιB) (c : ιC) : ℝ :=
+noncomputable def glueVal (d : ClassicalDatum ιA ιB ιC) (a : ιA) (b : ιB) (c : ιC) : ℝ :=
   if 0 < d.pAB.marginLeft.val b then
     d.pAB.val (a, b) * d.pBC.val (b, c) / d.pAB.marginLeft.val b
   else 0
 
-private theorem glueVal_nonneg (d : ClassicalDatum ιA ιB ιC) (a : ιA) (b : ιB) (c : ιC) :
+theorem glueVal_nonneg (d : ClassicalDatum ιA ιB ιC) (a : ιA) (b : ιB) (c : ιC) :
     0 ≤ glueVal d a b c := by
   simp only [glueVal]
   split_ifs with hb

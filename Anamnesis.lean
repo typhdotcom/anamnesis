@@ -1,35 +1,37 @@
-import Anamnesis.Adjoint
-import Anamnesis.Bridge
-import Anamnesis.Channel
-import Anamnesis.Classical
-import Anamnesis.Comparison
-import Anamnesis.Completion
-import Anamnesis.Diagonal
-import Anamnesis.Diagonal.Recovery
-import Anamnesis.Entropy
-import Anamnesis.Entropy.Integral
-import Anamnesis.Entropy.Product
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Models.Bell
-import Anamnesis.Models.Cat
-import Anamnesis.Models.FairBits
-import Anamnesis.Models.FairBitsMarkov
-import Anamnesis.Models.FairBitsRecovery
-import Anamnesis.Models.WState
-import Anamnesis.Models.WStateFiber
-import Anamnesis.Petz.Marginal
-import Anamnesis.Petz.Modular
-import Anamnesis.Petz.Monotone
-import Anamnesis.Petz.Resolvent
-import Anamnesis.Petz.Transfer
-import Anamnesis.Pure
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Recovery
-import Anamnesis.Spectral
-import Anamnesis.State
-import Anamnesis.Status
-import Anamnesis.Support
-import Anamnesis.Transport.Reindex
-import Anamnesis.Transport.Unitary
+module
+
+public import Anamnesis.Adjoint
+public import Anamnesis.Bridge
+public import Anamnesis.Channel
+public import Anamnesis.Classical
+public import Anamnesis.Comparison
+public import Anamnesis.Completion
+public import Anamnesis.Diagonal
+public import Anamnesis.Diagonal.Recovery
+public import Anamnesis.Entropy
+public import Anamnesis.Entropy.Integral
+public import Anamnesis.Entropy.Product
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Models.Bell
+public import Anamnesis.Models.Cat
+public import Anamnesis.Models.FairBits
+public import Anamnesis.Models.FairBitsMarkov
+public import Anamnesis.Models.FairBitsRecovery
+public import Anamnesis.Models.WState
+public import Anamnesis.Models.WStateFiber
+public import Anamnesis.Petz.Marginal
+public import Anamnesis.Petz.Modular
+public import Anamnesis.Petz.Monotone
+public import Anamnesis.Petz.Resolvent
+public import Anamnesis.Petz.Transfer
+public import Anamnesis.Pure
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Recovery
+public import Anamnesis.Spectral
+public import Anamnesis.State
+public import Anamnesis.Status
+public import Anamnesis.Support
+public import Anamnesis.Transport.Reindex
+public import Anamnesis.Transport.Unitary

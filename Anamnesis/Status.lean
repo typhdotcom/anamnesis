@@ -1,65 +1,67 @@
-import Amalgam.Core.Comparison
-import Amalgam.Core.Fiber
-import Anamnesis.Adjoint
-import Anamnesis.Bridge
-import Anamnesis.Channel
-import Anamnesis.Channel.CStarBridge
-import Anamnesis.Classical
-import Anamnesis.Comparison
-import Anamnesis.Completion
-import Anamnesis.Diagonal
-import Anamnesis.Diagonal.Recovery
-import Anamnesis.Entropy
-import Anamnesis.Entropy.Integral
-import Anamnesis.Entropy.Product
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Models.Bell
-import Anamnesis.Models.Cat
-import Anamnesis.Models.FairBits
-import Anamnesis.Models.FairBitsMarkov
-import Anamnesis.Models.FairBitsRecovery
-import Anamnesis.Models.WState
-import Anamnesis.Models.WStateFiber
-import Anamnesis.Petz.Marginal
-import Anamnesis.Petz.Modular
-import Anamnesis.Petz.Monotone
-import Anamnesis.Petz.Resolvent
-import Anamnesis.Petz.Transfer
-import Anamnesis.Pure
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Recovery
-import Anamnesis.Spectral
-import Anamnesis.State
-import Anamnesis.Support
-import Anamnesis.Transport.Reindex
-import Anamnesis.Transport.Unitary
-import Mathlib.Algebra.Star.SelfAdjoint
-import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
-import Mathlib.Analysis.CStarAlgebra.CStarMatrix
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Set.Prod
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Basic.IsEmpty.Basic
-import Mathlib.Basic.Unique
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Order.Interval.Set.Defs
-import Mathlib.Probability.ProbabilityMassFunction.Basic
+module
+
+public import Amalgam.Core.Comparison
+public import Amalgam.Core.Fiber
+public import Anamnesis.Adjoint
+public import Anamnesis.Bridge
+public import Anamnesis.Channel
+public import Anamnesis.Channel.CStarBridge
+public import Anamnesis.Classical
+public import Anamnesis.Comparison
+public import Anamnesis.Completion
+public import Anamnesis.Diagonal
+public import Anamnesis.Diagonal.Recovery
+public import Anamnesis.Entropy
+public import Anamnesis.Entropy.Integral
+public import Anamnesis.Entropy.Product
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Models.Bell
+public import Anamnesis.Models.Cat
+public import Anamnesis.Models.FairBits
+public import Anamnesis.Models.FairBitsMarkov
+public import Anamnesis.Models.FairBitsRecovery
+public import Anamnesis.Models.WState
+public import Anamnesis.Models.WStateFiber
+public import Anamnesis.Petz.Marginal
+public import Anamnesis.Petz.Modular
+public import Anamnesis.Petz.Monotone
+public import Anamnesis.Petz.Resolvent
+public import Anamnesis.Petz.Transfer
+public import Anamnesis.Pure
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Recovery
+public import Anamnesis.Spectral
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Anamnesis.Transport.Reindex
+public import Anamnesis.Transport.Unitary
+public import Mathlib.Algebra.Star.SelfAdjoint
+public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Matrix.Diagonal
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Set.Prod
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Basic.IsEmpty.Basic
+public import Mathlib.Basic.Unique
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-!
 # Status manifest
@@ -81,6 +83,8 @@ evidence for.
 
 The section headings match the README headings.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker

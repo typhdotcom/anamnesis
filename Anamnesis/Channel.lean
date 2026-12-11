@@ -1,11 +1,13 @@
-import Anamnesis.Marginal
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Data.Matrix.Composition
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Anamnesis.Marginal
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Data.Matrix.Composition
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Complete positivity and channels on finite matrix algebras
@@ -24,6 +26,8 @@ sum of conjugations, and the three building blocks used by the recovery map, nam
 `Anamnesis.conjMap`, identity extension `Anamnesis.kroneckerOneMap` and the trace supplement
 `Anamnesis.traceSupplement`, each with its ampliation computed in closed form.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

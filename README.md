@@ -1319,7 +1319,7 @@ claimed.
 
 | Component | Pin |
 | --- | --- |
-| Amalgam | `https://git.typh.com/typh/amalgam.git` at `164b1002aa7e09bf5444322213e9b2677968ca51` (v0.2.0) |
+| Amalgam | `https://git.typh.com/typh/amalgam.git` at `875bd12f6dbc270e76c99365e3ca9b6200de6f69` (v0.2.0) |
 | mathlib | `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, v4.37.0-rc1, inherited from Amalgam |
 | Lean | `leanprover/lean4:v4.37.0-rc1` |
 

@@ -1,19 +1,21 @@
-import Anamnesis.Channel
-import Anamnesis.Comparison
-import Anamnesis.Entropy
-import Anamnesis.Entropy.Product
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Petz.Marginal
-import Anamnesis.Petz.Monotone
-import Anamnesis.Recovery
-import Anamnesis.State
-import Mathlib.Algebra.Group.Commute.Defs
-import Mathlib.Algebra.Star.SelfAdjoint
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Anamnesis.Channel
+public import Anamnesis.Comparison
+public import Anamnesis.Entropy
+public import Anamnesis.Entropy.Product
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Petz.Marginal
+public import Anamnesis.Petz.Monotone
+public import Anamnesis.Recovery
+public import Anamnesis.State
+public import Mathlib.Algebra.Group.Commute.Defs
+public import Mathlib.Algebra.Star.SelfAdjoint
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # The entropic bridge
@@ -30,6 +32,8 @@ Vanishing conditional mutual information also gives the mirrored identity
 `Anamnesis.conjTranspose_mul_Theta_compare_of_cmi_eq_zero`, hence normality of the recovery
 operator in `Anamnesis.isStarNormal_Theta_compare_of_cmi_eq_zero`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

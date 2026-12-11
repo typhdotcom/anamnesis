@@ -1,13 +1,15 @@
-import Anamnesis.Channel
-import Anamnesis.Comparison
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Quantum.Matrix
-import Anamnesis.State
-import Anamnesis.Support
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Anamnesis.Channel
+public import Anamnesis.Comparison
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # The specified recovery operation and its unconditional laws
@@ -26,6 +28,8 @@ Everything here is unconditional: positivity, unit trace, the `BC` marginal
 `Anamnesis.traceC_conjTranspose_mul_Theta`. The `AB` marginal of `recover d` is conditional and
 is not treated here.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

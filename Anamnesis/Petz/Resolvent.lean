@@ -1,11 +1,13 @@
-import Mathlib.Analysis.Complex.Norm
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Resolvent operator inequalities
@@ -21,6 +23,8 @@ that without it the inequality is false for `x ↦ (x + t)⁻¹`, which does not
 Both come from Cauchy–Schwarz for the form of a positive semidefinite matrix,
 `Anamnesis.PosSemidef.norm_form_sq_le`, and neither imports the operator norm on matrices.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder

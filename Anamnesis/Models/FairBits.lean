@@ -1,10 +1,12 @@
-import Amalgam.Core.Comparison
-import Anamnesis.Classical
-import Anamnesis.Comparison
-import Anamnesis.Diagonal
-import Anamnesis.Marginal
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.NormNum.Core
+module
+
+public import Amalgam.Core.Comparison
+public import Anamnesis.Classical
+public import Anamnesis.Comparison
+public import Anamnesis.Diagonal
+public import Anamnesis.Marginal
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.NormNum.Core
 
 /-!
 # The fair-bit control: equal observations, distinct joints
@@ -36,6 +38,8 @@ Not established here: nothing is claimed about operational quantum Markovness, P
 entropy, or about any reconstruction map selecting one of the two states. Those are
 established in other modules.
 -/
+
+@[expose] public section
 
 namespace Anamnesis
 

@@ -1,13 +1,15 @@
-import Anamnesis.Classical
-import Anamnesis.Comparison
-import Anamnesis.Diagonal
-import Anamnesis.Models.FairBits
-import Anamnesis.Recovery
-import Anamnesis.Support
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Anamnesis.Classical
+public import Anamnesis.Comparison
+public import Anamnesis.Diagonal
+public import Anamnesis.Models.FairBits
+public import Anamnesis.Recovery
+public import Anamnesis.Support
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Matrix.Diagonal
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # The full-channel supplement on the fair-bit datum
@@ -21,6 +23,8 @@ On it the support-defined candidate vanishes while the full channel returns the 
 This exercises the branch that distinguishes `Anamnesis.petzCandidate` from
 `Anamnesis.petzChannel`. Nothing here is a claim about Markovness or about uniqueness.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

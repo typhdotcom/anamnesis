@@ -1,23 +1,25 @@
-import Anamnesis.Marginal
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Support
-import Mathlib.Algebra.Algebra.Pi
-import Mathlib.Algebra.Algebra.Spectrum.Basic
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Star.SelfAdjoint
-import Mathlib.Algebra.Star.Unitary
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Anamnesis.Marginal
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Support
+public import Mathlib.Algebra.Algebra.Pi
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Star.SelfAdjoint
+public import Mathlib.Algebra.Star.Unitary
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Support inclusion and spectral functions of products
@@ -39,6 +41,8 @@ arbitrary unitary diagonalization rather than the canonical one, by Lagrange int
 finite spectrum; `Anamnesis.cfc_diagonal` and `Anamnesis.cfc_kronecker` are its two
 specializations.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

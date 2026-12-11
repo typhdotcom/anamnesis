@@ -1,16 +1,18 @@
-import Anamnesis.Comparison
-import Anamnesis.Completion
-import Anamnesis.Diagonal
-import Anamnesis.Diagonal.Recovery
-import Anamnesis.Entropy
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Models.FairBits
-import Anamnesis.Models.FairBitsRecovery
-import Anamnesis.Recovery
-import Anamnesis.Support
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Anamnesis.Comparison
+public import Anamnesis.Completion
+public import Anamnesis.Diagonal
+public import Anamnesis.Diagonal.Recovery
+public import Anamnesis.Entropy
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Models.FairBits
+public import Anamnesis.Models.FairBitsRecovery
+public import Anamnesis.Recovery
+public import Anamnesis.Support
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # The fair-bit controls: Markov completion, and what it fails to determine
@@ -26,6 +28,8 @@ has nonzero conditional mutual information. Reconstruction from the shared obser
 the independent control, so a unique Markov completion does not determine the actual joint state
 (`Anamnesis.Models.fair_selection`).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

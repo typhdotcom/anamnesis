@@ -1,10 +1,12 @@
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Measure.OpenPos
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.MeasureTheory.Measure.OpenPos
 
 /-!
 # The scalar integral representation of `x log x`
@@ -19,6 +21,8 @@ constant, and `t` times `Anamnesis.resolventSum`. When two such sums have equal 
 equal integrals, and one resolvent sum dominates the other, the two resolvent sums agree at every
 `t > 0` (`Anamnesis.resolventSum_eq_of_integral_eq`).
 -/
+
+@[expose] public section
 
 namespace Anamnesis
 

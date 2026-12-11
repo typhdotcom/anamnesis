@@ -1,16 +1,18 @@
-import Anamnesis.Entropy
-import Anamnesis.Marginal
-import Anamnesis.Pure
-import Anamnesis.Spectral
-import Anamnesis.State
-import Anamnesis.Support
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Anamnesis.Entropy
+public import Anamnesis.Marginal
+public import Anamnesis.Pure
+public import Anamnesis.Spectral
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Relative entropy against a product reference
@@ -30,6 +32,8 @@ expresses conditional mutual information as the gap between two relative entropi
 `Anamnesis.traceA_reindex_marginalAB_kronecker_marginalC` identifying the partial traces of the
 two reference states.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

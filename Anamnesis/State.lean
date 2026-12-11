@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Data.Fintype.Card
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Density operators
@@ -25,6 +27,8 @@ Equality of states is equality of matrices; no quotient by spectra or unitary or
 `Density.uniform` needs `[Nonempty ι]`: on an empty index type every matrix has trace `0`, so no
 density operator exists. Positive dimension is exactly what makes a trace-one operator possible.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

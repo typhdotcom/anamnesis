@@ -1,11 +1,13 @@
-import Anamnesis.Marginal
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Anamnesis.Marginal
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Identity extensions on the tripartite index
@@ -28,6 +30,8 @@ The index type that does not appear in the argument must be supplied, as in
 `extA (ιA := ιA) Y`, `extB (ιA := ιA) (ιC := ιC) X`, `extC (ιC := ιC) X`, unless it is fixed by
 the expected type.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker

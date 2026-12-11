@@ -1,22 +1,24 @@
-import Anamnesis.Bridge
-import Anamnesis.Classical
-import Anamnesis.Comparison
-import Anamnesis.Completion
-import Anamnesis.Diagonal
-import Anamnesis.Entropy
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Recovery
-import Anamnesis.State
-import Anamnesis.Support
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Anamnesis.Bridge
+public import Anamnesis.Classical
+public import Anamnesis.Comparison
+public import Anamnesis.Completion
+public import Anamnesis.Diagonal
+public import Anamnesis.Entropy
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Recovery
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Data.Matrix.Diagonal
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # The diagonal specialization of the recovery layer
@@ -33,6 +35,8 @@ Consequently the classical and quantum notions of conditional independence agree
 The entropy calibration `Anamnesis.vonNeumannEntropy_diagonalEmbed` identifies the spectral
 entropy of a diagonal state with the Shannon entropy of the distribution.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker MatrixOrder ComplexOrder

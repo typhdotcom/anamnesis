@@ -1,15 +1,17 @@
-import Anamnesis.State
-import Mathlib.Algebra.Star.BigOperators
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Defs
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Anamnesis.State
+public import Mathlib.Algebra.Star.BigOperators
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Partial traces and the tripartite marginals
@@ -38,6 +40,8 @@ comparison map built in `Anamnesis/Comparison.lean`.
 
 Singular states are included throughout; no invertibility or support hypothesis appears.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker

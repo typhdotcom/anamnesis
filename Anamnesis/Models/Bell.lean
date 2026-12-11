@@ -1,12 +1,14 @@
-import Amalgam.Core.Comparison
-import Anamnesis.Comparison
-import Anamnesis.Marginal
-import Anamnesis.Pure
-import Anamnesis.State
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Tactic.FinCases
+module
+
+public import Amalgam.Core.Comparison
+public import Anamnesis.Comparison
+public import Anamnesis.Marginal
+public import Anamnesis.Pure
+public import Anamnesis.State
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Tactic.FinCases
 
 /-!
 # The Bell control: overlap agreement without a joint state
@@ -30,6 +32,8 @@ Established: a datum of the production `Anamnesis.Datum` type whose two observat
 Not established here: nothing about Markov completions, recovery maps, or entropy.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped ComplexOrder Kronecker
 
@@ -40,7 +44,7 @@ namespace Models
 /-! ### The Bell state -/
 
 /-- The amplitude `1/√2` of the Bell vector, as a complex number. -/
-private noncomputable def bellAmp : ℂ := ((Real.sqrt 2)⁻¹ : ℝ)
+noncomputable def bellAmp : ℂ := ((Real.sqrt 2)⁻¹ : ℝ)
 
 private theorem bellAmp_star : (starRingEnd ℂ) bellAmp = bellAmp := by
   simp [bellAmp]

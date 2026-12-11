@@ -1,13 +1,15 @@
-import Amalgam.Core.Comparison
-import Anamnesis.Classical
-import Anamnesis.Comparison
-import Anamnesis.Marginal
-import Anamnesis.State
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Amalgam.Core.Comparison
+public import Anamnesis.Classical
+public import Anamnesis.Comparison
+public import Anamnesis.Marginal
+public import Anamnesis.State
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Data.Matrix.Diagonal
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Diagonal observations: classical distributions as states
@@ -36,6 +38,8 @@ Nothing here is about a particular distribution: these are the transport laws, a
 independent/correlated control that uses them lives in `Anamnesis/Models/FairBits.lean`. Nothing
 here concerns Markovness, recovery maps, or entropy, which are treated in other modules.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

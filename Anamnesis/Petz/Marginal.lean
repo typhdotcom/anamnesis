@@ -1,21 +1,23 @@
-import Anamnesis.Adjoint
-import Anamnesis.Comparison
-import Anamnesis.Entropy.Product
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Pure
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Recovery
-import Anamnesis.Spectral
-import Anamnesis.State
-import Anamnesis.Support
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Anamnesis.Adjoint
+public import Anamnesis.Comparison
+public import Anamnesis.Entropy.Product
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Pure
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Recovery
+public import Anamnesis.Spectral
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # The Petz map of a tripartite partial trace at a product reference
@@ -31,6 +33,8 @@ the marginal support containment, so nothing is inverted.
 `Anamnesis.petzMap_traceA_apply_marginalBC` is the mirrored order `C — B — A`, where the `C`-leg
 cancels to `P_C` and the value is `Θ_dᴴ Θ_d`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

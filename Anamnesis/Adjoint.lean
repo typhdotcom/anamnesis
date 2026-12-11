@@ -1,17 +1,19 @@
-import Anamnesis.Channel
-import Anamnesis.Marginal
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Support
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Anamnesis.Channel
+public import Anamnesis.Marginal
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Support
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # The Hilbert–Schmidt adjoint of a linear map on matrices
@@ -27,6 +29,8 @@ transfer to the adjoint, and the adjoint of a channel satisfies the Kadison–Sc
 `Anamnesis.petzMap` is the Petz map at a reference state, completely positive, and it fixes the
 reference state unconditionally.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

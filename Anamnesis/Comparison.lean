@@ -1,7 +1,9 @@
-import Amalgam.Core.Comparison
-import Anamnesis.Marginal
-import Anamnesis.State
-import Mathlib.Data.Set.Prod
+module
+
+public import Amalgam.Core.Comparison
+public import Anamnesis.Marginal
+public import Anamnesis.State
+public import Mathlib.Data.Set.Prod
 
 /-!
 # The marginal comparison and its completion fiber
@@ -28,6 +30,8 @@ Nothing here assumes invertibility, faithfulness, or full support, and nothing h
 any particular datum has a completion: existence and uniqueness are the content of later
 modules.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker

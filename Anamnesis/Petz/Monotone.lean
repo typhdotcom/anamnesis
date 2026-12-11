@@ -1,17 +1,19 @@
-import Anamnesis.Adjoint
-import Anamnesis.Channel
-import Anamnesis.Entropy
-import Anamnesis.Entropy.Integral
-import Anamnesis.Petz.Modular
-import Anamnesis.Petz.Transfer
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Spectral
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntegrableOn
+module
+
+public import Anamnesis.Adjoint
+public import Anamnesis.Channel
+public import Anamnesis.Entropy
+public import Anamnesis.Entropy.Integral
+public import Anamnesis.Petz.Modular
+public import Anamnesis.Petz.Transfer
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Spectral
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 
 /-!
 # Monotonicity of relative entropy and canonical Petz recovery
@@ -23,6 +25,8 @@ relative modular operator. Monotonicity of that form under a channel integrates 
 integrands has zero integral, so `Anamnesis.resolventForm_eq_of_relEntropy_eq` recovers equality of
 the resolvent forms at every `t > 0`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

@@ -1,13 +1,15 @@
-import Anamnesis.Marginal
-import Anamnesis.State
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Anamnesis.Marginal
+public import Anamnesis.State
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Pure states and the pure-marginal extension theorem
@@ -23,6 +25,8 @@ beyond positivity and unit trace; the factorization is a conclusion, not a hypot
 
 `Anamnesis.marginalBC_of_pure_extension` reads off the `BC` marginal of such an extension.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker

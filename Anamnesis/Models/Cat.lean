@@ -1,20 +1,22 @@
-import Anamnesis.Adjoint
-import Anamnesis.Bridge
-import Anamnesis.Classical
-import Anamnesis.Comparison
-import Anamnesis.Completion
-import Anamnesis.Diagonal
-import Anamnesis.Diagonal.Recovery
-import Anamnesis.Entropy
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Pure
-import Anamnesis.Recovery
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Topology.UnitInterval
+module
+
+public import Anamnesis.Adjoint
+public import Anamnesis.Bridge
+public import Anamnesis.Classical
+public import Anamnesis.Comparison
+public import Anamnesis.Completion
+public import Anamnesis.Diagonal
+public import Anamnesis.Diagonal.Recovery
+public import Anamnesis.Entropy
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Pure
+public import Anamnesis.Recovery
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Matrix.Diagonal
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # The cat family: reconstruction is not identification
@@ -37,6 +39,8 @@ picture.
 The overlap state is `diag (p, 1 - p)`, of full rank for `0 < p < 1` and rank one at the
 endpoints, where the same statements pass through the zero-mass branch.
 -/
+
+@[expose] public section
 
 open Matrix
 

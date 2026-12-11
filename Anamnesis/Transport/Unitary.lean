@@ -1,28 +1,30 @@
-import Amalgam.Core.Comparison
-import Anamnesis.Bridge
-import Anamnesis.Comparison
-import Anamnesis.Completion
-import Anamnesis.Entropy
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Recovery
-import Anamnesis.Spectral
-import Anamnesis.State
-import Anamnesis.Support
-import Mathlib.Algebra.Star.Unitary
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Amalgam.Core.Comparison
+public import Anamnesis.Bridge
+public import Anamnesis.Comparison
+public import Anamnesis.Completion
+public import Anamnesis.Entropy
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Recovery
+public import Anamnesis.Spectral
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Mathlib.Algebra.Star.Unitary
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Transport under local unitaries
@@ -52,6 +54,8 @@ The fibers therefore transport: `Anamnesis.completionCongr` and
 Nothing here assumes invertibility, faithfulness, or full support, and every statement is at
 arbitrary finite index types.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

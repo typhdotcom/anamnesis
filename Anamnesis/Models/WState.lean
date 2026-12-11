@@ -1,27 +1,29 @@
-import Amalgam.Core.Comparison
-import Anamnesis.Comparison
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Pure
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Recovery
-import Anamnesis.State
-import Anamnesis.Support
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Star.SelfAdjoint
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
+module
+
+public import Amalgam.Core.Comparison
+public import Anamnesis.Comparison
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Pure
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Recovery
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Star.SelfAdjoint
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Matrix.Diagonal
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
 
 /-!
 # The W-state control: a completed datum whose recovery operator is not normal
@@ -47,6 +49,8 @@ from `Anamnesis.sqrt`, `Anamnesis.invSqrt` and the identity extensions of
 Not established here: nothing about Markov completions, recovery channels, or entropy.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder
 
@@ -57,13 +61,13 @@ namespace Models
 /-! ### The two-qubit matrices of the W marginal -/
 
 /-- The basis vector `|00⟩` on `Fin 2 × Fin 2`. -/
-private def e00 : Fin 2 × Fin 2 → ℂ := fun x => if x = (0, 0) then 1 else 0
+def e00 : Fin 2 × Fin 2 → ℂ := fun x => if x = (0, 0) then 1 else 0
 
 /-- The unnormalized vector `|01⟩ + |10⟩` on `Fin 2 × Fin 2`. -/
-private def eSym : Fin 2 × Fin 2 → ℂ := fun x => if x.1 = x.2 then 0 else 1
+def eSym : Fin 2 × Fin 2 → ℂ := fun x => if x.1 = x.2 then 0 else 1
 
 /-- The matrix `r |00⟩⟨00| + s (|01⟩ + |10⟩)(⟨01| + ⟨10|)`. -/
-private noncomputable def wPair (r s : ℝ) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+noncomputable def wPair (r s : ℝ) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   (r : ℂ) • Matrix.vecMulVec e00 (star e00) + (s : ℂ) • Matrix.vecMulVec eSym (star eSym)
 
 private theorem wPair_apply (r s : ℝ) (x y : Fin 2 × Fin 2) :
@@ -75,7 +79,7 @@ private theorem wPair_apply (r s : ℝ) (x y : Fin 2 × Fin 2) :
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
     simp [wPair, e00, eSym, Matrix.vecMulVec_apply, Prod.ext_iff]
 
-private theorem wPair_posSemidef {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) :
+theorem wPair_posSemidef {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) :
     (wPair r s).PosSemidef :=
   ((Matrix.posSemidef_vecMulVec_self_star e00).smul (Complex.zero_le_real.mpr hr)).add
     ((Matrix.posSemidef_vecMulVec_self_star eSym).smul (Complex.zero_le_real.mpr hs))
@@ -95,7 +99,7 @@ private theorem wPair_trace (r s : ℝ) : (wPair r s).trace = (r : ℂ) + 2 * (s
 /-! ### The W state -/
 
 /-- The amplitude `1/√3` of the W vector, as a complex number. -/
-private noncomputable def wAmp : ℂ := ((Real.sqrt 3)⁻¹ : ℝ)
+noncomputable def wAmp : ℂ := ((Real.sqrt 3)⁻¹ : ℝ)
 
 private theorem wAmp_star : (starRingEnd ℂ) wAmp = wAmp := by
   simp [wAmp]

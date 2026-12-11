@@ -1,20 +1,22 @@
-import Amalgam.Core.Comparison
-import Anamnesis.Bridge
-import Anamnesis.Comparison
-import Anamnesis.Completion
-import Anamnesis.Entropy
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Markov
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Recovery
-import Anamnesis.Spectral
-import Anamnesis.State
-import Anamnesis.Support
-import Mathlib.Algebra.Star.SelfAdjoint
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Amalgam.Core.Comparison
+public import Anamnesis.Bridge
+public import Anamnesis.Comparison
+public import Anamnesis.Completion
+public import Anamnesis.Entropy
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Markov
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Recovery
+public import Anamnesis.Spectral
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Mathlib.Algebra.Star.SelfAdjoint
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Transport of the reconstruction problem under relabelling
@@ -40,6 +42,8 @@ At the level of fibers, `Anamnesis.completionReindex` and
 The index types are arbitrary finite types; no nonemptiness, invertibility, or support
 hypothesis appears.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

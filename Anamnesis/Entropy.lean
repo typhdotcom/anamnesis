@@ -1,16 +1,18 @@
-import Anamnesis.Marginal
-import Anamnesis.Pure
-import Anamnesis.Quantum.Matrix
-import Anamnesis.State
-import Anamnesis.Support
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Anamnesis.Marginal
+public import Anamnesis.Pure
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.State
+public import Anamnesis.Support
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Entropy
@@ -31,6 +33,8 @@ trace pairing of two functional calculi (`Anamnesis.trace_cfc_mul_cfc`), and the
 support inclusion (`Anamnesis.overlapWeight_eq_zero`). The consequence is the spectral form
 `Anamnesis.relEntropy_eq_sum` of relative entropy.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

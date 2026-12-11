@@ -1,10 +1,12 @@
-import Anamnesis.Bridge
-import Anamnesis.Completion
-import Anamnesis.Comparison
-import Anamnesis.Entropy
-import Anamnesis.Markov
-import Anamnesis.Models.WState
-import Mathlib.Basic.IsEmpty.Basic
+module
+
+public import Anamnesis.Bridge
+public import Anamnesis.Completion
+public import Anamnesis.Comparison
+public import Anamnesis.Entropy
+public import Anamnesis.Markov
+public import Anamnesis.Models.WState
+public import Mathlib.Basic.IsEmpty.Basic
 
 /-!
 # The W fiber: a completed datum with no Markov completion
@@ -14,6 +16,8 @@ non-normal recovery operator, so `Anamnesis.Models.w_markovCompletion_isEmpty` e
 subfiber and `Anamnesis.Models.w_separation` separates the two fibers. The W state itself is not
 Markov, and its conditional mutual information is nonzero.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

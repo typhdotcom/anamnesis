@@ -1,12 +1,14 @@
-import Anamnesis.Channel
-import Anamnesis.Comparison
-import Anamnesis.Marginal
-import Anamnesis.Recovery
-import Anamnesis.State
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Anamnesis.Channel
+public import Anamnesis.Comparison
+public import Anamnesis.Marginal
+public import Anamnesis.Recovery
+public import Anamnesis.State
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Operational Markovness and channel bookkeeping
@@ -28,6 +30,8 @@ matrix, not through a Kraus decomposition.
 the actual `BC` marginal, and `Anamnesis.markov_recover_of_marginalAB` exhibits the reconstruction
 of a datum whose `AB` marginal law holds as a Markov state.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder

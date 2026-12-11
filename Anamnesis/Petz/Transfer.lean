@@ -1,19 +1,21 @@
-import Anamnesis.Adjoint
-import Anamnesis.Channel
-import Anamnesis.Petz.Modular
-import Anamnesis.Quantum.Matrix
-import Anamnesis.Spectral
-import Anamnesis.Support
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Anamnesis.Adjoint
+public import Anamnesis.Channel
+public import Anamnesis.Petz.Modular
+public import Anamnesis.Quantum.Matrix
+public import Anamnesis.Spectral
+public import Anamnesis.Support
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # From the resolvent identity to the Petz fixed point
@@ -21,6 +23,8 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 The equality case of monotonicity is transferred from the resolvent family to the individual
 spectral projections of the relative modular operators, and from there to the Petz map.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder
