@@ -6,6 +6,7 @@ description = "Exact recovery from overlapping states"
 license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 defaultTargets = ["Anamnesis"]
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
@@ -15,7 +16,7 @@ autoImplicit = false
 [[require]]
 name = "amalgam"
 git = "https://git.typh.com/typh/amalgam.git"
-rev = "c8bf07354a12831b11031faff3c5003740482ba3"
+rev = "164b1002aa7e09bf5444322213e9b2677968ca51"
 
 [[lean_lib]]
 name = "Anamnesis"

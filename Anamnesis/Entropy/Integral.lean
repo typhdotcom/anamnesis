@@ -55,11 +55,13 @@ theorem continuousOn_logKernel {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   · have h0 : logKernel a b = fun _ : ℝ => (0 : ℝ) := by
       funext t; simp [logKernel_apply, hab.1]
     rw [h0]; exact continuousOn_const
-  · apply ContinuousOn.div (by fun_prop) (by fun_prop)
+  · refine ContinuousOn.div continuousOn_const
+      ((continuousOn_const.add continuousOn_id).mul
+        (continuousOn_const.add (continuousOn_const.mul continuousOn_id))) ?_
     intro t ht
     have h1 := add_mul_pos ha hb hab (mem_Ioi.mp ht)
     have h2 : (0 : ℝ) < 1 + t := by have : (0 : ℝ) < t := ht; linarith
-    positivity
+    exact mul_ne_zero (ne_of_gt h2) (ne_of_gt h1)
 
 /-- `a (log (1 + t) - log (a + b t))`, an antiderivative of `Anamnesis.logKernel a b`. -/
 noncomputable def logPrimitive (a b t : ℝ) : ℝ :=
@@ -156,7 +158,8 @@ theorem continuousOn_resolventTerm {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
   · have h0 : (fun t : ℝ => y ^ 2 / (x + y * t)) = fun _ : ℝ => (0 : ℝ) := by
       funext t; simp [hxy.1, hxy.2]
     rw [h0]; exact continuousOn_const
-  · exact ContinuousOn.div continuousOn_const (by fun_prop)
+  · exact ContinuousOn.div continuousOn_const
+      (continuousOn_const.add (continuousOn_const.mul continuousOn_id))
       fun t ht => ne_of_gt (add_mul_pos hx hy hxy (mem_Ioi.mp ht))
 
 theorem continuousOn_resolventSum (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j) :

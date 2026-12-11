@@ -1319,9 +1319,9 @@ claimed.
 
 | Component | Pin |
 | --- | --- |
-| Amalgam | `https://git.typh.com/typh/amalgam.git` at `c8bf07354a12831b11031faff3c5003740482ba3` (v0.2.0) |
-| mathlib | `d13f23b723b8a846827a245b89c10fc7d3f11612`, v4.34.1, inherited from Amalgam |
-| Lean | `leanprover/lean4:v4.34.1` |
+| Amalgam | `https://git.typh.com/typh/amalgam.git` at `164b1002aa7e09bf5444322213e9b2677968ca51` (v0.2.0) |
+| mathlib | `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, v4.37.0-rc1, inherited from Amalgam |
+| Lean | `leanprover/lean4:v4.37.0-rc1` |
 
 mathlib is inherited rather than chosen separately, so Anamnesis and Amalgam
 elaborate against one revision.

@@ -58,7 +58,7 @@ theorem catWeight_true (p : unitInterval) : catWeight p true = 1 - (p : ℝ) := 
 theorem catWeight_nonneg (p : unitInterval) (b : Bool) : 0 ≤ catWeight p b := by
   cases b
   · exact unitInterval.nonneg p
-  · exact unitInterval.one_minus_nonneg p
+  · exact unitInterval.one_sub_nonneg p
 
 /-- The dephased cat: weight `p` at `000`, `1 - p` at `111`, and `0` elsewhere. -/
 noncomputable def catDist (p : unitInterval) : Dist (Bool × Bool × Bool) where
